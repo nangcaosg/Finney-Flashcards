@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
 
     body {
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -18,7 +18,7 @@
     }
 
     h1, h2, h3, .font-display {
-      font-family: 'Fredoka', 'Nunito', sans-serif;
+      font-family: 'Baloo 2', 'Nunito', sans-serif;
     }
 
     @keyframes floatFinney {
@@ -122,6 +122,21 @@
       -webkit-backface-visibility: hidden;
     }
     .flip-face-back { transform: rotateY(180deg); }
+  
+    /* Cinema Video Intro & Logo Wordmark */
+    @keyframes kenBurnsSlow {
+      0% { transform: scale(1.0) translate(0, 0); }
+      50% { transform: scale(1.08) translate(-1%, -1.5%); }
+      100% { transform: scale(1.0) translate(0, 0); }
+    }
+    @keyframes progressFill55 {
+      0% { width: 0%; }
+      100% { width: 100%; }
+    }
+    .ken-burns { animation: kenBurnsSlow 14s ease-in-out infinite; }
+    .wordmark-shadow { filter: drop-shadow(0 6px 14px rgba(14, 116, 144, 0.32)); }
+    .intro-progress-run { animation: progressFill55 5.5s linear forwards; }
+
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 flex flex-col justify-center min-h-screen p-2.5 sm:p-4 lg:p-5 relative">
@@ -145,17 +160,25 @@
 
     <!-- TOP FLOATING KHAN-STYLE CONTROLS (NO BOXY WEB NAVBAR!) -->
     <header class="relative z-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 mb-4">
-      <!-- Top-Left: Tactile Round Home Button + Golden Star Jar -->
-      <div class="flex items-center gap-2.5">
+      <!-- Top-Left: Home Button + Mini Wordmark + Star Jar + Live Timer Pill -->
+      <div class="flex items-center gap-2 flex-wrap">
         <button id="btn-home-hub" type="button" title="Topics Home" class="khan-circle-btn flex items-center justify-center text-xl text-slate-600" aria-label="Home">
           🏠
         </button>
-        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 border-2 border-amber-300 shadow-xs">
-          <span id="header-child-avatar" class="text-lg leading-none">🐠</span>
+        <div class="hidden sm:flex items-center gap-1 px-2.5 py-1 rounded-full bg-white/90 border-2 border-sky-200 shadow-xs select-none" aria-label="Finney Flashcards">
+          <span class="font-display font-bold text-sm tracking-tight text-teal-600">Finney</span>
+          <span class="font-display font-bold text-xs px-1.5 py-0.5 rounded-full bg-gradient-to-r from-amber-400 to-rose-400 text-white leading-none">Flashcards</span>
+        </div>
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100/90 border-2 border-amber-300 shadow-xs">
+          <span id="header-child-avatar" class="text-base leading-none">🐠</span>
           <span id="header-child-name" class="font-display font-bold text-sm text-amber-900">Coca</span>
           <span class="w-1 h-1 rounded-full bg-amber-400"></span>
           <span id="header-stars" class="font-display font-bold text-sm text-amber-700">⭐ 0</span>
         </div>
+        <button id="btn-timer-pill" type="button" title="Hẹn giờ chơi của Mommy (Cần bố mẹ mở khóa)" class="hidden items-center gap-1.5 px-3 py-1.5 rounded-full bg-white/95 hover:bg-rose-50 border-2 border-[#E8A8B8] shadow-xs transition">
+          <span class="text-sm leading-none">⏱️</span>
+          <span id="header-timer-text" class="font-display font-bold text-sm text-slate-700 tabular-nums">15:00</span>
+        </button>
       </div>
 
       <!-- Top-Center: Simple Big Mode Buttons -->
@@ -519,6 +542,20 @@
             </div>
           </div>
 
+          <!-- Mommy Playtime Timer Controls -->
+          <div class="bg-[#F5EFE6] rounded-3xl border-2 border-[#E8A8B8] p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-800">⏱️ Hẹn giờ bảo vệ mắt (Mommy Timer)</h3>
+                <p id="parent-timer-status" class="text-xs font-semibold text-slate-600">Chưa đặt hẹn giờ cho phiên này.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button id="btn-parent-set-timer" type="button" class="px-3.5 py-1.5 rounded-full bg-[#E8A8B8] hover:bg-rose-300 text-slate-900 text-xs font-extrabold transition">⏱️ Đổi giờ chơi</button>
+                <button id="btn-parent-preview-timeup" type="button" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold transition">⏰ Xem thử Hết giờ</button>
+              </div>
+            </div>
+          </div>
+
           <!-- Privacy & Credits -->
           <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 space-y-2.5">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -551,6 +588,225 @@
 
   <!-- Toast -->
   <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-800 text-white font-display font-bold text-sm shadow-xl"></div>
+
+
+  <!-- ======================================================================= -->
+  <!-- OVERLAY 1: CINEMA VIDEO INTRO — MOMMY PLAYTIME TIMER + WORDMARK         -->
+  <!-- ======================================================================= -->
+  <div id="overlay-mommy-timer" class="fixed inset-0 z-50 bg-gradient-to-br from-[#1e3a5f]/95 via-[#3b6ea5]/90 to-[#7c4d66]/90 backdrop-blur-md flex items-center justify-center p-2.5 sm:p-5">
+    <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
+      <!-- Background Full-Bleed Pixar Video (Graceful Ken Burns poster fallback if mp4 not yet placed) -->
+      <img id="mommy-poster-fallback" src="assets/finney/mommy_portrait.webp" alt="Mommy" class="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-95" />
+      <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover hidden" autoplay loop muted playsinline poster="assets/finney/mommy_portrait.webp">
+        <source src="assets/video/mommy_intro.mp4" type="video/mp4" />
+      </video>
+
+      <!-- Soft Cinema Top & Bottom Scrims so Wordmark & Controls stay ultra-crisp -->
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900/55 via-transparent to-slate-950/85"></div>
+
+      <!-- TOP BAR: Pixar App Logo Wordmark + Speak Button -->
+      <div class="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 sm:pt-4">
+        <div class="flex items-center">
+          
+          <svg viewBox="0 0 460 92" class="h-14 sm:h-16 w-auto wordmark-shadow select-none" role="img" aria-label="Finney Flashcards">
+            <defs>
+              <linearGradient id="finneyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#fb7185"/>
+              </linearGradient>
+            </defs>
+            <!-- Sparkle stars -->
+            <path d="M22 18 L25 27 L34 30 L25 33 L22 42 L19 33 L10 30 L19 27 Z" fill="#FFE074"/>
+            <circle cx="436" cy="24" r="5" fill="#FFE074"/>
+            <path d="M420 56 L422 62 L428 64 L422 66 L420 72 L418 66 L412 64 L418 62 Z" fill="#E8A8B8"/>
+            <!-- Main bubbly wordmark -->
+            <text x="42" y="62" font-family="'Baloo 2', Nunito, sans-serif" font-weight="700" font-size="48" fill="url(#finneyGrad)" stroke="#ffffff" stroke-width="10" paint-order="stroke" stroke-linejoin="round">Finney</text>
+            <rect x="208" y="20" width="206" height="52" rx="26" fill="url(#cardGrad)" stroke="#ffffff" stroke-width="5"/>
+            <text x="311" y="55" text-anchor="middle" font-family="'Baloo 2', Nunito, sans-serif" font-weight="700" font-size="30" fill="#ffffff">Flashcards</text>
+          </svg>
+
+        </div>
+        <button id="btn-mommy-speak" type="button" class="px-4 py-2 rounded-full bg-white/95 hover:bg-rose-50 border-2 border-[#E8A8B8] text-rose-700 font-display font-bold text-xs sm:text-sm shadow-lg flex items-center gap-1.5 transition">
+          <span>🔊</span><span>Nghe Mommy</span>
+        </button>
+      </div>
+
+      <!-- BOTTOM GLASS PANEL: Mommy Question + 10p / 15p / 30p Playtime Picker -->
+      <div class="relative z-10 px-4 sm:px-6 pb-4 sm:pb-5">
+        <div style="background: rgba(245, 239, 230, 0.94);" class="backdrop-blur-md border-[3px] border-white rounded-[1.75rem] p-3 sm:p-4 shadow-xl space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full bg-rose-100 text-rose-700 font-extrabold text-[11px] uppercase tracking-wide">
+                💖 Mommy hỏi bố mẹ
+              </span>
+              <h2 class="font-display text-lg sm:text-2xl font-bold text-slate-800 leading-tight mt-0.5">
+                Hôm nay cho bé Coca chơi bao lâu để bảo vệ mắt nha? ⏱️
+              </h2>
+            </div>
+            <button id="btn-timer-skip" type="button" class="text-xs font-bold text-slate-500 hover:text-slate-800 underline underline-offset-2 px-2 py-1">
+              Chơi không hẹn giờ
+            </button>
+          </div>
+
+          <!-- 3 Big Tactile Time Presets + Custom Input -->
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2 sm:gap-3 items-stretch">
+            <button type="button" data-minutes="10" class="timer-preset-btn toy-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl bg-white hover:bg-sky-50 border-2 border-[#9BBCE0] border-b-[5px] border-b-[#6c98c9] text-slate-800 shadow-xs">
+              <span class="font-display text-xl sm:text-2xl font-bold text-[#3b6ea5] leading-none">10 phút</span>
+              <span class="text-[11px] font-bold text-slate-500 mt-1">Nhẹ nhàng</span>
+            </button>
+
+            <button type="button" data-minutes="15" class="timer-preset-btn toy-btn relative flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl bg-[#FFE074] hover:bg-amber-300 border-2 border-amber-400 border-b-[5px] border-b-amber-500 text-slate-900 shadow-sm">
+              <span class="absolute -top-2.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold shadow-xs">Khuyên dùng</span>
+              <span class="font-display text-xl sm:text-2xl font-bold text-amber-950 leading-none">15 phút</span>
+              <span class="text-[11px] font-bold text-amber-900 mt-1">Vừa đẹp ⭐</span>
+            </button>
+
+            <button type="button" data-minutes="30" class="timer-preset-btn toy-btn flex flex-col items-center justify-center py-2.5 px-2 rounded-2xl bg-white hover:bg-rose-50 border-2 border-[#E8A8B8] border-b-[5px] border-b-rose-400 text-slate-800 shadow-xs">
+              <span class="font-display text-xl sm:text-2xl font-bold text-rose-600 leading-none">30 phút</span>
+              <span class="text-[11px] font-bold text-slate-500 mt-1">Cuối tuần</span>
+            </button>
+
+            <div class="col-span-3 sm:col-span-1 flex sm:flex-col items-center justify-center gap-1.5 bg-white/90 rounded-2xl px-2.5 py-2 border-2 border-slate-200">
+              <div class="flex items-center gap-1">
+                <input id="input-custom-minutes" type="number" min="1" max="90" value="20" aria-label="Tự nhập phút" class="w-12 text-center font-display font-bold text-sm text-slate-800 bg-slate-50 rounded-xl py-1 border border-slate-200 focus:outline-none focus:border-sky-400" />
+                <span class="text-xs font-bold text-slate-500">phút</span>
+              </div>
+              <button id="btn-custom-timer-go" type="button" class="px-3.5 py-1 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-xs shadow-xs transition">
+                Bắt đầu ▶
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- OVERLAY 2: CINEMA 5.5s VIDEO — BE COCA RUNS WITH IPAD & GREETS FINNEY   -->
+  <!-- ======================================================================= -->
+  <div id="overlay-coca-intro" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-[#0e7490]/95 via-[#38bdf8]/85 to-[#1e3a5f]/95 backdrop-blur-md items-center justify-center p-2.5 sm:p-5">
+    <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
+      <!-- Background 5.5s Pixar Video (Graceful poster fallback if mp4 not yet placed) -->
+      <img id="coca-poster-fallback" src="assets/finney/coca_portrait.webp" alt="Bé Coca" class="absolute inset-0 w-full h-full object-cover object-center ken-burns opacity-95" />
+      <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover hidden" muted playsinline poster="assets/finney/coca_portrait.webp">
+        <source src="assets/video/coca_intro.mp4" type="video/mp4" />
+      </video>
+
+      <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900/50 via-transparent to-slate-950/80"></div>
+
+      <!-- Top Bar: Wordmark + Active Timer Pill -->
+      <div class="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 sm:pt-4">
+        
+          <svg viewBox="0 0 460 92" class="h-14 sm:h-16 w-auto wordmark-shadow select-none" role="img" aria-label="Finney Flashcards">
+            <defs>
+              <linearGradient id="finneyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#22d3ee"/>
+                <stop offset="100%" stop-color="#0284c7"/>
+              </linearGradient>
+              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fbbf24"/>
+                <stop offset="100%" stop-color="#fb7185"/>
+              </linearGradient>
+            </defs>
+            <!-- Sparkle stars -->
+            <path d="M22 18 L25 27 L34 30 L25 33 L22 42 L19 33 L10 30 L19 27 Z" fill="#FFE074"/>
+            <circle cx="436" cy="24" r="5" fill="#FFE074"/>
+            <path d="M420 56 L422 62 L428 64 L422 66 L420 72 L418 66 L412 64 L418 62 Z" fill="#E8A8B8"/>
+            <!-- Main bubbly wordmark -->
+            <text x="42" y="62" font-family="'Baloo 2', Nunito, sans-serif" font-weight="700" font-size="48" fill="url(#finneyGrad)" stroke="#ffffff" stroke-width="10" paint-order="stroke" stroke-linejoin="round">Finney</text>
+            <rect x="208" y="20" width="206" height="52" rx="26" fill="url(#cardGrad)" stroke="#ffffff" stroke-width="5"/>
+            <text x="311" y="55" text-anchor="middle" font-family="'Baloo 2', Nunito, sans-serif" font-weight="700" font-size="30" fill="#ffffff">Flashcards</text>
+          </svg>
+
+        <div class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-[#FFE074] border-2 border-white text-amber-950 font-display font-bold text-xs sm:text-sm shadow-lg">
+          <span>⏱️</span><span id="coca-intro-timer-badge">Đã hẹn giờ: 15 phút</span>
+        </div>
+      </div>
+
+      <!-- Bottom Subtitle + Skip + 5.5s Progress Bar -->
+      <div class="relative z-10 px-4 sm:px-6 pb-4 sm:pb-5 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-3 bg-white/95 backdrop-blur-md rounded-2xl px-4 py-3 border-2 border-white shadow-lg">
+          <div>
+            <p class="font-display font-bold text-base sm:text-lg text-[#2d5a8c] leading-snug">
+              👦 "Yeah! Con chào cô giáo Finney ạ! Hello Teacher Finney!" 🎉
+            </p>
+            <p class="text-xs font-bold text-teal-600">
+              🐠 Teacher Finney: "Hello Coca! Let's play &amp; learn English together!"
+            </p>
+          </div>
+          <button id="btn-coca-enter-now" type="button" class="px-5 py-2 rounded-full bg-emerald-500 hover:bg-emerald-600 text-white font-display font-bold text-sm shadow-md transition">
+            Vào học ngay ▶
+          </button>
+        </div>
+        <div class="w-full h-2 rounded-full bg-white/30 overflow-hidden">
+          <div id="coca-intro-progress" class="h-full bg-gradient-to-r from-[#FFE074] via-[#E8A8B8] to-emerald-400 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- OVERLAY 3: TIME'S UP! GENTLE REMINDER TO RETURN IPAD TO PARENTS         -->
+  <!-- ======================================================================= -->
+  <div id="overlay-time-up" class="hidden fixed inset-0 z-50 bg-gradient-to-br from-slate-900/85 via-indigo-950/85 to-rose-950/85 backdrop-blur-md items-center justify-center p-4">
+    <div class="max-w-3xl w-full bg-[#F5EFE6] border-[6px] border-white rounded-[2.5rem] shadow-2xl p-6 sm:p-8 text-center space-y-5 pop-in">
+      <div class="flex items-center justify-center gap-5">
+        <div class="w-28 h-28 sm:w-36 sm:h-36 rounded-3xl p-1.5 bg-white border-4 border-[#E8A8B8] shadow-lg">
+          <img src="assets/finney/mommy_portrait.webp" alt="Mommy" class="w-full h-full object-cover rounded-2xl" />
+        </div>
+        <img src="assets/finney/finney_idle.webp" alt="Teacher Finney" class="w-28 h-28 sm:w-36 sm:h-36 object-contain finney-float drop-shadow-lg" />
+      </div>
+
+      <div class="space-y-2">
+        <span class="inline-block px-4 py-1 rounded-full bg-rose-100 text-rose-700 font-display font-bold text-xs uppercase">
+          ⏰ Hết giờ chơi hôm nay rồi!
+        </span>
+        <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">
+          Nghỉ mắt thôi bé Coca ơi! Giỏi quá đi! 🌟
+        </h2>
+        <p class="text-sm sm:text-base font-semibold text-slate-600 max-w-xl mx-auto">
+          Mommy và cô Finney cảm ơn con hôm nay đã học thật ngoan. Con đưa lại iPad / máy tính bảng cho bố mẹ để đôi mắt nghỉ ngơi nhé!
+        </p>
+      </div>
+
+      <div class="inline-flex items-center gap-2 px-5 py-2 rounded-full bg-[#FFE074] border-2 border-amber-400 font-display font-bold text-base text-amber-950">
+        <span>⭐ Hôm nay con đã gom được:</span>
+        <span id="timeup-stars-count">0 sao</span>
+      </div>
+
+      <div class="pt-2 flex flex-wrap items-center justify-center gap-3">
+        <button id="btn-timeup-replay-voice" type="button" class="px-4 py-2 rounded-full bg-white hover:bg-rose-50 border-2 border-[#E8A8B8] text-rose-700 font-display font-bold text-sm">
+          🔊 Nghe Mommy nhắc lại
+        </button>
+        <button id="btn-timeup-parent-unlock" type="button" class="px-5 py-2.5 rounded-full bg-slate-800 hover:bg-slate-900 text-white font-display font-bold text-sm shadow-md">
+          🔐 Bố mẹ mở khóa / Thêm giờ
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================= -->
+  <!-- MODAL: PARENTAL GATE (Protects Parents Corner, Timer & Wipe Data)       -->
+  <!-- ======================================================================= -->
+  <div id="modal-parent-gate" class="hidden fixed inset-0 z-[60] bg-slate-900/55 backdrop-blur-xs items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border-4 border-[#9BBCE0] space-y-4 text-center pop-in">
+      <div class="text-3xl">🔐</div>
+      <h3 class="font-display text-xl font-bold text-slate-800">Cổng dành cho Bố Mẹ</h3>
+      <p class="text-xs font-semibold text-slate-500">Chọn đáp án đúng để xác nhận là phụ huynh nhé:</p>
+      <div id="parent-gate-question" class="font-display text-3xl font-bold text-[#3b6ea5] py-2 bg-sky-50 rounded-2xl border-2 border-sky-100">
+        7 + 5 = ?
+      </div>
+      <div id="parent-gate-options" class="grid grid-cols-3 gap-2.5"></div>
+      <p id="parent-gate-error" class="hidden text-xs font-bold text-rose-500">Chưa đúng rồi, thử lại nhé!</p>
+      <button id="btn-cancel-parent-gate" type="button" class="w-full py-2 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-xs">
+        Quay lại
+      </button>
+    </div>
+  </div>
 
   <script>
     // =========================================================================
@@ -667,107 +923,107 @@
       { id: "ball", topicId: "home", en: "ball", vi: "quả bóng", phonetic: "/bɔːl/", img: "assets/cards/card_ball.webp", audio: "assets/audio/ball.mp3", exEn: "Bounce the colorful ball!", exVi: "Tưng quả bóng sắc màu nào!" },
 
       // NATURE & WEATHER (6 — emoji + TTS)
-      { id: "sun", topicId: "nature", emoji: "☀️", en: "sun", vi: "ông mặt trời", phonetic: "/sʌn/", exEn: "The sun is warm and bright.", exVi: "Ông mặt trời ấm áp và sáng rực." },
-      { id: "moon", topicId: "nature", emoji: "🌙", en: "moon", vi: "mặt trăng", phonetic: "/muːn/", exEn: "The moon shines at night.", exVi: "Mặt trăng sáng vào ban đêm." },
-      { id: "star", topicId: "nature", emoji: "⭐", en: "star", vi: "ngôi sao", phonetic: "/stɑːr/", exEn: "I see a twinkling star.", exVi: "Con nhìn thấy một ngôi sao lấp lánh." },
-      { id: "tree", topicId: "nature", emoji: "🌳", en: "tree", vi: "cái cây", phonetic: "/triː/", exEn: "The big tree is green.", exVi: "Cái cây to màu xanh." },
-      { id: "flower", topicId: "nature", emoji: "🌸", en: "flower", vi: "bông hoa", phonetic: "/ˈflaʊ.ər/", exEn: "What a pretty flower!", exVi: "Bông hoa thật xinh!" },
-      { id: "rain", topicId: "nature", emoji: "🌧️", en: "rain", vi: "cơn mưa", phonetic: "/reɪn/", exEn: "The rain falls softly.", exVi: "Cơn mưa rơi nhẹ nhàng." },
+      { id: "sun", topicId: "nature", img: "assets/cards/card_sun.webp", audio: "assets/audio/sun.mp3", emoji: "☀️", en: "sun", vi: "ông mặt trời", phonetic: "/sʌn/", exEn: "The sun is warm and bright.", exVi: "Ông mặt trời ấm áp và sáng rực." },
+      { id: "moon", topicId: "nature", img: "assets/cards/card_moon.webp", audio: "assets/audio/moon.mp3", emoji: "🌙", en: "moon", vi: "mặt trăng", phonetic: "/muːn/", exEn: "The moon shines at night.", exVi: "Mặt trăng sáng vào ban đêm." },
+      { id: "star", topicId: "nature", img: "assets/cards/card_star.webp", audio: "assets/audio/star.mp3", emoji: "⭐", en: "star", vi: "ngôi sao", phonetic: "/stɑːr/", exEn: "I see a twinkling star.", exVi: "Con nhìn thấy một ngôi sao lấp lánh." },
+      { id: "tree", topicId: "nature", img: "assets/cards/card_tree.webp", audio: "assets/audio/tree.mp3", emoji: "🌳", en: "tree", vi: "cái cây", phonetic: "/triː/", exEn: "The big tree is green.", exVi: "Cái cây to màu xanh." },
+      { id: "flower", topicId: "nature", img: "assets/cards/card_flower.webp", audio: "assets/audio/flower.mp3", emoji: "🌸", en: "flower", vi: "bông hoa", phonetic: "/ˈflaʊ.ər/", exEn: "What a pretty flower!", exVi: "Bông hoa thật xinh!" },
+      { id: "rain", topicId: "nature", img: "assets/cards/card_rain.webp", audio: "assets/audio/rain.mp3", emoji: "🌧️", en: "rain", vi: "cơn mưa", phonetic: "/reɪn/", exEn: "The rain falls softly.", exVi: "Cơn mưa rơi nhẹ nhàng." },
 
       // MY BODY (6 — emoji + TTS)
-      { id: "head", topicId: "body", emoji: "🙂", en: "head", vi: "cái đầu", phonetic: "/hed/", exEn: "Nod your head up and down.", exVi: "Con gật đầu lên xuống nhé." },
-      { id: "eye", topicId: "body", emoji: "👁️", en: "eye", vi: "con mắt", phonetic: "/aɪ/", exEn: "Close your eyes and sleep.", exVi: "Con nhắm mắt ngủ ngon nhé." },
-      { id: "nose", topicId: "body", emoji: "👃", en: "nose", vi: "cái mũi", phonetic: "/nəʊz/", exEn: "Sniff with your little nose!", exVi: "Con hít hà bằng chiếc mũi nhỏ nhé!" },
-      { id: "hand", topicId: "body", emoji: "✋", en: "hand", vi: "bàn tay", phonetic: "/hænd/", exEn: "Give me your hand!", exVi: "Cho cô nắm tay con nào!" },
-      { id: "foot", topicId: "body", emoji: "🦶", en: "foot", vi: "bàn chân", phonetic: "/fʊt/", exEn: "Stamp your foot, boom boom!", exVi: "Con dậm chân, bùm bùm!" },
-      { id: "mouth", topicId: "body", emoji: "👄", en: "mouth", vi: "cái miệng", phonetic: "/maʊθ/", exEn: "Open your mouth, say ah!", exVi: "Con há miệng, a nào!" },
+      { id: "head", topicId: "body", img: "assets/cards/card_head.webp", audio: "assets/audio/head.mp3", emoji: "🙂", en: "head", vi: "cái đầu", phonetic: "/hed/", exEn: "Nod your head up and down.", exVi: "Con gật đầu lên xuống nhé." },
+      { id: "eye", topicId: "body", img: "assets/cards/card_eye.webp", audio: "assets/audio/eye.mp3", emoji: "👁️", en: "eye", vi: "con mắt", phonetic: "/aɪ/", exEn: "Close your eyes and sleep.", exVi: "Con nhắm mắt ngủ ngon nhé." },
+      { id: "nose", topicId: "body", img: "assets/cards/card_nose.webp", audio: "assets/audio/nose.mp3", emoji: "👃", en: "nose", vi: "cái mũi", phonetic: "/nəʊz/", exEn: "Sniff with your little nose!", exVi: "Con hít hà bằng chiếc mũi nhỏ nhé!" },
+      { id: "hand", topicId: "body", img: "assets/cards/card_hand.webp", audio: "assets/audio/hand.mp3", emoji: "✋", en: "hand", vi: "bàn tay", phonetic: "/hænd/", exEn: "Give me your hand!", exVi: "Cho cô nắm tay con nào!" },
+      { id: "foot", topicId: "body", img: "assets/cards/card_foot.webp", audio: "assets/audio/foot.mp3", emoji: "🦶", en: "foot", vi: "bàn chân", phonetic: "/fʊt/", exEn: "Stamp your foot, boom boom!", exVi: "Con dậm chân, bùm bùm!" },
+      { id: "mouth", topicId: "body", img: "assets/cards/card_mouth.webp", audio: "assets/audio/mouth.mp3", emoji: "👄", en: "mouth", vi: "cái miệng", phonetic: "/maʊθ/", exEn: "Open your mouth, say ah!", exVi: "Con há miệng, a nào!" },
 
       // CLOTHES (6 — emoji + TTS)
-      { id: "shirt", topicId: "clothes", emoji: "👕", en: "shirt", vi: "cái áo", phonetic: "/ʃɜːt/", exEn: "Put on your blue shirt.", exVi: "Con mặc chiếc áo xanh nhé." },
-      { id: "hat", topicId: "clothes", emoji: "🧢", en: "hat", vi: "cái mũ", phonetic: "/hæt/", exEn: "Wear your cap in the sun.", exVi: "Con đội mũ khi ra nắng nhé." },
-      { id: "shoe", topicId: "clothes", emoji: "👟", en: "shoe", vi: "chiếc giày", phonetic: "/ʃuː/", exEn: "Tie your little shoe.", exVi: "Con thắt dây giày nhé." },
-      { id: "socks", topicId: "clothes", emoji: "🧦", en: "socks", vi: "đôi tất", phonetic: "/sɒks/", exEn: "My socks are warm and cozy.", exVi: "Đôi tất của con thật ấm." },
-      { id: "dress", topicId: "clothes", emoji: "👗", en: "dress", vi: "cái váy", phonetic: "/dres/", exEn: "She wears a pink dress.", exVi: "Bạn ấy mặc chiếc váy hồng." },
-      { id: "jacket", topicId: "clothes", emoji: "🧥", en: "jacket", vi: "áo khoác", phonetic: "/ˈdʒæk.ɪt/", exEn: "A warm jacket for the cold.", exVi: "Chiếc áo khoác ấm cho ngày lạnh." },
+      { id: "shirt", topicId: "clothes", img: "assets/cards/card_shirt.webp", audio: "assets/audio/shirt.mp3", emoji: "👕", en: "shirt", vi: "cái áo", phonetic: "/ʃɜːt/", exEn: "Put on your blue shirt.", exVi: "Con mặc chiếc áo xanh nhé." },
+      { id: "hat", topicId: "clothes", img: "assets/cards/card_hat.webp", audio: "assets/audio/hat.mp3", emoji: "🧢", en: "hat", vi: "cái mũ", phonetic: "/hæt/", exEn: "Wear your cap in the sun.", exVi: "Con đội mũ khi ra nắng nhé." },
+      { id: "shoe", topicId: "clothes", img: "assets/cards/card_shoe.webp", audio: "assets/audio/shoe.mp3", emoji: "👟", en: "shoe", vi: "chiếc giày", phonetic: "/ʃuː/", exEn: "Tie your little shoe.", exVi: "Con thắt dây giày nhé." },
+      { id: "socks", topicId: "clothes", img: "assets/cards/card_socks.webp", audio: "assets/audio/socks.mp3", emoji: "🧦", en: "socks", vi: "đôi tất", phonetic: "/sɒks/", exEn: "My socks are warm and cozy.", exVi: "Đôi tất của con thật ấm." },
+      { id: "dress", topicId: "clothes", img: "assets/cards/card_dress.webp", audio: "assets/audio/dress.mp3", emoji: "👗", en: "dress", vi: "cái váy", phonetic: "/dres/", exEn: "She wears a pink dress.", exVi: "Bạn ấy mặc chiếc váy hồng." },
+      { id: "jacket", topicId: "clothes", img: "assets/cards/card_jacket.webp", audio: "assets/audio/jacket.mp3", emoji: "🧥", en: "jacket", vi: "áo khoác", phonetic: "/ˈdʒæk.ɪt/", exEn: "A warm jacket for the cold.", exVi: "Chiếc áo khoác ấm cho ngày lạnh." },
 
       // VEHICLES (6 — emoji + TTS)
-      { id: "car", topicId: "vehicles", emoji: "🚗", en: "car", vi: "xe ô tô", phonetic: "/kɑːr/", exEn: "The red car goes beep beep!", exVi: "Xe ô tô đỏ kêu bíp bíp!" },
-      { id: "bus", topicId: "vehicles", emoji: "🚌", en: "bus", vi: "xe buýt", phonetic: "/bʌs/", exEn: "We ride the big yellow bus.", exVi: "Mình đi xe buýt vàng to nhé." },
-      { id: "train", topicId: "vehicles", emoji: "🚂", en: "train", vi: "tàu hỏa", phonetic: "/treɪn/", exEn: "The train goes choo choo!", exVi: "Tàu hỏa chạy xình xịch!" },
-      { id: "plane", topicId: "vehicles", emoji: "✈️", en: "plane", vi: "máy bay", phonetic: "/pleɪn/", exEn: "The plane flies in the sky.", exVi: "Máy bay bay trên trời cao." },
-      { id: "boat", topicId: "vehicles", emoji: "⛵", en: "boat", vi: "con thuyền", phonetic: "/bəʊt/", exEn: "A little boat on the water.", exVi: "Con thuyền nhỏ trên mặt nước." },
-      { id: "bike", topicId: "vehicles", emoji: "🚲", en: "bike", vi: "xe đạp", phonetic: "/baɪk/", exEn: "I ride my bike to the park.", exVi: "Con đạp xe đến công viên." },
+      { id: "car", topicId: "vehicles", img: "assets/cards/card_car.webp", audio: "assets/audio/car.mp3", emoji: "🚗", en: "car", vi: "xe ô tô", phonetic: "/kɑːr/", exEn: "The red car goes beep beep!", exVi: "Xe ô tô đỏ kêu bíp bíp!" },
+      { id: "bus", topicId: "vehicles", img: "assets/cards/card_bus.webp", audio: "assets/audio/bus.mp3", emoji: "🚌", en: "bus", vi: "xe buýt", phonetic: "/bʌs/", exEn: "We ride the big yellow bus.", exVi: "Mình đi xe buýt vàng to nhé." },
+      { id: "train", topicId: "vehicles", img: "assets/cards/card_train.webp", audio: "assets/audio/train.mp3", emoji: "🚂", en: "train", vi: "tàu hỏa", phonetic: "/treɪn/", exEn: "The train goes choo choo!", exVi: "Tàu hỏa chạy xình xịch!" },
+      { id: "plane", topicId: "vehicles", img: "assets/cards/card_plane.webp", audio: "assets/audio/plane.mp3", emoji: "✈️", en: "plane", vi: "máy bay", phonetic: "/pleɪn/", exEn: "The plane flies in the sky.", exVi: "Máy bay bay trên trời cao." },
+      { id: "boat", topicId: "vehicles", img: "assets/cards/card_boat.webp", audio: "assets/audio/boat.mp3", emoji: "⛵", en: "boat", vi: "con thuyền", phonetic: "/bəʊt/", exEn: "A little boat on the water.", exVi: "Con thuyền nhỏ trên mặt nước." },
+      { id: "bike", topicId: "vehicles", img: "assets/cards/card_bike.webp", audio: "assets/audio/bike.mp3", emoji: "🚲", en: "bike", vi: "xe đạp", phonetic: "/baɪk/", exEn: "I ride my bike to the park.", exVi: "Con đạp xe đến công viên." },
 
       // MORE BODY (5 — emoji + TTS)
-      { id: "ear", topicId: "body", emoji: "👂", en: "ear", vi: "cái tai", phonetic: "/ɪər/", exEn: "I hear music with my ears.", exVi: "Con nghe nhạc bằng đôi tai." },
-      { id: "hair", topicId: "body", emoji: "💇", en: "hair", vi: "mái tóc", phonetic: "/heər/", exEn: "Grandma's hair is soft and white.", exVi: "Tóc của bà mềm và màu trắng." },
-      { id: "teeth", topicId: "body", emoji: "🦷", en: "teeth", vi: "răng", phonetic: "/tiːθ/", exEn: "Brush your teeth every night!", exVi: "Con đánh răng mỗi tối nhé!" },
-      { id: "finger", topicId: "body", emoji: "👆", en: "finger", vi: "ngón tay", phonetic: "/ˈfɪŋ.ɡər/", exEn: "Point with your little finger.", exVi: "Con chỉ bằng ngón tay nhỏ nhé." },
-      { id: "arm", topicId: "body", emoji: "💪", en: "arm", vi: "cánh tay", phonetic: "/ɑːm/", exEn: "Wave your arm hello!", exVi: "Con vẫy tay chào nhé!" },
+      { id: "ear", topicId: "body", img: "assets/cards/card_ear.webp", audio: "assets/audio/ear.mp3", emoji: "👂", en: "ear", vi: "cái tai", phonetic: "/ɪər/", exEn: "I hear music with my ears.", exVi: "Con nghe nhạc bằng đôi tai." },
+      { id: "hair", topicId: "body", img: "assets/cards/card_hair.webp", audio: "assets/audio/hair.mp3", emoji: "💇", en: "hair", vi: "mái tóc", phonetic: "/heər/", exEn: "Grandma's hair is soft and white.", exVi: "Tóc của bà mềm và màu trắng." },
+      { id: "teeth", topicId: "body", img: "assets/cards/card_teeth.webp", audio: "assets/audio/teeth.mp3", emoji: "🦷", en: "teeth", vi: "răng", phonetic: "/tiːθ/", exEn: "Brush your teeth every night!", exVi: "Con đánh răng mỗi tối nhé!" },
+      { id: "finger", topicId: "body", img: "assets/cards/card_finger.webp", audio: "assets/audio/finger.mp3", emoji: "👆", en: "finger", vi: "ngón tay", phonetic: "/ˈfɪŋ.ɡər/", exEn: "Point with your little finger.", exVi: "Con chỉ bằng ngón tay nhỏ nhé." },
+      { id: "arm", topicId: "body", img: "assets/cards/card_arm.webp", audio: "assets/audio/arm.mp3", emoji: "💪", en: "arm", vi: "cánh tay", phonetic: "/ɑːm/", exEn: "Wave your arm hello!", exVi: "Con vẫy tay chào nhé!" },
 
       // FRUIT (6 — emoji + TTS)
-      { id: "orange_fruit", topicId: "fruit", emoji: "🍊", en: "orange", vi: "quả cam", phonetic: "/ˈɒr.ɪndʒ/", exEn: "The orange is juicy and sweet.", exVi: "Quả cam mọng và ngọt." },
-      { id: "grape", topicId: "fruit", emoji: "🍇", en: "grape", vi: "quả nho", phonetic: "/ɡreɪp/", exEn: "Grapes are little and round.", exVi: "Nho bé nhỏ và tròn." },
-      { id: "mango", topicId: "fruit", emoji: "🥭", en: "mango", vi: "quả xoài", phonetic: "/ˈmæŋ.ɡəʊ/", exEn: "Yummy yellow mango!", exVi: "Quả xoài vàng ngon quá!" },
-      { id: "watermelon", topicId: "fruit", emoji: "🍉", en: "watermelon", vi: "dưa hấu", phonetic: "/ˈwɔː.təˌmel.ən/", exEn: "Watermelon is red inside.", exVi: "Dưa hấu bên trong màu đỏ." },
-      { id: "pineapple", topicId: "fruit", emoji: "🍍", en: "pineapple", vi: "quả dứa", phonetic: "/ˈpaɪnˌæp.əl/", exEn: "The pineapple wears a crown.", exVi: "Quả dứa đội chiếc vương miện." },
-      { id: "strawberry", topicId: "fruit", emoji: "🍓", en: "strawberry", vi: "quả dâu tây", phonetic: "/ˈstrɔː.bər.i/", exEn: "I love little red strawberries!", exVi: "Con thích dâu tây đỏ nhỏ xinh!" },
+      { id: "orange_fruit", topicId: "fruit", img: "assets/cards/card_orange_fruit.webp", audio: "assets/audio/orange_fruit.mp3", emoji: "🍊", en: "orange", vi: "quả cam", phonetic: "/ˈɒr.ɪndʒ/", exEn: "The orange is juicy and sweet.", exVi: "Quả cam mọng và ngọt." },
+      { id: "grape", topicId: "fruit", img: "assets/cards/card_grape.webp", audio: "assets/audio/grape.mp3", emoji: "🍇", en: "grape", vi: "quả nho", phonetic: "/ɡreɪp/", exEn: "Grapes are little and round.", exVi: "Nho bé nhỏ và tròn." },
+      { id: "mango", topicId: "fruit", img: "assets/cards/card_mango.webp", audio: "assets/audio/mango.mp3", emoji: "🥭", en: "mango", vi: "quả xoài", phonetic: "/ˈmæŋ.ɡəʊ/", exEn: "Yummy yellow mango!", exVi: "Quả xoài vàng ngon quá!" },
+      { id: "watermelon", topicId: "fruit", img: "assets/cards/card_watermelon.webp", audio: "assets/audio/watermelon.mp3", emoji: "🍉", en: "watermelon", vi: "dưa hấu", phonetic: "/ˈwɔː.təˌmel.ən/", exEn: "Watermelon is red inside.", exVi: "Dưa hấu bên trong màu đỏ." },
+      { id: "pineapple", topicId: "fruit", img: "assets/cards/card_pineapple.webp", audio: "assets/audio/pineapple.mp3", emoji: "🍍", en: "pineapple", vi: "quả dứa", phonetic: "/ˈpaɪnˌæp.əl/", exEn: "The pineapple wears a crown.", exVi: "Quả dứa đội chiếc vương miện." },
+      { id: "strawberry", topicId: "fruit", img: "assets/cards/card_strawberry.webp", audio: "assets/audio/strawberry.mp3", emoji: "🍓", en: "strawberry", vi: "quả dâu tây", phonetic: "/ˈstrɔː.bər.i/", exEn: "I love little red strawberries!", exVi: "Con thích dâu tây đỏ nhỏ xinh!" },
 
       // VEGETABLES (6 — emoji + TTS)
-      { id: "carrot", topicId: "vegetables", emoji: "🥕", en: "carrot", vi: "củ cà rốt", phonetic: "/ˈkær.ət/", exEn: "The bunny eats a carrot.", exVi: "Chú thỏ ăn cà rốt." },
-      { id: "tomato", topicId: "vegetables", emoji: "🍅", en: "tomato", vi: "quả cà chua", phonetic: "/təˈmɑː.təʊ/", exEn: "The tomato is red and round.", exVi: "Cà chua đỏ và tròn." },
-      { id: "potato", topicId: "vegetables", emoji: "🥔", en: "potato", vi: "củ khoai tây", phonetic: "/pəˈteɪ.təʊ/", exEn: "Potatoes grow under the ground.", exVi: "Khoai tây mọc dưới lòng đất." },
-      { id: "corn", topicId: "vegetables", emoji: "🌽", en: "corn", vi: "bắp ngô", phonetic: "/kɔːn/", exEn: "Sweet yellow corn, yum!", exVi: "Bắp ngô vàng ngọt, ngon quá!" },
-      { id: "cabbage", topicId: "vegetables", emoji: "🥬", en: "cabbage", vi: "bắp cải", phonetic: "/ˈkæb.ɪdʒ/", exEn: "The cabbage is green and leafy.", exVi: "Bắp cải xanh và nhiều lá." },
-      { id: "onion", topicId: "vegetables", emoji: "🧅", en: "onion", vi: "củ hành", phonetic: "/ˈʌn.jən/", exEn: "The onion makes me cry!", exVi: "Củ hành làm con khóc òa!" },
+      { id: "carrot", topicId: "vegetables", img: "assets/cards/card_carrot.webp", audio: "assets/audio/carrot.mp3", emoji: "🥕", en: "carrot", vi: "củ cà rốt", phonetic: "/ˈkær.ət/", exEn: "The bunny eats a carrot.", exVi: "Chú thỏ ăn cà rốt." },
+      { id: "tomato", topicId: "vegetables", img: "assets/cards/card_tomato.webp", audio: "assets/audio/tomato.mp3", emoji: "🍅", en: "tomato", vi: "quả cà chua", phonetic: "/təˈmɑː.təʊ/", exEn: "The tomato is red and round.", exVi: "Cà chua đỏ và tròn." },
+      { id: "potato", topicId: "vegetables", img: "assets/cards/card_potato.webp", audio: "assets/audio/potato.mp3", emoji: "🥔", en: "potato", vi: "củ khoai tây", phonetic: "/pəˈteɪ.təʊ/", exEn: "Potatoes grow under the ground.", exVi: "Khoai tây mọc dưới lòng đất." },
+      { id: "corn", topicId: "vegetables", img: "assets/cards/card_corn.webp", audio: "assets/audio/corn.mp3", emoji: "🌽", en: "corn", vi: "bắp ngô", phonetic: "/kɔːn/", exEn: "Sweet yellow corn, yum!", exVi: "Bắp ngô vàng ngọt, ngon quá!" },
+      { id: "cabbage", topicId: "vegetables", img: "assets/cards/card_cabbage.webp", audio: "assets/audio/cabbage.mp3", emoji: "🥬", en: "cabbage", vi: "bắp cải", phonetic: "/ˈkæb.ɪdʒ/", exEn: "The cabbage is green and leafy.", exVi: "Bắp cải xanh và nhiều lá." },
+      { id: "onion", topicId: "vegetables", img: "assets/cards/card_onion.webp", audio: "assets/audio/onion.mp3", emoji: "🧅", en: "onion", vi: "củ hành", phonetic: "/ˈʌn.jən/", exEn: "The onion makes me cry!", exVi: "Củ hành làm con khóc òa!" },
 
       // DRINKS (6 — emoji + TTS)
-      { id: "water", topicId: "drinks", emoji: "💧", en: "water", vi: "nước lọc", phonetic: "/ˈwɔː.tər/", exEn: "Drink water every day!", exVi: "Con uống nước mỗi ngày nhé!" },
-      { id: "juice", topicId: "drinks", emoji: "🧃", en: "juice", vi: "nước ép", phonetic: "/dʒuːs/", exEn: "Orange juice for breakfast!", exVi: "Nước cam cho bữa sáng nào!" },
-      { id: "tea", topicId: "drinks", emoji: "🍵", en: "tea", vi: "trà", phonetic: "/tiː/", exEn: "Grandma drinks warm tea.", exVi: "Bà uống trà ấm." },
-      { id: "lemonade", topicId: "drinks", emoji: "🍋", en: "lemonade", vi: "nước chanh", phonetic: "/ˌlem.əˈneɪd/", exEn: "Cold lemonade on a hot day!", exVi: "Nước chanh mát cho ngày nắng!" },
-      { id: "soda", topicId: "drinks", emoji: "🥤", en: "soda", vi: "nước ngọt", phonetic: "/ˈsəʊ.də/", exEn: "A little soda, not too much!", exVi: "Hơi nước ngọt thôi, đừng nhiều nhé!" },
-      { id: "hot_chocolate", topicId: "drinks", emoji: "☕", en: "hot chocolate", vi: "cacao nóng", phonetic: "/ˌhɒt ˈtʃɒk.lət/", exEn: "Warm hot chocolate, yummy!", exVi: "Cacao nóng thơm ngon!" },
+      { id: "water", topicId: "drinks", img: "assets/cards/card_water.webp", audio: "assets/audio/water.mp3", emoji: "💧", en: "water", vi: "nước lọc", phonetic: "/ˈwɔː.tər/", exEn: "Drink water every day!", exVi: "Con uống nước mỗi ngày nhé!" },
+      { id: "juice", topicId: "drinks", img: "assets/cards/card_juice.webp", audio: "assets/audio/juice.mp3", emoji: "🧃", en: "juice", vi: "nước ép", phonetic: "/dʒuːs/", exEn: "Orange juice for breakfast!", exVi: "Nước cam cho bữa sáng nào!" },
+      { id: "tea", topicId: "drinks", img: "assets/cards/card_tea.webp", audio: "assets/audio/tea.mp3", emoji: "🍵", en: "tea", vi: "trà", phonetic: "/tiː/", exEn: "Grandma drinks warm tea.", exVi: "Bà uống trà ấm." },
+      { id: "lemonade", topicId: "drinks", img: "assets/cards/card_lemonade.webp", audio: "assets/audio/lemonade.mp3", emoji: "🍋", en: "lemonade", vi: "nước chanh", phonetic: "/ˌlem.əˈneɪd/", exEn: "Cold lemonade on a hot day!", exVi: "Nước chanh mát cho ngày nắng!" },
+      { id: "soda", topicId: "drinks", img: "assets/cards/card_soda.webp", audio: "assets/audio/soda.mp3", emoji: "🥤", en: "soda", vi: "nước ngọt", phonetic: "/ˈsəʊ.də/", exEn: "A little soda, not too much!", exVi: "Hơi nước ngọt thôi, đừng nhiều nhé!" },
+      { id: "hot_chocolate", topicId: "drinks", img: "assets/cards/card_hot_chocolate.webp", audio: "assets/audio/hot_chocolate.mp3", emoji: "☕", en: "hot chocolate", vi: "cacao nóng", phonetic: "/ˌhɒt ˈtʃɒk.lət/", exEn: "Warm hot chocolate, yummy!", exVi: "Cacao nóng thơm ngon!" },
 
       // TOYS (6 — emoji + TTS)
-      { id: "teddy_bear", topicId: "toys", emoji: "🧸", en: "teddy bear", vi: "gấu bông", phonetic: "/ˈted.i beər/", exEn: "My teddy bear sleeps with me.", exVi: "Gấu bông ngủ cùng con." },
-      { id: "doll", topicId: "toys", emoji: "🪆", en: "doll", vi: "búp bê", phonetic: "/dɒl/", exEn: "The doll wears a red dress.", exVi: "Búp bê mặc váy màu đỏ." },
-      { id: "kite", topicId: "toys", emoji: "🪁", en: "kite", vi: "cái diều", phonetic: "/kaɪt/", exEn: "Fly the kite in the wind!", exVi: "Thả diều trên cao nào!" },
-      { id: "puzzle", topicId: "toys", emoji: "🧩", en: "puzzle", vi: "trò ghép hình", phonetic: "/ˈpʌz.əl/", exEn: "Let's finish the puzzle!", exVi: "Mình ghép hết hình nhé!" },
-      { id: "drum", topicId: "toys", emoji: "🥁", en: "drum", vi: "cái trống", phonetic: "/drʌm/", exEn: "Boom boom goes the drum!", exVi: "Cái trống kêu bùm bùm!" },
-      { id: "blocks", topicId: "toys", emoji: "🧱", en: "blocks", vi: "gạch xếp hình", phonetic: "/blɒks/", exEn: "Build a tall tower with blocks!", exVi: "Xếp tháp cao bằng gạch nhé!" },
+      { id: "teddy_bear", topicId: "toys", img: "assets/cards/card_teddy_bear.webp", audio: "assets/audio/teddy_bear.mp3", emoji: "🧸", en: "teddy bear", vi: "gấu bông", phonetic: "/ˈted.i beər/", exEn: "My teddy bear sleeps with me.", exVi: "Gấu bông ngủ cùng con." },
+      { id: "doll", topicId: "toys", img: "assets/cards/card_doll.webp", audio: "assets/audio/doll.mp3", emoji: "🪆", en: "doll", vi: "búp bê", phonetic: "/dɒl/", exEn: "The doll wears a red dress.", exVi: "Búp bê mặc váy màu đỏ." },
+      { id: "kite", topicId: "toys", img: "assets/cards/card_kite.webp", audio: "assets/audio/kite.mp3", emoji: "🪁", en: "kite", vi: "cái diều", phonetic: "/kaɪt/", exEn: "Fly the kite in the wind!", exVi: "Thả diều trên cao nào!" },
+      { id: "puzzle", topicId: "toys", img: "assets/cards/card_puzzle.webp", audio: "assets/audio/puzzle.mp3", emoji: "🧩", en: "puzzle", vi: "trò ghép hình", phonetic: "/ˈpʌz.əl/", exEn: "Let's finish the puzzle!", exVi: "Mình ghép hết hình nhé!" },
+      { id: "drum", topicId: "toys", img: "assets/cards/card_drum.webp", audio: "assets/audio/drum.mp3", emoji: "🥁", en: "drum", vi: "cái trống", phonetic: "/drʌm/", exEn: "Boom boom goes the drum!", exVi: "Cái trống kêu bùm bùm!" },
+      { id: "blocks", topicId: "toys", img: "assets/cards/card_blocks.webp", audio: "assets/audio/blocks.mp3", emoji: "🧱", en: "blocks", vi: "gạch xếp hình", phonetic: "/blɒks/", exEn: "Build a tall tower with blocks!", exVi: "Xếp tháp cao bằng gạch nhé!" },
 
       // SHAPES (6 — emoji + TTS)
-      { id: "circle", topicId: "shapes", emoji: "⭕", en: "circle", vi: "hình tròn", phonetic: "/ˈsɜː.kəl/", exEn: "The ball is a circle.", exVi: "Quả bóng hình tròn." },
-      { id: "square", topicId: "shapes", emoji: "🟦", en: "square", vi: "hình vuông", phonetic: "/skweər/", exEn: "The gift box is a square.", exVi: "Hộp quà hình vuông." },
-      { id: "triangle", topicId: "shapes", emoji: "🔺", en: "triangle", vi: "hình tam giác", phonetic: "/ˈtraɪ.aŋ.ɡəl/", exEn: "The roof is a triangle.", exVi: "Mái nhà hình tam giác." },
-      { id: "star_shape", topicId: "shapes", emoji: "🌟", en: "star", vi: "hình ngôi sao", phonetic: "/stɑːr/", exEn: "Draw a shiny star shape!", exVi: "Con vẽ hình ngôi sao sáng nhé!" },
-      { id: "heart_shape", topicId: "shapes", emoji: "💚", en: "heart", vi: "hình trái tim", phonetic: "/hɑːt/", exEn: "I drew a green heart.", exVi: "Con vẽ một trái tim màu xanh." },
-      { id: "oval", topicId: "shapes", emoji: "🥚", en: "oval", vi: "hình bầu dục", phonetic: "/ˈəʊ.vəl/", exEn: "The egg is an oval.", exVi: "Quả trứng hình bầu dục." },
+      { id: "circle", topicId: "shapes", img: "assets/cards/card_circle.webp", audio: "assets/audio/circle.mp3", emoji: "⭕", en: "circle", vi: "hình tròn", phonetic: "/ˈsɜː.kəl/", exEn: "The ball is a circle.", exVi: "Quả bóng hình tròn." },
+      { id: "square", topicId: "shapes", img: "assets/cards/card_square.webp", audio: "assets/audio/square.mp3", emoji: "🟦", en: "square", vi: "hình vuông", phonetic: "/skweər/", exEn: "The gift box is a square.", exVi: "Hộp quà hình vuông." },
+      { id: "triangle", topicId: "shapes", img: "assets/cards/card_triangle.webp", audio: "assets/audio/triangle.mp3", emoji: "🔺", en: "triangle", vi: "hình tam giác", phonetic: "/ˈtraɪ.aŋ.ɡəl/", exEn: "The roof is a triangle.", exVi: "Mái nhà hình tam giác." },
+      { id: "star_shape", topicId: "shapes", img: "assets/cards/card_star_shape.webp", audio: "assets/audio/star_shape.mp3", emoji: "🌟", en: "star", vi: "hình ngôi sao", phonetic: "/stɑːr/", exEn: "Draw a shiny star shape!", exVi: "Con vẽ hình ngôi sao sáng nhé!" },
+      { id: "heart_shape", topicId: "shapes", img: "assets/cards/card_heart_shape.webp", audio: "assets/audio/heart_shape.mp3", emoji: "💚", en: "heart", vi: "hình trái tim", phonetic: "/hɑːt/", exEn: "I drew a green heart.", exVi: "Con vẽ một trái tim màu xanh." },
+      { id: "oval", topicId: "shapes", img: "assets/cards/card_oval.webp", audio: "assets/audio/oval.mp3", emoji: "🥚", en: "oval", vi: "hình bầu dục", phonetic: "/ˈəʊ.vəl/", exEn: "The egg is an oval.", exVi: "Quả trứng hình bầu dục." },
 
       // NUMBERS (6 — emoji + TTS)
-      { id: "one", topicId: "numbers", emoji: "1️⃣", en: "one", vi: "số một", phonetic: "/wʌn/", exEn: "I have one apple.", exVi: "Con có một quả táo." },
-      { id: "two", topicId: "numbers", emoji: "2️⃣", en: "two", vi: "số hai", phonetic: "/tuː/", exEn: "Two little hands!", exVi: "Hai bàn tay nhỏ xinh!" },
-      { id: "three", topicId: "numbers", emoji: "3️⃣", en: "three", vi: "số ba", phonetic: "/θriː/", exEn: "Three happy kittens.", exVi: "Ba chú mèo con đáng yêu." },
-      { id: "four", topicId: "numbers", emoji: "4️⃣", en: "four", vi: "số bốn", phonetic: "/fɔːr/", exEn: "Four wheels on the car.", exVi: "Bốn bánh xe trên ô tô." },
-      { id: "five", topicId: "numbers", emoji: "5️⃣", en: "five", vi: "số năm", phonetic: "/faɪv/", exEn: "High five, my friend!", exVi: "Chạm tay nào, bạn ơi!" },
-      { id: "six", topicId: "numbers", emoji: "6️⃣", en: "six", vi: "số sáu", phonetic: "/sɪks/", exEn: "Six eggs in the basket.", exVi: "Sáu quả trứng trong rổ." },
+      { id: "one", topicId: "numbers", img: "assets/cards/card_one.webp", audio: "assets/audio/one.mp3", emoji: "1️⃣", en: "one", vi: "số một", phonetic: "/wʌn/", exEn: "I have one apple.", exVi: "Con có một quả táo." },
+      { id: "two", topicId: "numbers", img: "assets/cards/card_two.webp", audio: "assets/audio/two.mp3", emoji: "2️⃣", en: "two", vi: "số hai", phonetic: "/tuː/", exEn: "Two little hands!", exVi: "Hai bàn tay nhỏ xinh!" },
+      { id: "three", topicId: "numbers", img: "assets/cards/card_three.webp", audio: "assets/audio/three.mp3", emoji: "3️⃣", en: "three", vi: "số ba", phonetic: "/θriː/", exEn: "Three happy kittens.", exVi: "Ba chú mèo con đáng yêu." },
+      { id: "four", topicId: "numbers", img: "assets/cards/card_four.webp", audio: "assets/audio/four.mp3", emoji: "4️⃣", en: "four", vi: "số bốn", phonetic: "/fɔːr/", exEn: "Four wheels on the car.", exVi: "Bốn bánh xe trên ô tô." },
+      { id: "five", topicId: "numbers", img: "assets/cards/card_five.webp", audio: "assets/audio/five.mp3", emoji: "5️⃣", en: "five", vi: "số năm", phonetic: "/faɪv/", exEn: "High five, my friend!", exVi: "Chạm tay nào, bạn ơi!" },
+      { id: "six", topicId: "numbers", img: "assets/cards/card_six.webp", audio: "assets/audio/six.mp3", emoji: "6️⃣", en: "six", vi: "số sáu", phonetic: "/sɪks/", exEn: "Six eggs in the basket.", exVi: "Sáu quả trứng trong rổ." },
 
       // FEELINGS (6 — emoji + TTS)
-      { id: "happy", topicId: "feelings", emoji: "😄", en: "happy", vi: "vui vẻ", phonetic: "/ˈhæp.i/", exEn: "I am happy today!", exVi: "Hôm nay con vui vẻ!" },
-      { id: "sad", topicId: "feelings", emoji: "😢", en: "sad", vi: "buồn", phonetic: "/sæd/", exEn: "Don't be sad, hug me!", exVi: "Đừng buồn, ôm cô nào!" },
-      { id: "angry", topicId: "feelings", emoji: "😠", en: "angry", vi: "giận dữ", phonetic: "/ˈæŋ.ɡri/", exEn: "Take a breath when you're angry.", exVi: "Hít thở sâu khi con giận nhé." },
-      { id: "sleepy", topicId: "feelings", emoji: "🥱", en: "sleepy", vi: "buồn ngủ", phonetic: "/ˈsliː.pi/", exEn: "The baby is sleepy.", exVi: "Em bé buồn ngủ rồi." },
-      { id: "hungry", topicId: "feelings", emoji: "😋", en: "hungry", vi: "đói bụng", phonetic: "/ˈhʌŋ.ɡri/", exEn: "I'm hungry, let's eat!", exVi: "Con đói bụng, mình ăn nhé!" },
-      { id: "surprised", topicId: "feelings", emoji: "😲", en: "surprised", vi: "ngạc nhiên", phonetic: "/səˈpraɪzd/", exEn: "Wow! What a surprise!", exVi: "Wow! Ngạc nhiên quá!" },
+      { id: "happy", topicId: "feelings", img: "assets/cards/card_happy.webp", audio: "assets/audio/happy.mp3", emoji: "😄", en: "happy", vi: "vui vẻ", phonetic: "/ˈhæp.i/", exEn: "I am happy today!", exVi: "Hôm nay con vui vẻ!" },
+      { id: "sad", topicId: "feelings", img: "assets/cards/card_sad.webp", audio: "assets/audio/sad.mp3", emoji: "😢", en: "sad", vi: "buồn", phonetic: "/sæd/", exEn: "Don't be sad, hug me!", exVi: "Đừng buồn, ôm cô nào!" },
+      { id: "angry", topicId: "feelings", img: "assets/cards/card_angry.webp", audio: "assets/audio/angry.mp3", emoji: "😠", en: "angry", vi: "giận dữ", phonetic: "/ˈæŋ.ɡri/", exEn: "Take a breath when you're angry.", exVi: "Hít thở sâu khi con giận nhé." },
+      { id: "sleepy", topicId: "feelings", img: "assets/cards/card_sleepy.webp", audio: "assets/audio/sleepy.mp3", emoji: "🥱", en: "sleepy", vi: "buồn ngủ", phonetic: "/ˈsliː.pi/", exEn: "The baby is sleepy.", exVi: "Em bé buồn ngủ rồi." },
+      { id: "hungry", topicId: "feelings", img: "assets/cards/card_hungry.webp", audio: "assets/audio/hungry.mp3", emoji: "😋", en: "hungry", vi: "đói bụng", phonetic: "/ˈhʌŋ.ɡri/", exEn: "I'm hungry, let's eat!", exVi: "Con đói bụng, mình ăn nhé!" },
+      { id: "surprised", topicId: "feelings", img: "assets/cards/card_surprised.webp", audio: "assets/audio/surprised.mp3", emoji: "😲", en: "surprised", vi: "ngạc nhiên", phonetic: "/səˈpraɪzd/", exEn: "Wow! What a surprise!", exVi: "Wow! Ngạc nhiên quá!" },
 
       // SCHOOL (6 — emoji + TTS)
-      { id: "school_bag", topicId: "school", emoji: "🎒", en: "school bag", vi: "cặp sách", phonetic: "/ˈskuːl bæɡ/", exEn: "My school bag is heavy.", exVi: "Cặp sách của con hơi nặng." },
-      { id: "pencil", topicId: "school", emoji: "✏️", en: "pencil", vi: "bút chì", phonetic: "/ˈpen.səl/", exEn: "Draw with your pencil.", exVi: "Con vẽ bằng bút chì nhé." },
-      { id: "eraser", topicId: "school", emoji: "🧽", en: "eraser", vi: "cục tẩy", phonetic: "/ɪˈreɪ.zər/", exEn: "The eraser cleans mistakes.", exVi: "Cục tẩy xóa lỗi sai." },
-      { id: "crayon", topicId: "school", emoji: "🖍️", en: "crayon", vi: "bút sáp màu", phonetic: "/ˈkreɪ.ɒn/", exEn: "Color with red crayon!", exVi: "Tô màu bằng bút sáp đỏ nhé!" },
-      { id: "notebook", topicId: "school", emoji: "📓", en: "notebook", vi: "quyển vở", phonetic: "/ˈnəʊt.bʊk/", exEn: "Write your name in the notebook.", exVi: "Con viết tên vào vở nhé." },
-      { id: "teacher", topicId: "school", emoji: "👩‍🏫", en: "teacher", vi: "cô giáo", phonetic: "/ˈtiː.tʃər/", exEn: "My teacher reads us stories.", exVi: "Cô giáo đọc truyện cho lớp." }
+      { id: "school_bag", topicId: "school", img: "assets/cards/card_school_bag.webp", audio: "assets/audio/school_bag.mp3", emoji: "🎒", en: "school bag", vi: "cặp sách", phonetic: "/ˈskuːl bæɡ/", exEn: "My school bag is heavy.", exVi: "Cặp sách của con hơi nặng." },
+      { id: "pencil", topicId: "school", img: "assets/cards/card_pencil.webp", audio: "assets/audio/pencil.mp3", emoji: "✏️", en: "pencil", vi: "bút chì", phonetic: "/ˈpen.səl/", exEn: "Draw with your pencil.", exVi: "Con vẽ bằng bút chì nhé." },
+      { id: "eraser", topicId: "school", img: "assets/cards/card_eraser.webp", audio: "assets/audio/eraser.mp3", emoji: "🧽", en: "eraser", vi: "cục tẩy", phonetic: "/ɪˈreɪ.zər/", exEn: "The eraser cleans mistakes.", exVi: "Cục tẩy xóa lỗi sai." },
+      { id: "crayon", topicId: "school", img: "assets/cards/card_crayon.webp", audio: "assets/audio/crayon.mp3", emoji: "🖍️", en: "crayon", vi: "bút sáp màu", phonetic: "/ˈkreɪ.ɒn/", exEn: "Color with red crayon!", exVi: "Tô màu bằng bút sáp đỏ nhé!" },
+      { id: "notebook", topicId: "school", img: "assets/cards/card_notebook.webp", audio: "assets/audio/notebook.mp3", emoji: "📓", en: "notebook", vi: "quyển vở", phonetic: "/ˈnəʊt.bʊk/", exEn: "Write your name in the notebook.", exVi: "Con viết tên vào vở nhé." },
+      { id: "teacher", topicId: "school", img: "assets/cards/card_teacher.webp", audio: "assets/audio/teacher.mp3", emoji: "👩‍🏫", en: "teacher", vi: "cô giáo", phonetic: "/ˈtiː.tʃər/", exEn: "My teacher reads us stories.", exVi: "Cô giáo đọc truyện cho lớp." }
     ];
 
     // =========================================================================
@@ -1635,7 +1891,7 @@
       });
 
       document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
-      document.getElementById("btn-open-parent").addEventListener("click", () => switchTab("parent"));
+      document.getElementById("btn-open-parent").addEventListener("click", () => openParentalGate(() => switchTab("parent")));
       document.getElementById("btn-parent-back").addEventListener("click", () => switchTab("learn"));
 
       document.querySelectorAll(".finney-lang-btn, .finney-lang-btn-parent").forEach(btn => {
@@ -1742,8 +1998,280 @@
         showToast("All family data deleted!");
       });
 
+      initMommyTimerFeature();
       switchTab("home");
     });
+
+    // =========================================================================
+    // 12. CINEMA VIDEO INTRO, MOMMY PLAYTIME TIMER & PARENTAL GATE
+    // =========================================================================
+    const STORY_AUDIO = {
+      mommyAsk: "assets/audio/mommy_ask_timer.mp3",
+      mommyTimeUp: "assets/audio/mommy_time_up.mp3",
+      cocaGreet: "assets/audio/coca_greet_finney.mp3"
+    };
+
+    let timerRemainingSec = 0;
+    let timerTotalMinutes = 0;
+    let timerIntervalId = null;
+    let cocaIntroTimeoutId = null;
+    let timerWarnedTwoMin = false;
+    let parentGateOnSuccess = null;
+
+    function playStoryAudio(src) {
+      if (!state.soundEnabled) return;
+      stopActiveAudio();
+      activeAudioEl = new Audio(src);
+      activeAudioEl.play().catch(() => {});
+    }
+
+    function formatMMSS(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, "0")}:${String(r).padStart(2, "0")}`;
+    }
+
+    function updateTimerUI() {
+      const pill = document.getElementById("btn-timer-pill");
+      const txt = document.getElementById("header-timer-text");
+      const pStatus = document.getElementById("parent-timer-status");
+      if (timerTotalMinutes > 0 && timerRemainingSec > 0) {
+        pill.classList.remove("hidden");
+        pill.classList.add("flex");
+        txt.textContent = formatMMSS(timerRemainingSec);
+        if (timerRemainingSec <= 120) {
+          pill.classList.add("bg-amber-100", "border-amber-400");
+          pill.classList.remove("bg-white/95", "border-[#E8A8B8]");
+        } else {
+          pill.classList.remove("bg-amber-100", "border-amber-400");
+          pill.classList.add("bg-white/95", "border-[#E8A8B8]");
+        }
+        if (pStatus) pStatus.textContent = `Đang đếm ngược: còn ${formatMMSS(timerRemainingSec)} / ${timerTotalMinutes} phút.`;
+      } else {
+        pill.classList.add("hidden");
+        pill.classList.remove("flex");
+        if (pStatus) pStatus.textContent = "Chưa đặt hẹn giờ cho phiên này.";
+      }
+    }
+
+    function stopPlaytimeTimer() {
+      if (timerIntervalId) {
+        clearInterval(timerIntervalId);
+        timerIntervalId = null;
+      }
+    }
+
+    function triggerTimeUpOverlay() {
+      stopPlaytimeTimer();
+      timerRemainingSec = 0;
+      updateTimerUI();
+      const prof = getActiveProfile();
+      document.getElementById("timeup-stars-count").textContent = `${prof.starsToday || 0} sao ⭐`;
+      const ov = document.getElementById("overlay-time-up");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      playStoryAudio(STORY_AUDIO.mommyTimeUp);
+    }
+
+    function startPlaytimeCountdown(minutes) {
+      stopPlaytimeTimer();
+      timerTotalMinutes = minutes;
+      timerRemainingSec = Math.max(1, Math.round(minutes * 60));
+      timerWarnedTwoMin = false;
+      updateTimerUI();
+      timerIntervalId = setInterval(() => {
+        timerRemainingSec -= 1;
+        updateTimerUI();
+        if (timerRemainingSec === 120 && !timerWarnedTwoMin) {
+          timerWarnedTwoMin = true;
+          showToast("⏰ Còn 2 phút nữa là nghỉ mắt nha bé Coca!");
+        }
+        if (timerRemainingSec <= 0) {
+          triggerTimeUpOverlay();
+        }
+      }, 1000);
+    }
+
+    function finishCocaIntroAndEnter() {
+      if (cocaIntroTimeoutId) {
+        clearTimeout(cocaIntroTimeoutId);
+        cocaIntroTimeoutId = null;
+      }
+      const cv = document.getElementById("video-coca-intro");
+      if (cv) { try { cv.pause(); } catch (e) {} }
+      const intro = document.getElementById("overlay-coca-intro");
+      intro.classList.add("hidden");
+      intro.classList.remove("flex");
+      setFinney("celebrate", true);
+      renderFinneyBubble("welcome");
+    }
+
+    function selectPlaytimeAndRunCoca(minutes) {
+      const mv = document.getElementById("video-mommy-intro");
+      if (mv) { try { mv.pause(); } catch (e) {} }
+      const mommyOv = document.getElementById("overlay-mommy-timer");
+      mommyOv.classList.add("hidden");
+      mommyOv.classList.remove("flex");
+
+      startPlaytimeCountdown(minutes);
+
+      const intro = document.getElementById("overlay-coca-intro");
+      document.getElementById("coca-intro-timer-badge").textContent = `Đã hẹn giờ: ${minutes} phút`;
+      intro.classList.remove("hidden");
+      intro.classList.add("flex");
+
+      // Restart 5.5s progress bar
+      const bar = document.getElementById("coca-intro-progress");
+      bar.classList.remove("intro-progress-run");
+      void bar.offsetWidth;
+      bar.classList.add("intro-progress-run");
+
+      // Play Bé Coca video if loaded (auto-trimmed cleanly at 5.5s)
+      const cv = document.getElementById("video-coca-intro");
+      if (cv && !cv.classList.contains("hidden")) {
+        try { cv.currentTime = 0; cv.play().catch(() => {}); } catch (e) {}
+      }
+
+      playStoryAudio(STORY_AUDIO.cocaGreet);
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 45, spread: 70, origin: { y: 0.65 } });
+      }
+
+      cocaIntroTimeoutId = setTimeout(finishCocaIntroAndEnter, 5500);
+    }
+
+    function openMommyTimerOverlay() {
+      const ov = document.getElementById("overlay-mommy-timer");
+      ov.classList.remove("hidden");
+      ov.classList.add("flex");
+      const mv = document.getElementById("video-mommy-intro");
+      if (mv && !mv.classList.contains("hidden")) {
+        try { mv.play().catch(() => {}); } catch (e) {}
+      }
+    }
+
+    function openParentalGate(onSuccess) {
+      parentGateOnSuccess = onSuccess;
+      const a = Math.floor(Math.random() * 7) + 3;
+      const b = Math.floor(Math.random() * 6) + 2;
+      const ans = a + b;
+      const wrong1 = ans + (Math.random() > 0.5 ? 2 : -1);
+      const wrong2 = ans + (Math.random() > 0.5 ? 3 : -2);
+      const opts = [ans, wrong1 === ans ? ans + 1 : wrong1, wrong2 === ans || wrong2 === wrong1 ? ans + 4 : wrong2]
+        .sort(() => Math.random() - 0.5);
+
+      document.getElementById("parent-gate-question").textContent = `${a} + ${b} = ?`;
+      document.getElementById("parent-gate-error").classList.add("hidden");
+      const box = document.getElementById("parent-gate-options");
+      box.innerHTML = opts.map(v => `
+        <button type="button" data-gate-val="${v}" class="toy-btn py-3 rounded-2xl bg-[#F5EFE6] hover:bg-[#FFE074] border-2 border-[#9BBCE0] border-b-4 font-display text-xl font-bold text-slate-800">
+          ${v}
+        </button>
+      `).join("");
+
+      box.querySelectorAll("button[data-gate-val]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (Number(btn.dataset.gateVal) === ans) {
+            const m = document.getElementById("modal-parent-gate");
+            m.classList.add("hidden");
+            m.classList.remove("flex");
+            if (typeof parentGateOnSuccess === "function") parentGateOnSuccess();
+          } else {
+            document.getElementById("parent-gate-error").classList.remove("hidden");
+          }
+        });
+      });
+
+      const m = document.getElementById("modal-parent-gate");
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function initMommyTimerFeature() {
+      // Reveal real MP4 video automatically if present in assets/video/
+      const mv = document.getElementById("video-mommy-intro");
+      if (mv) {
+        mv.addEventListener("loadeddata", () => {
+          mv.classList.remove("hidden");
+          document.getElementById("mommy-poster-fallback")?.classList.add("hidden");
+          mv.play().catch(() => {});
+        });
+      }
+      const cv = document.getElementById("video-coca-intro");
+      if (cv) {
+        cv.addEventListener("loadeddata", () => {
+          cv.classList.remove("hidden");
+          document.getElementById("coca-poster-fallback")?.classList.add("hidden");
+        });
+        cv.addEventListener("timeupdate", () => {
+          if (cv.currentTime >= 5.5) finishCocaIntroAndEnter();
+        });
+      }
+
+      document.querySelectorAll(".timer-preset-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const mins = Number(btn.dataset.minutes) || 15;
+          selectPlaytimeAndRunCoca(mins);
+        });
+      });
+
+      document.getElementById("btn-custom-timer-go").addEventListener("click", () => {
+        const val = parseInt(document.getElementById("input-custom-minutes").value, 10);
+        const mins = isNaN(val) ? 15 : Math.min(90, Math.max(1, val));
+        selectPlaytimeAndRunCoca(mins);
+      });
+
+      document.getElementById("btn-timer-skip").addEventListener("click", () => {
+        stopPlaytimeTimer();
+        timerTotalMinutes = 0;
+        timerRemainingSec = 0;
+        updateTimerUI();
+        if (mv) { try { mv.pause(); } catch (e) {} }
+        const ov = document.getElementById("overlay-mommy-timer");
+        ov.classList.add("hidden");
+        ov.classList.remove("flex");
+      });
+
+      document.getElementById("btn-mommy-speak").addEventListener("click", () => {
+        playStoryAudio(STORY_AUDIO.mommyAsk);
+      });
+
+      document.getElementById("btn-coca-enter-now").addEventListener("click", finishCocaIntroAndEnter);
+
+      document.getElementById("btn-timer-pill").addEventListener("click", () => {
+        openParentalGate(() => openMommyTimerOverlay());
+      });
+
+      document.getElementById("btn-parent-set-timer").addEventListener("click", () => {
+        switchTab("home");
+        openMommyTimerOverlay();
+      });
+
+      document.getElementById("btn-parent-preview-timeup").addEventListener("click", () => {
+        triggerTimeUpOverlay();
+      });
+
+      document.getElementById("btn-timeup-replay-voice").addEventListener("click", () => {
+        playStoryAudio(STORY_AUDIO.mommyTimeUp);
+      });
+
+      document.getElementById("btn-timeup-parent-unlock").addEventListener("click", () => {
+        openParentalGate(() => {
+          const ov = document.getElementById("overlay-time-up");
+          ov.classList.add("hidden");
+          ov.classList.remove("flex");
+          openMommyTimerOverlay();
+        });
+      });
+
+      document.getElementById("btn-cancel-parent-gate").addEventListener("click", () => {
+        const m = document.getElementById("modal-parent-gate");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+    }
+
   </script>
 </body>
 </html>
