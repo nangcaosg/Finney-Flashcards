@@ -1,0 +1,1749 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Finney Flashcards — Play &amp; Learn English with Teacher Finney</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap');
+
+    body {
+      font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(180deg, #5ec4d4 0%, #83d7e4 46%, #bfeef4 100%);
+      color: #243b53;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Nunito', sans-serif;
+    }
+
+    @keyframes floatFinney {
+      0%, 100% { transform: translateY(0px) rotate(-1deg); }
+      50% { transform: translateY(-9px) rotate(2deg); }
+    }
+
+    @keyframes floatBubble {
+      0%, 100% { transform: translateY(0px) scale(1); opacity: 0.45; }
+      50% { transform: translateY(-14px) scale(1.08); opacity: 0.75; }
+    }
+
+    @keyframes popIn {
+      0% { transform: scale(0.88); opacity: 0.7; }
+      55% { transform: scale(1.06); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+
+    @keyframes pulseRec {
+      0% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.55); }
+      70% { box-shadow: 0 0 0 14px rgba(244, 63, 94, 0); }
+      100% { box-shadow: 0 0 0 0 rgba(244, 63, 94, 0); }
+    }
+
+    .finney-float { animation: floatFinney 3.2s ease-in-out infinite; }
+    .bubble-float { animation: floatBubble 5s ease-in-out infinite; }
+    .pop-in { animation: popIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .wiggle-anim { animation: wiggle 0.35s ease-in-out 2; }
+    .rec-pulse { animation: pulseRec 1.1s infinite; }
+
+    /* Khan Academy Kids Tactile Round Icon Buttons */
+    .khan-circle-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 9999px;
+      background: #ffffff;
+      border: 3px solid #e2e8f0;
+      box-shadow: 0 4px 0 #cbd5e1, 0 8px 16px rgba(15, 23, 42, 0.12);
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .khan-circle-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #cbd5e1;
+    }
+
+    /* Chunky Squishy Toy Buttons */
+    .toy-btn {
+      min-height: 56px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .toy-btn:active {
+      transform: translateY(4px);
+    }
+
+    /* Warm Cream Storybook Canvas (Inspired by Khan Academy Kids iPad Frame) */
+    .storybook-canvas {
+      background: #fffbf2;
+      border: 6px solid #ffffff;
+      box-shadow: 0 22px 50px -12px rgba(14, 116, 144, 0.28), 0 0 0 2px rgba(255,255,255,0.65);
+    }
+
+    /* Speech Bubble Tail pointing down to Finney */
+    .speech-tail::after {
+      content: "";
+      position: absolute;
+      bottom: -10px;
+      left: 36px;
+      width: 18px;
+      height: 18px;
+      background: #ffffff;
+      border-right: 3px solid #bae6fd;
+      border-bottom: 3px solid #bae6fd;
+      transform: rotate(45deg);
+      border-bottom-right-radius: 4px;
+    }
+
+    /* Landscape 3D Flip Flashcard */
+    .flip-scene { perspective: 1400px; }
+    .flip-card {
+      position: relative;
+      width: 100%;
+      min-height: 315px;
+      transform-style: preserve-3d;
+      transition: transform 0.56s cubic-bezier(0.22, 1, 0.36, 1);
+      cursor: pointer;
+    }
+    @media (min-width: 768px) {
+      .flip-card { min-height: 325px; }
+    }
+    .flip-card.is-flipped { transform: rotateY(180deg); }
+    .flip-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .flip-face-back { transform: rotateY(180deg); }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 flex flex-col justify-center min-h-screen p-2.5 sm:p-4 lg:p-5 relative">
+  <!-- Playful Ambient Ocean Sky Bubbles (Zero distraction, pure storybook charm) -->
+  <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
+    <div class="bubble-float absolute top-8 left-12 w-10 h-10 rounded-full bg-white/35"></div>
+    <div class="bubble-float absolute top-24 right-16 w-14 h-14 rounded-full bg-white/30" style="animation-delay: 1.2s"></div>
+    <div class="bubble-float absolute bottom-16 left-1/4 w-8 h-8 rounded-full bg-white/40" style="animation-delay: 2.4s"></div>
+    <div class="bubble-float absolute bottom-10 right-1/3 w-12 h-12 rounded-full bg-white/30" style="animation-delay: 0.7s"></div>
+    <!-- Soft Pastel Bottom Wave -->
+    <svg class="absolute bottom-0 left-0 w-full h-24 sm:h-28 text-teal-500/20" viewBox="0 0 1440 120" preserveAspectRatio="none">
+      <path fill="currentColor" d="M0,64 C240,120 480,10 720,64 C960,118 1200,20 1440,68 L1440,120 L0,120 Z"></path>
+    </svg>
+  </div>
+
+  <!-- MAIN STORYBOOK IPAD STAGE (Khan Academy Kids Clean Frame) -->
+  <div class="relative z-10 max-w-6xl w-full mx-auto storybook-canvas rounded-[2.5rem] p-3.5 sm:p-5 lg:p-6 overflow-hidden">
+    <!-- Decorative Soft Corner Hills inside the Cream Canvas -->
+    <div class="pointer-events-none absolute -bottom-16 -left-16 w-72 h-72 rounded-full bg-cyan-100/60 blur-xl" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-100/50 blur-xl" aria-hidden="true"></div>
+
+    <!-- TOP FLOATING KHAN-STYLE CONTROLS (NO BOXY WEB NAVBAR!) -->
+    <header class="relative z-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 mb-4">
+      <!-- Top-Left: Tactile Round Home Button + Golden Star Jar -->
+      <div class="flex items-center gap-2.5">
+        <button id="btn-home-hub" type="button" title="Topics Home" class="khan-circle-btn flex items-center justify-center text-xl text-slate-600" aria-label="Home">
+          🏠
+        </button>
+        <div class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/90 border-2 border-amber-300 shadow-xs">
+          <span id="header-child-avatar" class="text-lg leading-none">🐠</span>
+          <span id="header-child-name" class="font-display font-bold text-sm text-amber-900">Coca</span>
+          <span class="w-1 h-1 rounded-full bg-amber-400"></span>
+          <span id="header-stars" class="font-display font-bold text-sm text-amber-700">⭐ 0</span>
+        </div>
+      </div>
+
+      <!-- Top-Center: Simple Big Mode Buttons -->
+      <nav class="order-3 md:order-2 w-full md:w-auto flex items-center justify-center gap-2" aria-label="Main Modes">
+        <button type="button" data-tab="home" class="nav-tab flex-1 md:flex-none px-5 py-2.5 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition">
+          <span>🏠</span><span>Topics</span>
+        </button>
+        <button type="button" data-tab="games" class="nav-tab flex-1 md:flex-none px-5 py-2.5 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition">
+          <span>🎮</span><span>Play</span>
+        </button>
+        <button type="button" data-tab="quiz" class="nav-tab flex-1 md:flex-none px-5 py-2.5 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition">
+          <span>⚡</span><span>Quiz</span>
+        </button>
+      </nav>
+
+      <!-- Top-Right: Tactile Round Sound + Subtle Parents Button -->
+      <div class="order-2 md:order-3 flex items-center gap-2">
+        <button id="btn-toggle-sound" type="button" title="Sound On / Off" class="khan-circle-btn flex items-center justify-center text-xl" aria-label="Sound toggle">
+          🔊
+        </button>
+        <button id="btn-open-parent" type="button" title="Parents Corner" class="khan-circle-btn flex items-center justify-center text-lg text-purple-700" aria-label="Parents">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- 2-COLUMN LANDSCAPE STORYBOOK PLAY AREA -->
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-end">
+      <!-- =================================================================== -->
+      <!-- BOTTOM-LEFT: FREE-FLOATING TEACHER FINNEY (Khan Academy Kids Style) -->
+      <!-- =================================================================== -->
+      <aside class="md:col-span-4 lg:col-span-4 flex flex-row md:flex-col items-center md:items-start justify-center md:justify-end gap-3 pt-1 md:pb-2">
+        <!-- Playful Floating Comic Speech Bubble (Above Finney on Landscape) -->
+        <div class="order-2 md:order-1 relative flex-1 md:w-full bg-white rounded-3xl border-[3px] border-sky-200 px-4 py-3 shadow-md md:speech-tail">
+          <p id="finney-bubble-primary" class="font-display font-semibold text-sm sm:text-base text-slate-800 leading-snug">
+            Hi sweetie! Let's learn fun English words with Teacher Finney today!
+          </p>
+          <p id="finney-bubble-secondary" class="text-xs font-bold text-teal-600 mt-1">
+            Chào con yêu! Hôm nay mình cùng học từ mới với cô Finney nhé!
+          </p>
+        </div>
+
+        <!-- Free-Floating Finney Mascot (NO white box frame!) -->
+        <div class="order-1 md:order-2 flex flex-col items-center md:w-full">
+          <button id="btn-finney-tap" type="button" title="Tap Teacher Finney to hear her voice" class="relative group w-28 h-28 md:w-48 md:h-48 lg:w-52 lg:h-52 flex items-center justify-center hover:scale-105 active:scale-95 transition focus:outline-none">
+            <img id="finney-mascot-img" src="assets/finney/finney_idle.webp" alt="Teacher Finney" class="w-full h-full object-contain finney-float drop-shadow-[0_14px_18px_rgba(14,116,144,0.22)]" />
+          </button>
+
+          <!-- Clean Little Finney Voice Switcher Pill (EN / VI / EN+VI) -->
+          <div class="mt-1 inline-flex items-center bg-white/90 rounded-full p-1 border-2 border-sky-200 shadow-xs" role="group" aria-label="Finney voice language">
+            <button type="button" data-lang="en" class="finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition">EN</button>
+            <button type="button" data-lang="vi" class="finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition">VI</button>
+            <button type="button" data-lang="both" class="finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition">EN+VI</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- =================================================================== -->
+      <!-- RIGHT STAGE: CLEAN OPEN PLAY CANVAS (CARDS / PLAY / QUIZ / PARENTS) -->
+      <!-- =================================================================== -->
+      <div class="md:col-span-8 lg:col-span-8 space-y-3.5">
+        <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
+        <section id="view-home" class="space-y-4">
+          <div id="home-greeting" class="text-center"></div>
+          <div id="home-topic-grid" class="space-y-5"></div>
+        </section>
+
+        <!-- VIEW 1: FLASHCARDS -->
+        <section id="view-learn" class="hidden space-y-3.5">
+          <!-- Topic name + back home + mini Mom/Fav icons -->
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <button id="btn-learn-home" type="button" class="px-3 py-1.5 rounded-full bg-white hover:bg-sky-50 border-2 border-sky-200 text-sky-700 text-xs font-extrabold flex items-center gap-1 transition">🏠 Topics</button>
+              <span id="learn-topic-label" class="font-display font-bold text-base text-slate-700">Food</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-record-mom-quick" type="button" title="Record Mom's Voice (3s)" class="px-3 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 border-2 border-rose-300 text-rose-700 text-xs font-extrabold flex items-center gap-1 transition">
+                <span id="rec-icon-quick">🎙️</span><span id="rec-label-quick">Mom</span>
+              </button>
+              <button id="btn-fav-word" type="button" title="Favorite" class="w-9 h-9 rounded-full bg-white hover:bg-rose-50 border-2 border-amber-200 flex items-center justify-center text-base transition" aria-label="Favorite">
+                🤍
+              </button>
+            </div>
+          </div>
+
+          <!-- Focused 3D Flip Flashcard -->
+          <div id="flashcard-stage" class="space-y-3.5">
+            <!-- Playful Dot Progress Indicator (Just like kids storybooks!) -->
+            <div class="flex items-center justify-between px-1">
+              <div id="learn-progress-dots" class="flex items-center gap-2"></div>
+              <span id="card-counter" class="font-display font-bold text-xs text-slate-400">1 / 6</span>
+            </div>
+
+            <div class="flip-scene">
+              <div id="flip-card" class="flip-card" role="button" tabindex="0" aria-label="Tap to flip flashcard">
+                <!-- FRONT FACE: Bright, Open, Storybook Picture + Big English Word -->
+                <div class="flip-face bg-white rounded-[2.2rem] border-[4px] border-sky-200 shadow-[0_10px_0_#bae6fd,0_16px_30px_rgba(14,116,144,0.12)] p-5 sm:p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-full bg-sky-100 text-sky-700 font-display font-bold text-xs">ENGLISH</span>
+                    <span class="text-xs font-bold text-slate-400">🔄 Tap to flip</span>
+                  </div>
+
+                  <div class="flex flex-col sm:flex-row items-center justify-center gap-5 sm:gap-9 my-1">
+                    <!-- Big Pixar 3D Illustration -->
+                    <div class="w-44 h-44 sm:w-52 sm:h-52 rounded-[2rem] bg-amber-50/40 flex items-center justify-center p-2 shrink-0">
+                      <img id="card-img-front" src="assets/cards/card_apple.webp" alt="apple" class="w-full h-full object-contain rounded-2xl pop-in" />
+                    </div>
+
+                    <!-- Big Playful Word + Chunky Orange/Teal Speaker Button -->
+                    <div class="text-center sm:text-left space-y-3">
+                      <div>
+                        <h2 id="card-word-en-front" class="font-display text-5xl sm:text-6xl font-bold tracking-tight text-slate-800 leading-none">apple</h2>
+                        <p id="card-phonetic-front" class="text-sm sm:text-base font-bold text-sky-600 mt-1.5">/ˈæp.əl/</p>
+                      </div>
+                      <button id="btn-front-speak" type="button" title="Listen" class="toy-btn mx-auto sm:mx-0 px-7 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-lg flex items-center gap-2 border-b-[5px] border-sky-700 shadow-md">
+                        <span class="text-2xl">🔊</span><span>Listen</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="text-center text-xs font-bold text-purple-500">
+                    ✨ Tap anywhere on the card to flip for Vietnamese!
+                  </div>
+                </div>
+
+                <!-- BACK FACE: Warm Bilingual Card (English + Vietnamese Together) -->
+                <div class="flip-face flip-face-back bg-gradient-to-br from-purple-50 via-white to-amber-50 rounded-[2.2rem] border-[4px] border-purple-200 shadow-[0_10px_0_#ddd6fe,0_16px_30px_rgba(124,58,237,0.12)] p-5 sm:p-6 flex flex-col justify-between">
+                  <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 font-display font-bold text-xs">ENGLISH + TIẾNG VIỆT</span>
+                    <span class="text-xs font-bold text-slate-400">🔄 Tap to flip back</span>
+                  </div>
+
+                  <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-center my-1">
+                    <div class="sm:col-span-5 flex items-center sm:flex-col justify-center gap-3 text-left sm:text-center">
+                      <img id="card-img-back" src="assets/cards/card_apple.webp" alt="apple" class="w-24 h-24 sm:w-28 sm:h-28 object-contain rounded-2xl bg-white p-2 border-2 border-purple-100 shrink-0" />
+                      <div>
+                        <div id="card-word-en-back" class="font-display text-3xl font-bold text-slate-800 leading-tight">apple</div>
+                        <div id="card-word-vi-back" class="font-display text-2xl font-bold text-purple-600 mt-0.5">quả táo</div>
+                      </div>
+                    </div>
+
+                    <div class="sm:col-span-7 space-y-3">
+                      <div class="rounded-3xl bg-white border-2 border-purple-100 p-4 text-left space-y-1">
+                        <p id="card-example-en" class="font-display text-lg font-bold text-slate-800">I eat a red apple.</p>
+                        <p id="card-example-vi" class="text-sm font-bold text-purple-600">Con ăn một quả táo đỏ.</p>
+                      </div>
+                      <button id="btn-back-speak" type="button" class="toy-btn w-full sm:w-auto px-6 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base flex items-center justify-center gap-2 border-b-[5px] border-sky-700">
+                        <span>🔊</span><span>Listen Again</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="text-center text-xs font-bold text-slate-400">Tap card to flip back</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2 BIG SQUISHY TOY BUTTONS (Khan Academy Kids Chunky Feel!) -->
+            <div class="grid grid-cols-2 gap-4 pt-1">
+              <button id="btn-mark-review" type="button" class="toy-btn rounded-full bg-amber-400 hover:bg-amber-300 text-amber-950 font-display font-bold text-xl flex items-center justify-center gap-2 border-b-[6px] border-amber-600 shadow-md">
+                <span>🔁</span><span>Review</span>
+              </button>
+              <button id="btn-mark-known" type="button" class="toy-btn rounded-full bg-emerald-500 hover:bg-emerald-400 text-white font-display font-bold text-xl flex items-center justify-center gap-2 border-b-[6px] border-emerald-700 shadow-md">
+                <span>⭐</span><span>Got it!</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Celebration Panel -->
+          <div id="session-complete-box" class="hidden bg-white rounded-[2.2rem] border-[4px] border-emerald-200 shadow-[0_10px_0_#a7f3d0] p-7 text-center space-y-4">
+            <h3 class="font-display text-3xl sm:text-4xl font-bold text-emerald-600">Hooray! Awesome Job! 🎉</h3>
+            <p id="session-complete-summary" class="text-slate-600 font-bold text-lg"></p>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button id="btn-session-again" type="button" class="toy-btn px-7 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-lg border-b-[5px] border-sky-700">Practice Again</button>
+              <button id="btn-session-to-games" type="button" class="toy-btn px-7 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-display font-bold text-lg border-b-[5px] border-purple-700">🎮 Play Games</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: PLAY GAMES -->
+        <section id="view-games" class="hidden space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-game="listen_pick" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
+                🔊 Listen &amp; Pick
+              </button>
+              <button type="button" data-game="match_image" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
+                🖼️ Match Picture
+              </button>
+              <button type="button" data-game="match_vi_en" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
+                🇻🇳 Match EN–VI
+              </button>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="game-score-pill" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-display font-bold text-xs">0 / 4</span>
+              <button id="btn-new-game-round" type="button" class="px-3.5 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-display font-bold text-xs">↻ New</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-[2.2rem] border-[4px] border-purple-200 shadow-[0_10px_0_#ddd6fe] p-5 space-y-4">
+            <div id="game-hint-banner" class="hidden rounded-2xl bg-amber-50 border-2 border-amber-300 p-3 flex items-center gap-3">
+              <span class="text-2xl">💡</span>
+              <p id="game-hint-text" class="text-sm font-bold text-amber-900"></p>
+            </div>
+
+            <div id="board-listen-pick" class="space-y-4 text-center">
+              <button id="btn-listen-pick-replay" type="button" class="toy-btn mx-auto px-8 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xl border-b-[6px] border-sky-700 shadow-md flex items-center gap-2.5">
+                <span class="text-2xl">🔊</span><span>Listen &amp; Pick!</span>
+              </button>
+              <div id="listen-pick-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+            </div>
+
+            <div id="board-match-pairs" class="hidden grid grid-cols-2 gap-3.5 sm:gap-5">
+              <div id="match-col-left" class="space-y-2.5"></div>
+              <div id="match-col-right" class="space-y-2.5"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: SMART QUICK QUIZ -->
+        <section id="view-quiz" class="hidden space-y-3.5">
+          <div id="quiz-play-card" class="bg-white rounded-[2.2rem] border-[4px] border-amber-200 shadow-[0_10px_0_#fde68a] p-5 space-y-4">
+            <div class="flex items-center justify-between">
+              <span id="quiz-progress-label" class="px-3.5 py-1 rounded-full bg-amber-100 text-amber-800 font-display font-bold text-xs">1 / 10</span>
+              <span id="quiz-score-live" class="font-display text-base font-bold text-emerald-600">⭐ 0</span>
+            </div>
+
+            <div class="text-center space-y-1.5">
+              <button id="btn-quiz-replay" type="button" class="toy-btn mx-auto px-8 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-2xl border-b-[6px] border-sky-700 flex items-center gap-2.5 shadow-md">
+                <span>🔊</span><span id="quiz-prompt-word">apple</span>
+              </button>
+              <p class="text-xs font-bold text-slate-400">Tap to listen &amp; pick the picture!</p>
+            </div>
+
+            <div id="quiz-options-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
+          </div>
+
+          <div id="quiz-result-card" class="hidden bg-white rounded-[2.2rem] border-[4px] border-emerald-200 shadow-[0_10px_0_#a7f3d0] p-7 text-center space-y-4">
+            <h3 class="font-display text-3xl font-bold text-emerald-600">Superstar! 🏆</h3>
+            <p id="quiz-result-stats" class="font-display text-xl font-bold text-slate-700"></p>
+            <div id="quiz-missed-list" class="hidden max-w-md mx-auto bg-amber-50 border-2 border-amber-200 rounded-2xl p-3.5 text-left space-y-2">
+              <div class="text-xs font-extrabold text-amber-800 uppercase">Words to Review:</div>
+              <div id="quiz-missed-chips" class="flex flex-wrap gap-2"></div>
+            </div>
+            <div class="flex flex-wrap justify-center gap-3 pt-2">
+              <button id="btn-quiz-retry" type="button" class="toy-btn px-7 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-display font-bold text-lg border-b-[5px] border-purple-700">Try Again</button>
+              <button id="btn-quiz-back-learn" type="button" class="toy-btn px-7 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-lg border-b-[5px] border-sky-700">Back to Cards</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PARENTS CORNER -->
+        <section id="view-parent" class="hidden space-y-3.5 max-h-[72vh] overflow-y-auto pr-1">
+          <div class="flex items-center justify-between">
+            <h2 class="font-display text-xl font-bold text-slate-800">⚙️ Parents Corner / Phụ huynh</h2>
+            <button id="btn-parent-back" type="button" class="px-4 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xs border-b-4 border-sky-700">← Back to Kid View</button>
+          </div>
+
+          <!-- Finney Voice Language Setting -->
+          <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-display text-sm font-bold text-slate-800">🗣️ Teacher Finney Commentary Voice</h3>
+              <p class="text-xs text-slate-500">Chọn giọng cổ vũ của cô Finney (Anh / Việt / Song ngữ).</p>
+            </div>
+            <div class="inline-flex items-center bg-slate-100 rounded-full p-1 border border-slate-200">
+              <button type="button" data-lang="en" class="finney-lang-btn-parent px-3.5 py-1.5 rounded-full text-xs font-extrabold transition">English</button>
+              <button type="button" data-lang="vi" class="finney-lang-btn-parent px-3.5 py-1.5 rounded-full text-xs font-extrabold transition">Tiếng Việt</button>
+              <button type="button" data-lang="both" class="finney-lang-btn-parent px-3.5 py-1.5 rounded-full text-xs font-extrabold transition">Song ngữ</button>
+            </div>
+          </div>
+
+          <!-- Child Profiles -->
+          <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-800">👨‍👩‍👧 Child Profiles</h3>
+                <p class="text-xs text-slate-500">Nickname &amp; age band only — no full name or birth date collected.</p>
+              </div>
+              <button id="btn-open-add-profile" type="button" class="px-3.5 py-1.5 rounded-full bg-purple-500 text-white text-xs font-extrabold">+ Add Child</button>
+            </div>
+            <div id="profiles-list" class="flex flex-wrap gap-2"></div>
+
+            <form id="form-add-profile" class="hidden bg-purple-50 border border-purple-200 rounded-2xl p-3 grid grid-cols-1 sm:grid-cols-4 gap-2 items-end">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" for="input-profile-name">Nickname</label>
+                <input id="input-profile-name" type="text" required maxlength="20" placeholder="e.g. Bong..." class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" for="input-profile-age">Age Band</label>
+                <select id="input-profile-age" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                  <option value="3-4">3–4 yrs</option>
+                  <option value="5-6">5–6 yrs</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1" for="input-profile-avatar">Avatar</label>
+                <select id="input-profile-avatar" class="w-full rounded-xl border border-slate-300 px-3 py-1.5 text-sm font-semibold bg-white">
+                  <option value="🐠">🐠 Fish</option>
+                  <option value="🐻">🐻 Bear</option>
+                  <option value="🐰">🐰 Bunny</option>
+                  <option value="🦁">🦁 Lion</option>
+                </select>
+              </div>
+              <div class="flex gap-2">
+                <button type="submit" class="flex-1 py-1.5 px-3 rounded-xl bg-purple-600 text-white text-xs font-extrabold">Save</button>
+                <button id="btn-cancel-add-profile" type="button" class="py-1.5 px-3 rounded-xl bg-white border border-slate-300 text-slate-600 text-xs font-bold">Cancel</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- KPIs -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            <div class="bg-white rounded-2xl border-2 border-sky-100 p-3 text-center">
+              <div class="text-xs font-bold text-slate-400">Learned</div>
+              <div id="dash-learned" class="font-display text-2xl font-bold text-sky-600">0 / 30</div>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-emerald-100 p-3 text-center">
+              <div class="text-xs font-bold text-slate-400">Accuracy</div>
+              <div id="dash-accuracy" class="font-display text-2xl font-bold text-emerald-600">0%</div>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-rose-100 p-3 text-center">
+              <div class="text-xs font-bold text-slate-400">Mom's Voice</div>
+              <div id="dash-recordings" class="font-display text-2xl font-bold text-rose-500">0</div>
+            </div>
+            <div class="bg-white rounded-2xl border-2 border-purple-100 p-3 text-center">
+              <div class="text-xs font-bold text-slate-400">Favorites</div>
+              <div id="dash-favorites" class="font-display text-2xl font-bold text-purple-600">0</div>
+            </div>
+          </div>
+
+          <!-- Topic Progress -->
+          <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 space-y-2.5">
+            <h3 class="font-display text-sm font-bold text-slate-800">Progress by Topic</h3>
+            <div id="dash-topic-bars" class="space-y-2"></div>
+          </div>
+
+          <!-- Word History -->
+          <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-display text-sm font-bold text-slate-800">Word History &amp; Favorites</h3>
+              <select id="history-filter-select" class="rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-bold text-slate-700">
+                <option value="all">All 30 words</option>
+                <option value="learned">Learned</option>
+                <option value="favorites">❤️ Favorites</option>
+                <option value="needs_review">⚠️ Needs Review</option>
+                <option value="recorded">🎙️ Mom's Voice</option>
+              </select>
+            </div>
+            <div class="overflow-x-auto max-h-52 overflow-y-auto rounded-2xl border border-slate-100">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-slate-50 text-slate-600 sticky top-0">
+                  <tr>
+                    <th class="py-2 px-3 font-bold">Word</th>
+                    <th class="py-2 px-3 font-bold text-center">Right / Miss</th>
+                    <th class="py-2 px-3 font-bold text-center">Voice</th>
+                    <th class="py-2 px-3 font-bold text-right">Play</th>
+                  </tr>
+                </thead>
+                <tbody id="history-table-body" class="divide-y divide-slate-100"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Privacy & Credits -->
+          <div class="bg-white rounded-3xl border-2 border-sky-100 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-display text-sm font-bold text-slate-800">🛡️ Privacy &amp; Credits (FR-23)</h3>
+              <div class="flex gap-2">
+                <button id="btn-export-data" type="button" class="px-3 py-1.5 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">⬇ Export JSON</button>
+                <button id="btn-open-wipe-modal" type="button" class="px-3 py-1.5 rounded-full bg-rose-50 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-extrabold">🗑️ Delete All Family Data</button>
+              </div>
+            </div>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Curriculum themes aligned with Circular 50/2020/TT-BGDĐT; original example sentences (Tatoeba CC BY 2.0 FR attribution applied for future expansion); Teacher Finney character synced with Finney Piano; zero ads, child-safe privacy aligned with Decree 13/2023/NĐ-CP.
+            </p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Wipe Modal -->
+  <div id="modal-wipe" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
+      <h3 class="font-display text-xl font-bold text-slate-900">⚠️ Delete All Family Data?</h3>
+      <p class="text-sm text-slate-600">All child profiles, learning history, favorites, and Mom's voice recordings on this device will be permanently removed.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-wipe" type="button" class="px-4 py-2 rounded-full bg-slate-100 text-slate-700 text-sm font-bold">Keep</button>
+        <button id="btn-confirm-wipe" type="button" class="px-4 py-2 rounded-full bg-rose-600 text-white text-sm font-extrabold">Delete All</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast-box" class="fixed bottom-4 left-1/2 -translate-x-1/2 z-50 hidden px-5 py-2.5 rounded-full bg-slate-800 text-white font-display font-bold text-sm shadow-xl"></div>
+
+  <script>
+    // =========================================================================
+    // 1. TEACHER FINNEY ASSETS (100% Synced with Finney Piano)
+    // =========================================================================
+    const FINNEY_ASSETS = {
+      idle: "assets/finney/finney_idle.webp",
+      clap: "assets/finney/finney_clap.webp",
+      think: "assets/finney/finney_think.webp",
+      celebrate: "assets/finney/finney_celebrate.webp"
+    };
+
+    // =========================================================================
+    // 2. STUDIO FINNEY CHEERS — ENGLISH + VIETNAMESE + BILINGUAL
+    // =========================================================================
+    const STUDIO_CHEERS = {
+      welcome: {
+        enAudio: "assets/audio/en_cheer_welcome.mp3",
+        viAudio: "assets/audio/cheer_welcome.mp3",
+        en: "Hi sweetie! Let's learn fun English words with Teacher Finney today!",
+        vi: "Chào con yêu! Hôm nay mình cùng học từ mới với cô Finney nhé!"
+      },
+      correct1: {
+        enAudio: "assets/audio/en_cheer_correct_1.mp3",
+        viAudio: "assets/audio/cheer_correct_1.mp3",
+        en: "Great job! You got it right!",
+        vi: "Giỏi quá! Con nói đúng rồi!"
+      },
+      correct2: {
+        enAudio: "assets/audio/en_cheer_correct_2.mp3",
+        viAudio: "assets/audio/cheer_correct_2.mp3",
+        en: "Awesome! Teacher Finney claps for you!",
+        vi: "Tuyệt vời luôn! Cô Finney vỗ tay khen con!"
+      },
+      wrong: {
+        enAudio: "assets/audio/en_cheer_wrong.mp3",
+        viAudio: "assets/audio/cheer_wrong.mp3",
+        en: "Almost there! Let's try again together!",
+        vi: "Gần đúng rồi nè! Mình thử lại với cô nhé!"
+      },
+      celebrate: {
+        enAudio: "assets/audio/en_cheer_celebrate.mp3",
+        viAudio: "assets/audio/cheer_celebrate.mp3",
+        en: "Hooray! You did an amazing job!",
+        vi: "Hoan hô! Bé hoàn thành xuất sắc rồi!"
+      }
+    };
+
+    const TOPIC_GROUPS = [
+      { id: "everyday", nameEn: "Everyday Life", icon: "🧺" },
+      { id: "world", nameEn: "Around Me", icon: "🌍" },
+      { id: "me", nameEn: "All About Me", icon: "🙋" }
+    ];
+
+    const TOPICS = [
+      { id: "food", nameEn: "Food", icon: "🍎", group: "everyday", activeCls: "bg-rose-500 border-rose-700 text-white" },
+      { id: "fruit", nameEn: "Fruit", icon: "🍓", group: "everyday", activeCls: "bg-red-500 border-red-700 text-white" },
+      { id: "vegetables", nameEn: "Vegetables", icon: "🥕", group: "everyday", activeCls: "bg-lime-500 border-lime-700 text-white" },
+      { id: "drinks", nameEn: "Drinks", icon: "🥤", group: "everyday", activeCls: "bg-cyan-500 border-cyan-700 text-white" },
+      { id: "clothes", nameEn: "Clothes", icon: "👕", group: "everyday", activeCls: "bg-indigo-500 border-indigo-700 text-white" },
+      { id: "home", nameEn: "Home", icon: "🏠", group: "everyday", activeCls: "bg-emerald-500 border-emerald-700 text-white" },
+      { id: "family", nameEn: "Family", icon: "👨‍👩‍👧", group: "everyday", activeCls: "bg-purple-500 border-purple-700 text-white" },
+      { id: "toys", nameEn: "Toys", icon: "🧸", group: "everyday", activeCls: "bg-pink-500 border-pink-700 text-white" },
+      { id: "animals", nameEn: "Animals", icon: "🐾", group: "world", activeCls: "bg-amber-500 border-amber-700 text-white" },
+      { id: "nature", nameEn: "Nature", icon: "🌤️", group: "world", activeCls: "bg-teal-500 border-teal-700 text-white" },
+      { id: "vehicles", nameEn: "Vehicles", icon: "🚗", group: "world", activeCls: "bg-fuchsia-500 border-fuchsia-700 text-white" },
+      { id: "colors", nameEn: "Colors", icon: "🎨", group: "world", activeCls: "bg-sky-500 border-sky-700 text-white" },
+      { id: "shapes", nameEn: "Shapes", icon: "🔷", group: "world", activeCls: "bg-blue-500 border-blue-700 text-white" },
+      { id: "numbers", nameEn: "Numbers", icon: "🔢", group: "world", activeCls: "bg-violet-500 border-violet-700 text-white" },
+      { id: "body", nameEn: "My Body", icon: "🖐️", group: "me", activeCls: "bg-orange-500 border-orange-700 text-white" },
+      { id: "feelings", nameEn: "Feelings", icon: "😊", group: "me", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
+      { id: "school", nameEn: "School", icon: "🎒", group: "me", activeCls: "bg-slate-500 border-slate-700 text-white" }
+    ];
+
+    const WORDS = [
+      // FOOD (6)
+      { id: "apple", topicId: "food", en: "apple", vi: "quả táo", phonetic: "/ˈæp.əl/", img: "assets/cards/card_apple.webp", audio: "assets/audio/apple.mp3", exEn: "I eat a red apple.", exVi: "Con ăn một quả táo đỏ." },
+      { id: "banana", topicId: "food", en: "banana", vi: "quả chuối", phonetic: "/bəˈnɑː.nə/", img: "assets/cards/card_banana.webp", audio: "assets/audio/banana.mp3", exEn: "The banana is sweet and yellow.", exVi: "Quả chuối vàng thật ngọt." },
+      { id: "milk", topicId: "food", en: "milk", vi: "sữa tươi", phonetic: "/mɪlk/", img: "assets/cards/card_milk.webp", audio: "assets/audio/milk.mp3", exEn: "Drink your warm milk!", exVi: "Con uống sữa ấm nhé!" },
+      { id: "bread", topicId: "food", en: "bread", vi: "bánh mì", phonetic: "/bred/", img: "assets/cards/card_bread.webp", audio: "assets/audio/bread.mp3", exEn: "I eat soft bread.", exVi: "Con ăn bánh mì mềm thơm." },
+      { id: "rice", topicId: "food", en: "rice", vi: "bát cơm", phonetic: "/raɪs/", img: "assets/cards/card_rice.webp", audio: "assets/audio/rice.mp3", exEn: "We eat warm white rice.", exVi: "Nhà mình ăn cơm trắng nóng." },
+      { id: "cake", topicId: "food", en: "cake", vi: "bánh kem", phonetic: "/keɪk/", img: "assets/cards/card_cake.webp", audio: "assets/audio/cake.mp3", exEn: "Happy birthday cake!", exVi: "Chiếc bánh sinh nhật thật xinh!" },
+
+      // ANIMALS (6 — Unified Pixar 3D)
+      { id: "cat", topicId: "animals", en: "cat", vi: "con mèo", phonetic: "/kæt/", img: "assets/cards/card_cat.webp", audio: "assets/audio/cat.mp3", exEn: "The little cat says meow.", exVi: "Chú mèo con kêu meo meo." },
+      { id: "dog", topicId: "animals", en: "dog", vi: "con chó", phonetic: "/dɒɡ/", img: "assets/cards/card_dog.webp", audio: "assets/audio/dog.mp3", exEn: "The happy dog says woof!", exVi: "Chú cún vui vẻ sủa gâu gâu!" },
+      { id: "duck", topicId: "animals", en: "duck", vi: "con vịt", phonetic: "/dʌk/", img: "assets/cards/card_duck.webp", audio: "assets/audio/duck.mp3", exEn: "The yellow duck says quack.", exVi: "Chú vịt vàng kêu cạp cạp." },
+      { id: "rabbit", topicId: "animals", en: "rabbit", vi: "con thỏ", phonetic: "/ˈræb.ɪt/", img: "assets/cards/card_rabbit.webp", audio: "assets/audio/rabbit.mp3", exEn: "Hop, hop, little white rabbit!", exVi: "Nhảy lên nào, thỏ trắng ơi!" },
+      { id: "elephant", topicId: "animals", en: "elephant", vi: "con voi", phonetic: "/ˈel.ɪ.fənt/", img: "assets/cards/card_elephant.webp", audio: "assets/audio/elephant.mp3", exEn: "The baby elephant has a long trunk.", exVi: "Chú voi con có chiếc vòi dài." },
+      { id: "frog", topicId: "animals", en: "frog", vi: "con ếch", phonetic: "/frɒɡ/", img: "assets/cards/card_frog.webp", audio: "assets/audio/frog.mp3", exEn: "The green frog can jump high.", exVi: "Chú ếch xanh nhảy thật cao." },
+
+      // FAMILY (6 — Unified Pixar 3D)
+      { id: "mom", topicId: "family", en: "mom", vi: "mẹ", phonetic: "/mɒm/", img: "assets/cards/card_mom.webp", audio: "assets/audio/mom.mp3", exEn: "I love my mom so much!", exVi: "Con yêu mẹ nhiều lắm!" },
+      { id: "dad", topicId: "family", en: "dad", vi: "ba / bố", phonetic: "/dæd/", img: "assets/cards/card_dad.webp", audio: "assets/audio/dad.mp3", exEn: "Dad plays games with me.", exVi: "Ba chơi trò chơi cùng con." },
+      { id: "baby", topicId: "family", en: "baby", vi: "em bé", phonetic: "/ˈbeɪ.bi/", img: "assets/cards/card_baby.webp", audio: "assets/audio/baby.mp3", exEn: "The cute baby is smiling.", exVi: "Em bé đáng yêu đang cười." },
+      { id: "grandma", topicId: "family", en: "grandma", vi: "bà", phonetic: "/ˈɡræn.mɑː/", img: "assets/cards/card_grandma.webp", audio: "assets/audio/grandma.mp3", exEn: "Grandma gives warm hugs.", exVi: "Bà ôm con thật ấm áp." },
+      { id: "grandpa", topicId: "family", en: "grandpa", vi: "ông", phonetic: "/ˈɡræn.pɑː/", img: "assets/cards/card_grandpa.webp", audio: "assets/audio/grandpa.mp3", exEn: "I walk in the park with Grandpa.", exVi: "Con đi dạo công viên cùng ông." },
+      { id: "family", topicId: "family", en: "family", vi: "gia đình", phonetic: "/ˈfæm.əl.i/", img: "assets/cards/card_family.webp", audio: "assets/audio/family.mp3", exEn: "I love my happy family!", exVi: "Con yêu gia đình hạnh phúc!" },
+
+      // COLORS (6)
+      { id: "red", topicId: "colors", en: "red", vi: "màu đỏ", phonetic: "/red/", img: "assets/cards/card_red.webp", audio: "assets/audio/red.mp3", exEn: "A shiny red heart.", exVi: "Trái tim màu đỏ lấp lánh." },
+      { id: "blue", topicId: "colors", en: "blue", vi: "xanh dương", phonetic: "/bluː/", img: "assets/cards/card_blue.webp", audio: "assets/audio/blue.mp3", exEn: "Blue like the ocean.", exVi: "Xanh dương như biển cả." },
+      { id: "yellow", topicId: "colors", en: "yellow", vi: "màu vàng", phonetic: "/ˈjel.əʊ/", img: "assets/cards/card_yellow.webp", audio: "assets/audio/yellow.mp3", exEn: "The bright yellow sun smiles.", exVi: "Ông mặt trời màu vàng mỉm cười." },
+      { id: "green", topicId: "colors", en: "green", vi: "xanh lá", phonetic: "/ɡriːn/", img: "assets/cards/card_green.webp", audio: "assets/audio/green.mp3", exEn: "A fresh green leaf.", exVi: "Chiếc lá màu xanh tươi mát." },
+      { id: "purple", topicId: "colors", en: "purple", vi: "màu tím", phonetic: "/ˈpɜː.pəl/", img: "assets/cards/card_purple.webp", audio: "assets/audio/purple.mp3", exEn: "Finney wears a purple sweater.", exVi: "Cô Finney mặc áo len màu tím." },
+      { id: "rainbow", topicId: "colors", en: "rainbow", vi: "cầu vồng", phonetic: "/ˈreɪn.bəʊ/", img: "assets/cards/card_rainbow.webp", audio: "assets/audio/rainbow.mp3", exEn: "Look at the pretty rainbow!", exVi: "Nhìn cầu vồng rực rỡ kìa!" },
+
+      // HOME (6)
+      { id: "bed", topicId: "home", en: "bed", vi: "cái giường", phonetic: "/bed/", img: "assets/cards/card_bed.webp", audio: "assets/audio/bed.mp3", exEn: "My cozy soft bed.", exVi: "Chiếc giường êm ái của con." },
+      { id: "chair", topicId: "home", en: "chair", vi: "cái ghế", phonetic: "/tʃeər/", img: "assets/cards/card_chair.webp", audio: "assets/audio/chair.mp3", exEn: "Sit on the little chair.", exVi: "Con ngồi lên chiếc ghế nhỏ nhé." },
+      { id: "book", topicId: "home", en: "book", vi: "quyển sách", phonetic: "/bʊk/", img: "assets/cards/card_book.webp", audio: "assets/audio/book.mp3", exEn: "Let's read a picture book!", exVi: "Mình cùng đọc sách tranh nhé!" },
+      { id: "cup", topicId: "home", en: "cup", vi: "cái cốc", phonetic: "/kʌp/", img: "assets/cards/card_cup.webp", audio: "assets/audio/cup.mp3", exEn: "Hold the cup with two hands.", exVi: "Cầm cốc bằng hai tay con nhé." },
+      { id: "lamp", topicId: "home", en: "lamp", vi: "cái đèn", phonetic: "/læmp/", img: "assets/cards/card_lamp.webp", audio: "assets/audio/lamp.mp3", exEn: "The lamp gives warm light.", exVi: "Chiếc đèn tỏa ánh sáng ấm áp." },
+      { id: "ball", topicId: "home", en: "ball", vi: "quả bóng", phonetic: "/bɔːl/", img: "assets/cards/card_ball.webp", audio: "assets/audio/ball.mp3", exEn: "Bounce the colorful ball!", exVi: "Tưng quả bóng sắc màu nào!" },
+
+      // NATURE & WEATHER (6 — emoji + TTS)
+      { id: "sun", topicId: "nature", emoji: "☀️", en: "sun", vi: "ông mặt trời", phonetic: "/sʌn/", exEn: "The sun is warm and bright.", exVi: "Ông mặt trời ấm áp và sáng rực." },
+      { id: "moon", topicId: "nature", emoji: "🌙", en: "moon", vi: "mặt trăng", phonetic: "/muːn/", exEn: "The moon shines at night.", exVi: "Mặt trăng sáng vào ban đêm." },
+      { id: "star", topicId: "nature", emoji: "⭐", en: "star", vi: "ngôi sao", phonetic: "/stɑːr/", exEn: "I see a twinkling star.", exVi: "Con nhìn thấy một ngôi sao lấp lánh." },
+      { id: "tree", topicId: "nature", emoji: "🌳", en: "tree", vi: "cái cây", phonetic: "/triː/", exEn: "The big tree is green.", exVi: "Cái cây to màu xanh." },
+      { id: "flower", topicId: "nature", emoji: "🌸", en: "flower", vi: "bông hoa", phonetic: "/ˈflaʊ.ər/", exEn: "What a pretty flower!", exVi: "Bông hoa thật xinh!" },
+      { id: "rain", topicId: "nature", emoji: "🌧️", en: "rain", vi: "cơn mưa", phonetic: "/reɪn/", exEn: "The rain falls softly.", exVi: "Cơn mưa rơi nhẹ nhàng." },
+
+      // MY BODY (6 — emoji + TTS)
+      { id: "head", topicId: "body", emoji: "🙂", en: "head", vi: "cái đầu", phonetic: "/hed/", exEn: "Nod your head up and down.", exVi: "Con gật đầu lên xuống nhé." },
+      { id: "eye", topicId: "body", emoji: "👁️", en: "eye", vi: "con mắt", phonetic: "/aɪ/", exEn: "Close your eyes and sleep.", exVi: "Con nhắm mắt ngủ ngon nhé." },
+      { id: "nose", topicId: "body", emoji: "👃", en: "nose", vi: "cái mũi", phonetic: "/nəʊz/", exEn: "Sniff with your little nose!", exVi: "Con hít hà bằng chiếc mũi nhỏ nhé!" },
+      { id: "hand", topicId: "body", emoji: "✋", en: "hand", vi: "bàn tay", phonetic: "/hænd/", exEn: "Give me your hand!", exVi: "Cho cô nắm tay con nào!" },
+      { id: "foot", topicId: "body", emoji: "🦶", en: "foot", vi: "bàn chân", phonetic: "/fʊt/", exEn: "Stamp your foot, boom boom!", exVi: "Con dậm chân, bùm bùm!" },
+      { id: "mouth", topicId: "body", emoji: "👄", en: "mouth", vi: "cái miệng", phonetic: "/maʊθ/", exEn: "Open your mouth, say ah!", exVi: "Con há miệng, a nào!" },
+
+      // CLOTHES (6 — emoji + TTS)
+      { id: "shirt", topicId: "clothes", emoji: "👕", en: "shirt", vi: "cái áo", phonetic: "/ʃɜːt/", exEn: "Put on your blue shirt.", exVi: "Con mặc chiếc áo xanh nhé." },
+      { id: "hat", topicId: "clothes", emoji: "🧢", en: "hat", vi: "cái mũ", phonetic: "/hæt/", exEn: "Wear your cap in the sun.", exVi: "Con đội mũ khi ra nắng nhé." },
+      { id: "shoe", topicId: "clothes", emoji: "👟", en: "shoe", vi: "chiếc giày", phonetic: "/ʃuː/", exEn: "Tie your little shoe.", exVi: "Con thắt dây giày nhé." },
+      { id: "socks", topicId: "clothes", emoji: "🧦", en: "socks", vi: "đôi tất", phonetic: "/sɒks/", exEn: "My socks are warm and cozy.", exVi: "Đôi tất của con thật ấm." },
+      { id: "dress", topicId: "clothes", emoji: "👗", en: "dress", vi: "cái váy", phonetic: "/dres/", exEn: "She wears a pink dress.", exVi: "Bạn ấy mặc chiếc váy hồng." },
+      { id: "jacket", topicId: "clothes", emoji: "🧥", en: "jacket", vi: "áo khoác", phonetic: "/ˈdʒæk.ɪt/", exEn: "A warm jacket for the cold.", exVi: "Chiếc áo khoác ấm cho ngày lạnh." },
+
+      // VEHICLES (6 — emoji + TTS)
+      { id: "car", topicId: "vehicles", emoji: "🚗", en: "car", vi: "xe ô tô", phonetic: "/kɑːr/", exEn: "The red car goes beep beep!", exVi: "Xe ô tô đỏ kêu bíp bíp!" },
+      { id: "bus", topicId: "vehicles", emoji: "🚌", en: "bus", vi: "xe buýt", phonetic: "/bʌs/", exEn: "We ride the big yellow bus.", exVi: "Mình đi xe buýt vàng to nhé." },
+      { id: "train", topicId: "vehicles", emoji: "🚂", en: "train", vi: "tàu hỏa", phonetic: "/treɪn/", exEn: "The train goes choo choo!", exVi: "Tàu hỏa chạy xình xịch!" },
+      { id: "plane", topicId: "vehicles", emoji: "✈️", en: "plane", vi: "máy bay", phonetic: "/pleɪn/", exEn: "The plane flies in the sky.", exVi: "Máy bay bay trên trời cao." },
+      { id: "boat", topicId: "vehicles", emoji: "⛵", en: "boat", vi: "con thuyền", phonetic: "/bəʊt/", exEn: "A little boat on the water.", exVi: "Con thuyền nhỏ trên mặt nước." },
+      { id: "bike", topicId: "vehicles", emoji: "🚲", en: "bike", vi: "xe đạp", phonetic: "/baɪk/", exEn: "I ride my bike to the park.", exVi: "Con đạp xe đến công viên." },
+
+      // MORE BODY (5 — emoji + TTS)
+      { id: "ear", topicId: "body", emoji: "👂", en: "ear", vi: "cái tai", phonetic: "/ɪər/", exEn: "I hear music with my ears.", exVi: "Con nghe nhạc bằng đôi tai." },
+      { id: "hair", topicId: "body", emoji: "💇", en: "hair", vi: "mái tóc", phonetic: "/heər/", exEn: "Grandma's hair is soft and white.", exVi: "Tóc của bà mềm và màu trắng." },
+      { id: "teeth", topicId: "body", emoji: "🦷", en: "teeth", vi: "răng", phonetic: "/tiːθ/", exEn: "Brush your teeth every night!", exVi: "Con đánh răng mỗi tối nhé!" },
+      { id: "finger", topicId: "body", emoji: "👆", en: "finger", vi: "ngón tay", phonetic: "/ˈfɪŋ.ɡər/", exEn: "Point with your little finger.", exVi: "Con chỉ bằng ngón tay nhỏ nhé." },
+      { id: "arm", topicId: "body", emoji: "💪", en: "arm", vi: "cánh tay", phonetic: "/ɑːm/", exEn: "Wave your arm hello!", exVi: "Con vẫy tay chào nhé!" },
+
+      // FRUIT (6 — emoji + TTS)
+      { id: "orange_fruit", topicId: "fruit", emoji: "🍊", en: "orange", vi: "quả cam", phonetic: "/ˈɒr.ɪndʒ/", exEn: "The orange is juicy and sweet.", exVi: "Quả cam mọng và ngọt." },
+      { id: "grape", topicId: "fruit", emoji: "🍇", en: "grape", vi: "quả nho", phonetic: "/ɡreɪp/", exEn: "Grapes are little and round.", exVi: "Nho bé nhỏ và tròn." },
+      { id: "mango", topicId: "fruit", emoji: "🥭", en: "mango", vi: "quả xoài", phonetic: "/ˈmæŋ.ɡəʊ/", exEn: "Yummy yellow mango!", exVi: "Quả xoài vàng ngon quá!" },
+      { id: "watermelon", topicId: "fruit", emoji: "🍉", en: "watermelon", vi: "dưa hấu", phonetic: "/ˈwɔː.təˌmel.ən/", exEn: "Watermelon is red inside.", exVi: "Dưa hấu bên trong màu đỏ." },
+      { id: "pineapple", topicId: "fruit", emoji: "🍍", en: "pineapple", vi: "quả dứa", phonetic: "/ˈpaɪnˌæp.əl/", exEn: "The pineapple wears a crown.", exVi: "Quả dứa đội chiếc vương miện." },
+      { id: "strawberry", topicId: "fruit", emoji: "🍓", en: "strawberry", vi: "quả dâu tây", phonetic: "/ˈstrɔː.bər.i/", exEn: "I love little red strawberries!", exVi: "Con thích dâu tây đỏ nhỏ xinh!" },
+
+      // VEGETABLES (6 — emoji + TTS)
+      { id: "carrot", topicId: "vegetables", emoji: "🥕", en: "carrot", vi: "củ cà rốt", phonetic: "/ˈkær.ət/", exEn: "The bunny eats a carrot.", exVi: "Chú thỏ ăn cà rốt." },
+      { id: "tomato", topicId: "vegetables", emoji: "🍅", en: "tomato", vi: "quả cà chua", phonetic: "/təˈmɑː.təʊ/", exEn: "The tomato is red and round.", exVi: "Cà chua đỏ và tròn." },
+      { id: "potato", topicId: "vegetables", emoji: "🥔", en: "potato", vi: "củ khoai tây", phonetic: "/pəˈteɪ.təʊ/", exEn: "Potatoes grow under the ground.", exVi: "Khoai tây mọc dưới lòng đất." },
+      { id: "corn", topicId: "vegetables", emoji: "🌽", en: "corn", vi: "bắp ngô", phonetic: "/kɔːn/", exEn: "Sweet yellow corn, yum!", exVi: "Bắp ngô vàng ngọt, ngon quá!" },
+      { id: "cabbage", topicId: "vegetables", emoji: "🥬", en: "cabbage", vi: "bắp cải", phonetic: "/ˈkæb.ɪdʒ/", exEn: "The cabbage is green and leafy.", exVi: "Bắp cải xanh và nhiều lá." },
+      { id: "onion", topicId: "vegetables", emoji: "🧅", en: "onion", vi: "củ hành", phonetic: "/ˈʌn.jən/", exEn: "The onion makes me cry!", exVi: "Củ hành làm con khóc òa!" },
+
+      // DRINKS (6 — emoji + TTS)
+      { id: "water", topicId: "drinks", emoji: "💧", en: "water", vi: "nước lọc", phonetic: "/ˈwɔː.tər/", exEn: "Drink water every day!", exVi: "Con uống nước mỗi ngày nhé!" },
+      { id: "juice", topicId: "drinks", emoji: "🧃", en: "juice", vi: "nước ép", phonetic: "/dʒuːs/", exEn: "Orange juice for breakfast!", exVi: "Nước cam cho bữa sáng nào!" },
+      { id: "tea", topicId: "drinks", emoji: "🍵", en: "tea", vi: "trà", phonetic: "/tiː/", exEn: "Grandma drinks warm tea.", exVi: "Bà uống trà ấm." },
+      { id: "lemonade", topicId: "drinks", emoji: "🍋", en: "lemonade", vi: "nước chanh", phonetic: "/ˌlem.əˈneɪd/", exEn: "Cold lemonade on a hot day!", exVi: "Nước chanh mát cho ngày nắng!" },
+      { id: "soda", topicId: "drinks", emoji: "🥤", en: "soda", vi: "nước ngọt", phonetic: "/ˈsəʊ.də/", exEn: "A little soda, not too much!", exVi: "Hơi nước ngọt thôi, đừng nhiều nhé!" },
+      { id: "hot_chocolate", topicId: "drinks", emoji: "☕", en: "hot chocolate", vi: "cacao nóng", phonetic: "/ˌhɒt ˈtʃɒk.lət/", exEn: "Warm hot chocolate, yummy!", exVi: "Cacao nóng thơm ngon!" },
+
+      // TOYS (6 — emoji + TTS)
+      { id: "teddy_bear", topicId: "toys", emoji: "🧸", en: "teddy bear", vi: "gấu bông", phonetic: "/ˈted.i beər/", exEn: "My teddy bear sleeps with me.", exVi: "Gấu bông ngủ cùng con." },
+      { id: "doll", topicId: "toys", emoji: "🪆", en: "doll", vi: "búp bê", phonetic: "/dɒl/", exEn: "The doll wears a red dress.", exVi: "Búp bê mặc váy màu đỏ." },
+      { id: "kite", topicId: "toys", emoji: "🪁", en: "kite", vi: "cái diều", phonetic: "/kaɪt/", exEn: "Fly the kite in the wind!", exVi: "Thả diều trên cao nào!" },
+      { id: "puzzle", topicId: "toys", emoji: "🧩", en: "puzzle", vi: "trò ghép hình", phonetic: "/ˈpʌz.əl/", exEn: "Let's finish the puzzle!", exVi: "Mình ghép hết hình nhé!" },
+      { id: "drum", topicId: "toys", emoji: "🥁", en: "drum", vi: "cái trống", phonetic: "/drʌm/", exEn: "Boom boom goes the drum!", exVi: "Cái trống kêu bùm bùm!" },
+      { id: "blocks", topicId: "toys", emoji: "🧱", en: "blocks", vi: "gạch xếp hình", phonetic: "/blɒks/", exEn: "Build a tall tower with blocks!", exVi: "Xếp tháp cao bằng gạch nhé!" },
+
+      // SHAPES (6 — emoji + TTS)
+      { id: "circle", topicId: "shapes", emoji: "⭕", en: "circle", vi: "hình tròn", phonetic: "/ˈsɜː.kəl/", exEn: "The ball is a circle.", exVi: "Quả bóng hình tròn." },
+      { id: "square", topicId: "shapes", emoji: "🟦", en: "square", vi: "hình vuông", phonetic: "/skweər/", exEn: "The gift box is a square.", exVi: "Hộp quà hình vuông." },
+      { id: "triangle", topicId: "shapes", emoji: "🔺", en: "triangle", vi: "hình tam giác", phonetic: "/ˈtraɪ.aŋ.ɡəl/", exEn: "The roof is a triangle.", exVi: "Mái nhà hình tam giác." },
+      { id: "star_shape", topicId: "shapes", emoji: "🌟", en: "star", vi: "hình ngôi sao", phonetic: "/stɑːr/", exEn: "Draw a shiny star shape!", exVi: "Con vẽ hình ngôi sao sáng nhé!" },
+      { id: "heart_shape", topicId: "shapes", emoji: "💚", en: "heart", vi: "hình trái tim", phonetic: "/hɑːt/", exEn: "I drew a green heart.", exVi: "Con vẽ một trái tim màu xanh." },
+      { id: "oval", topicId: "shapes", emoji: "🥚", en: "oval", vi: "hình bầu dục", phonetic: "/ˈəʊ.vəl/", exEn: "The egg is an oval.", exVi: "Quả trứng hình bầu dục." },
+
+      // NUMBERS (6 — emoji + TTS)
+      { id: "one", topicId: "numbers", emoji: "1️⃣", en: "one", vi: "số một", phonetic: "/wʌn/", exEn: "I have one apple.", exVi: "Con có một quả táo." },
+      { id: "two", topicId: "numbers", emoji: "2️⃣", en: "two", vi: "số hai", phonetic: "/tuː/", exEn: "Two little hands!", exVi: "Hai bàn tay nhỏ xinh!" },
+      { id: "three", topicId: "numbers", emoji: "3️⃣", en: "three", vi: "số ba", phonetic: "/θriː/", exEn: "Three happy kittens.", exVi: "Ba chú mèo con đáng yêu." },
+      { id: "four", topicId: "numbers", emoji: "4️⃣", en: "four", vi: "số bốn", phonetic: "/fɔːr/", exEn: "Four wheels on the car.", exVi: "Bốn bánh xe trên ô tô." },
+      { id: "five", topicId: "numbers", emoji: "5️⃣", en: "five", vi: "số năm", phonetic: "/faɪv/", exEn: "High five, my friend!", exVi: "Chạm tay nào, bạn ơi!" },
+      { id: "six", topicId: "numbers", emoji: "6️⃣", en: "six", vi: "số sáu", phonetic: "/sɪks/", exEn: "Six eggs in the basket.", exVi: "Sáu quả trứng trong rổ." },
+
+      // FEELINGS (6 — emoji + TTS)
+      { id: "happy", topicId: "feelings", emoji: "😄", en: "happy", vi: "vui vẻ", phonetic: "/ˈhæp.i/", exEn: "I am happy today!", exVi: "Hôm nay con vui vẻ!" },
+      { id: "sad", topicId: "feelings", emoji: "😢", en: "sad", vi: "buồn", phonetic: "/sæd/", exEn: "Don't be sad, hug me!", exVi: "Đừng buồn, ôm cô nào!" },
+      { id: "angry", topicId: "feelings", emoji: "😠", en: "angry", vi: "giận dữ", phonetic: "/ˈæŋ.ɡri/", exEn: "Take a breath when you're angry.", exVi: "Hít thở sâu khi con giận nhé." },
+      { id: "sleepy", topicId: "feelings", emoji: "🥱", en: "sleepy", vi: "buồn ngủ", phonetic: "/ˈsliː.pi/", exEn: "The baby is sleepy.", exVi: "Em bé buồn ngủ rồi." },
+      { id: "hungry", topicId: "feelings", emoji: "😋", en: "hungry", vi: "đói bụng", phonetic: "/ˈhʌŋ.ɡri/", exEn: "I'm hungry, let's eat!", exVi: "Con đói bụng, mình ăn nhé!" },
+      { id: "surprised", topicId: "feelings", emoji: "😲", en: "surprised", vi: "ngạc nhiên", phonetic: "/səˈpraɪzd/", exEn: "Wow! What a surprise!", exVi: "Wow! Ngạc nhiên quá!" },
+
+      // SCHOOL (6 — emoji + TTS)
+      { id: "school_bag", topicId: "school", emoji: "🎒", en: "school bag", vi: "cặp sách", phonetic: "/ˈskuːl bæɡ/", exEn: "My school bag is heavy.", exVi: "Cặp sách của con hơi nặng." },
+      { id: "pencil", topicId: "school", emoji: "✏️", en: "pencil", vi: "bút chì", phonetic: "/ˈpen.səl/", exEn: "Draw with your pencil.", exVi: "Con vẽ bằng bút chì nhé." },
+      { id: "eraser", topicId: "school", emoji: "🧽", en: "eraser", vi: "cục tẩy", phonetic: "/ɪˈreɪ.zər/", exEn: "The eraser cleans mistakes.", exVi: "Cục tẩy xóa lỗi sai." },
+      { id: "crayon", topicId: "school", emoji: "🖍️", en: "crayon", vi: "bút sáp màu", phonetic: "/ˈkreɪ.ɒn/", exEn: "Color with red crayon!", exVi: "Tô màu bằng bút sáp đỏ nhé!" },
+      { id: "notebook", topicId: "school", emoji: "📓", en: "notebook", vi: "quyển vở", phonetic: "/ˈnəʊt.bʊk/", exEn: "Write your name in the notebook.", exVi: "Con viết tên vào vở nhé." },
+      { id: "teacher", topicId: "school", emoji: "👩‍🏫", en: "teacher", vi: "cô giáo", phonetic: "/ˈtiː.tʃər/", exEn: "My teacher reads us stories.", exVi: "Cô giáo đọc truyện cho lớp." }
+    ];
+
+    // =========================================================================
+    // 3. STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY = "finney_flashcards_v3";
+    function defaultState() {
+      return {
+        soundEnabled: true,
+        finneyVoiceLang: "both",
+        activeProfileId: "p_coca",
+        profiles: [{ id: "p_coca", nickname: "Coca", ageBand: "3-4", avatar: "🐠", starsToday: 0 }],
+        momVoices: {},
+        progressByProfile: { p_coca: {} },
+        favoritesByProfile: { p_coca: [] }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        return { ...defaultState(), ...JSON.parse(raw) };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    let state = loadState();
+    let currentTab = "learn";
+    let selectedTopic = "food";
+    let sessionQueue = [];
+    let sessionIdx = 0;
+    let sessionCorrect = 0;
+    let isCardFlipped = false;
+
+    let mediaRecorder = null;
+    let recChunks = [];
+    let recTimer = null;
+
+    let currentGameMode = "listen_pick";
+    let gamePairs = [];
+    let listenQueue = [];
+    let listenIdx = 0;
+    let matchLeft = [];
+    let matchRight = [];
+    let selectedLeftId = null;
+    let matchedIds = new Set();
+    let gameConsecutiveMisses = 0;
+
+    let quizQueue = [];
+    let quizIdx = 0;
+    let quizScore = 0;
+    let quizMissed = [];
+    let quizLocked = false;
+
+    // =========================================================================
+    // 4. STUDIO AUDIO PLAYER (EN / VI / Bilingual Sequential Queue)
+    // =========================================================================
+    let activeAudio = null;
+    let lastCheerKey = "welcome";
+
+    function stopActiveAudio() {
+      if (activeAudio) {
+        activeAudio.onended = null;
+        activeAudio.pause();
+        activeAudio.currentTime = 0;
+        activeAudio = null;
+      }
+    }
+
+    function playAudioSequence(urls) {
+      if (!state.soundEnabled || !urls.length) return;
+      stopActiveAudio();
+      let idx = 0;
+      const next = () => {
+        if (idx >= urls.length) return;
+        const a = new Audio(urls[idx]);
+        activeAudio = a;
+        idx += 1;
+        a.onended = () => {
+          if (idx < urls.length) setTimeout(next, 140);
+        };
+        a.play().catch(() => {});
+      };
+      next();
+    }
+
+    function speakText(text, lang) {
+      if (!state.soundEnabled || !window.speechSynthesis) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang;
+        u.rate = 0.85;
+        u.pitch = 1.1;
+        window.speechSynthesis.speak(u);
+      } catch (e) {}
+    }
+
+    function playWordVoice(word) {
+      if (!word) return;
+      if (state.momVoices[word.id]) { playAudioSequence([state.momVoices[word.id]]); return; }
+      if (word.audio) { playAudioSequence([word.audio]); return; }
+      // No recorded clip: fall back to speech synthesis (English then Vietnamese).
+      if (state.finneyVoiceLang === "en") speakText(word.en, "en-US");
+      else if (state.finneyVoiceLang === "vi") speakText(word.vi, "vi-VN");
+      else { speakText(word.en, "en-US"); setTimeout(() => speakText(word.vi, "vi-VN"), 900); }
+    }
+
+    // Render a card illustration: emoji tile when the word has no image file, else the webp.
+    function renderCardVisual(word, sizeClass, extraClass = "") {
+      if (!word) return "";
+      if (word.emoji && !word.img) {
+        return `<div class="${sizeClass} ${extraClass} flex items-center justify-center leading-none select-none"
+          style="font-size:${sizeClass.includes("h-8") ? "2rem" : sizeClass.includes("h-14") ? "2.5rem" : sizeClass.includes("h-24") ? "4rem" : "5rem"}"
+          role="img" aria-label="${word.en}">${word.emoji}</div>`;
+      }
+      return `<img src="${word.img}" alt="${word.en}" class="${sizeClass} object-contain rounded-2xl ${extraClass}" />`;
+    }
+
+    function playFinneyCheerAudio(cheerKey) {
+      const c = STUDIO_CHEERS[cheerKey] || STUDIO_CHEERS.welcome;
+      if (state.finneyVoiceLang === "en") playAudioSequence([c.enAudio]);
+      else if (state.finneyVoiceLang === "vi") playAudioSequence([c.viAudio]);
+      else playAudioSequence([c.enAudio, c.viAudio]);
+    }
+
+    let audioCtx = null;
+    function playChime(type) {
+      if (!state.soundEnabled) return;
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+      if (!audioCtx) audioCtx = new AC();
+      if (audioCtx.state === "suspended") audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      const tone = (freq, delay, dur, vol = 0.09) => {
+        const o = audioCtx.createOscillator();
+        const g = audioCtx.createGain();
+        o.type = "triangle";
+        o.frequency.setValueAtTime(freq, now + delay);
+        g.gain.setValueAtTime(0.001, now + delay);
+        g.gain.exponentialRampToValueAtTime(vol, now + delay + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.001, now + delay + dur);
+        o.connect(g); g.connect(audioCtx.destination);
+        o.start(now + delay); o.stop(now + delay + dur + 0.02);
+      };
+      if (type === "flip") { tone(520, 0, 0.06, 0.06); tone(660, 0.04, 0.07, 0.06); }
+      else if (type === "correct") { tone(523.25, 0, 0.11); tone(659.25, 0.08, 0.13); tone(783.99, 0.16, 0.2); }
+      else if (type === "wrong") { tone(330, 0, 0.13, 0.07); tone(270, 0.1, 0.17, 0.07); }
+      else if (type === "celebrate") { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, i * 0.09, 0.22)); }
+    }
+
+    function renderFinneyBubble(cheerKey) {
+      const c = STUDIO_CHEERS[cheerKey] || STUDIO_CHEERS.welcome;
+      const pEl = document.getElementById("finney-bubble-primary");
+      const sEl = document.getElementById("finney-bubble-secondary");
+      if (state.finneyVoiceLang === "en") {
+        pEl.textContent = c.en;
+        sEl.textContent = "";
+        sEl.classList.add("hidden");
+      } else if (state.finneyVoiceLang === "vi") {
+        pEl.textContent = c.vi;
+        sEl.textContent = "";
+        sEl.classList.add("hidden");
+      } else {
+        pEl.textContent = c.en;
+        sEl.textContent = c.vi;
+        sEl.classList.remove("hidden");
+      }
+    }
+
+    function setFinney(mood, playVoice = false) {
+      const img = document.getElementById("finney-mascot-img");
+      let asset = FINNEY_ASSETS.idle;
+      let key = "welcome";
+      if (mood === "correct") {
+        asset = FINNEY_ASSETS.clap;
+        key = Math.random() > 0.5 ? "correct1" : "correct2";
+      } else if (mood === "wrong") {
+        asset = FINNEY_ASSETS.think;
+        key = "wrong";
+      } else if (mood === "celebrate") {
+        asset = FINNEY_ASSETS.celebrate;
+        key = "celebrate";
+      }
+      lastCheerKey = key;
+      img.src = asset;
+      img.classList.remove("pop-in");
+      void img.offsetWidth;
+      img.classList.add("pop-in");
+      renderFinneyBubble(key);
+      if (playVoice) playFinneyCheerAudio(key);
+    }
+
+    function setFinneyLang(lang) {
+      state.finneyVoiceLang = lang;
+      saveState();
+      updateLangButtons();
+      renderFinneyBubble(lastCheerKey);
+      playFinneyCheerAudio(lastCheerKey);
+    }
+
+    function updateLangButtons() {
+      document.querySelectorAll(".finney-lang-btn").forEach(btn => {
+        const active = btn.dataset.lang === state.finneyVoiceLang;
+        btn.className = "finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition " + (
+          active ? "bg-sky-500 text-white shadow-xs" : "text-slate-500 hover:text-sky-600"
+        );
+      });
+      document.querySelectorAll(".finney-lang-btn-parent").forEach(btn => {
+        const active = btn.dataset.lang === state.finneyVoiceLang;
+        btn.className = "finney-lang-btn-parent px-3.5 py-1.5 rounded-full text-xs font-extrabold transition " + (
+          active ? "bg-sky-500 text-white shadow-xs" : "text-slate-600 hover:text-sky-600"
+        );
+      });
+    }
+
+    // =========================================================================
+    // 5. HELPERS
+    // =========================================================================
+    function getActiveProfile() {
+      return state.profiles.find(p => p.id === state.activeProfileId) || state.profiles[0];
+    }
+    function getProgMap() {
+      const id = getActiveProfile().id;
+      if (!state.progressByProfile[id]) state.progressByProfile[id] = {};
+      return state.progressByProfile[id];
+    }
+    function getFavs() {
+      const id = getActiveProfile().id;
+      if (!Array.isArray(state.favoritesByProfile[id])) state.favoritesByProfile[id] = [];
+      return state.favoritesByProfile[id];
+    }
+    function recordResult(wordId, ok) {
+      const map = getProgMap();
+      const prev = map[wordId] || { stage: 0, correctCount: 0, wrongCount: 0, dueAt: 0, lastSeenAt: null };
+      const now = Date.now();
+      if (ok) {
+        prev.correctCount += 1;
+        prev.stage = Math.min(5, prev.stage + 1);
+        prev.dueAt = now + prev.stage * 24 * 3600 * 1000;
+        const prof = getActiveProfile();
+        prof.starsToday = (prof.starsToday || 0) + 1;
+      } else {
+        prev.wrongCount += 1;
+        prev.stage = Math.max(0, prev.stage - 1);
+        prev.dueAt = now + 600000;
+      }
+      prev.lastSeenAt = new Date(now).toISOString();
+      map[wordId] = prev;
+      saveState();
+      updateHeader();
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+    function showToast(msg) {
+      const el = document.getElementById("toast-box");
+      el.textContent = msg;
+      el.classList.remove("hidden");
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add("hidden"), 2300);
+    }
+    function celebrateConfetti() {
+      if (typeof confetti === "function") {
+        confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 }, colors: ["#38bdf8", "#fb7185", "#a855f7", "#fbbf24", "#34d399"] });
+      }
+    }
+
+    // =========================================================================
+    // 6. HEADER & NAVIGATION
+    // =========================================================================
+    function updateHeader() {
+      const p = getActiveProfile();
+      document.getElementById("header-child-avatar").textContent = p.avatar || "🐠";
+      document.getElementById("header-child-name").textContent = p.nickname;
+      document.getElementById("header-stars").textContent = `⭐ ${p.starsToday || 0}`;
+      document.getElementById("btn-toggle-sound").textContent = state.soundEnabled ? "🔊" : "🔇";
+    }
+
+    function switchTab(tab) {
+      currentTab = tab;
+      ["home", "learn", "games", "quiz", "parent"].forEach(t => {
+        document.getElementById("view-" + t).classList.toggle("hidden", t !== tab);
+      });
+      document.querySelectorAll(".nav-tab").forEach(btn => {
+        const active = btn.dataset.tab === tab;
+        btn.className = "nav-tab flex-1 md:flex-none px-5 py-2.5 rounded-full font-display font-bold text-sm sm:text-base flex items-center justify-center gap-1.5 transition " + (
+          active
+            ? "bg-sky-500 text-white border-b-4 border-sky-700 shadow-sm"
+            : "bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300"
+        );
+      });
+
+      if (tab === "home") {
+        renderHome();
+      } else if (tab === "learn") {
+        renderTopicPills();
+        if (!sessionQueue.length) startLearnTopic(selectedTopic);
+      } else if (tab === "games") {
+        startGame(currentGameMode);
+      } else if (tab === "quiz") {
+        startQuiz();
+      } else if (tab === "parent") {
+        renderParent();
+      }
+    }
+
+    // =========================================================================
+    // 6b. KIDS HOME — BIG TAP-FRIENDLY TOPIC TILES
+    // =========================================================================
+    const HOME_GROUP_STYLES = {
+      everyday: { band: "from-rose-100 to-amber-100", tile: "bg-rose-50 border-rose-200 text-rose-700", label: "text-rose-500" },
+      world:    { band: "from-sky-100 to-cyan-100", tile: "bg-sky-50 border-sky-200 text-sky-700", label: "text-sky-500" },
+      me:       { band: "from-emerald-100 to-teal-100", tile: "bg-emerald-50 border-emerald-200 text-emerald-700", label: "text-emerald-600" }
+    };
+
+    function renderHome() {
+      const p = getActiveProfile();
+      const greet = document.getElementById("home-greeting");
+      if (greet) {
+        greet.innerHTML = `<h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">${p.avatar} Hi ${p.nickname}! What shall we learn?</h2>
+          <p class="text-sm font-bold text-teal-600 mt-1">Chào con! Hôm nay mình học chủ đề nào nhỉ?</p>`;
+      }
+      const grid = document.getElementById("home-topic-grid");
+      grid.innerHTML = TOPIC_GROUPS.map(g => {
+        const sty = HOME_GROUP_STYLES[g.id] || HOME_GROUP_STYLES.world;
+        const topics = TOPICS.filter(t => t.group === g.id);
+        if (!topics.length) return "";
+        const tiles = topics.map(t => `
+          <button type="button" data-topic="${t.id}" class="toy-btn rounded-3xl bg-white border-[3px] border-b-[6px] p-3 flex flex-col items-center justify-center gap-1 hover:scale-[1.03] active:scale-95 transition" style="min-height:96px">
+            <span class="text-4xl leading-none">${t.icon}</span>
+            <span class="font-display font-bold text-xs sm:text-sm text-slate-700 text-center">${t.nameEn}</span>
+          </button>`).join("");
+        return `<div class="rounded-[1.6rem] bg-gradient-to-br ${sty.band} p-3">
+          <div class="font-display font-bold text-xs uppercase tracking-wide mb-2 pl-1 ${sty.label}">${g.icon} ${g.nameEn}</div>
+          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">${tiles}</div>
+        </div>`;
+      }).join("");
+
+      grid.querySelectorAll("button[data-topic]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedTopic = btn.dataset.topic;
+          switchTab("learn");
+          startLearnTopic(selectedTopic);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 7. VIEW 1: 3D FLIP FLASHCARDS
+    // =========================================================================
+    function renderTopicPills() {
+      const t = TOPICS.find(x => x.id === selectedTopic);
+      const label = document.getElementById("learn-topic-label");
+      if (label && t) label.textContent = `${t.icon} ${t.nameEn}`;
+    }
+
+    function startLearnTopic(topicId) {
+      const pool = WORDS.filter(w => w.topicId === topicId);
+      const map = getProgMap();
+      pool.sort((a, b) => ((map[b.id]?.wrongCount || 0) - (map[a.id]?.wrongCount || 0)));
+      sessionQueue = pool;
+      sessionIdx = 0;
+      sessionCorrect = 0;
+      isCardFlipped = false;
+      document.getElementById("flashcard-stage").classList.remove("hidden");
+      document.getElementById("session-complete-box").classList.add("hidden");
+      renderCard();
+    }
+
+    function renderCard() {
+      const w = sessionQueue[sessionIdx];
+      if (!w) return;
+      const isFav = getFavs().includes(w.id);
+      const hasMom = Boolean(state.momVoices[w.id]);
+
+      isCardFlipped = false;
+      document.getElementById("flip-card").classList.remove("is-flipped");
+
+      // Playful Khan-style dot progress bar
+      document.getElementById("learn-progress-dots").innerHTML = sessionQueue.map((_, i) => {
+        const cls = i < sessionIdx
+          ? "w-7 h-3 bg-emerald-400"
+          : i === sessionIdx
+          ? "w-9 h-3.5 bg-sky-500 ring-2 ring-sky-200"
+          : "w-3 h-3 bg-amber-200/90";
+        return `<span class="rounded-full transition-all duration-300 ${cls}"></span>`;
+      }).join("");
+      document.getElementById("card-counter").textContent = `${sessionIdx + 1} / ${sessionQueue.length}`;
+
+      const fImg = document.getElementById("card-img-front");
+      fImg.src = w.img; fImg.alt = w.en;
+      fImg.classList.remove("pop-in"); void fImg.offsetWidth; fImg.classList.add("pop-in");
+
+      document.getElementById("card-word-en-front").textContent = w.en;
+      document.getElementById("card-phonetic-front").textContent = w.phonetic;
+
+      document.getElementById("card-img-back").src = w.img;
+      document.getElementById("card-img-back").alt = w.en;
+      document.getElementById("card-word-en-back").textContent = w.en;
+      document.getElementById("card-word-vi-back").textContent = w.vi;
+      document.getElementById("card-example-en").textContent = w.exEn;
+      document.getElementById("card-example-vi").textContent = w.exVi;
+
+      document.getElementById("btn-fav-word").textContent = isFav ? "❤️" : "🤍";
+      document.getElementById("rec-label-quick").textContent = hasMom ? "Mom ✓" : "Mom";
+    }
+
+    function toggleFlipCard() {
+      isCardFlipped = !isCardFlipped;
+      document.getElementById("flip-card").classList.toggle("is-flipped", isCardFlipped);
+      playChime("flip");
+      const w = sessionQueue[sessionIdx];
+      if (w && isCardFlipped) playWordVoice(w);
+    }
+
+    function handleCardAnswer(known) {
+      const w = sessionQueue[sessionIdx];
+      if (!w) return;
+      recordResult(w.id, known);
+
+      if (sessionIdx + 1 >= sessionQueue.length) {
+        if (known) sessionCorrect += 1;
+        document.getElementById("flashcard-stage").classList.add("hidden");
+        document.getElementById("session-complete-box").classList.remove("hidden");
+        document.getElementById("session-complete-summary").textContent =
+          `${getActiveProfile().nickname} finished all ${sessionQueue.length} cards!`;
+        playChime("celebrate");
+        celebrateConfetti();
+        setFinney("celebrate", true);
+        return;
+      }
+
+      if (known) {
+        sessionCorrect += 1;
+        playChime("correct");
+        setFinney("correct", true);
+      } else {
+        playChime("wrong");
+        setFinney("wrong", true);
+      }
+      sessionIdx += 1;
+      renderCard();
+    }
+
+    async function toggleMomRecord() {
+      const w = sessionQueue[sessionIdx];
+      if (!w) return;
+      const btn = document.getElementById("btn-record-mom-quick");
+      const icon = document.getElementById("rec-icon-quick");
+      const label = document.getElementById("rec-label-quick");
+
+      if (mediaRecorder && mediaRecorder.state === "recording") {
+        mediaRecorder.stop();
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast("Microphone unavailable — using Teacher Finney's studio voice.");
+        return;
+      }
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        recChunks = [];
+        mediaRecorder = new MediaRecorder(stream);
+        let left = 3;
+        btn.classList.add("rec-pulse", "bg-rose-600", "text-white");
+        icon.textContent = "⏹️";
+        label.textContent = `${left}s`;
+
+        mediaRecorder.ondataavailable = e => { if (e.data.size > 0) recChunks.push(e.data); };
+        mediaRecorder.onstop = () => {
+          clearInterval(recTimer);
+          stream.getTracks().forEach(t => t.stop());
+          btn.classList.remove("rec-pulse", "bg-rose-600", "text-white");
+          icon.textContent = "🎙️";
+          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const reader = new FileReader();
+          reader.onloadend = () => {
+            state.momVoices[w.id] = reader.result;
+            saveState();
+            renderCard();
+            showToast(`Saved Mom's voice for "${w.en}"!`);
+            playWordVoice(w);
+          };
+          reader.readAsDataURL(blob);
+        };
+        mediaRecorder.start();
+        recTimer = setInterval(() => {
+          left -= 1;
+          if (left <= 0 && mediaRecorder.state === "recording") mediaRecorder.stop();
+          else label.textContent = `${left}s`;
+        }, 1000);
+      } catch (err) {
+        showToast("Allow microphone access to record Mom's voice.");
+      }
+    }
+
+    // =========================================================================
+    // 8. VIEW 2: PLAY GAMES
+    // =========================================================================
+    function startGame(mode) {
+      currentGameMode = mode;
+      gameConsecutiveMisses = 0;
+      selectedLeftId = null;
+      matchedIds = new Set();
+      document.getElementById("game-hint-banner").classList.add("hidden");
+
+      document.querySelectorAll(".game-mode-btn").forEach(btn => {
+        const active = btn.dataset.game === mode;
+        btn.className = "game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
+          active ? "bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm" : "bg-white border-2 border-purple-200 text-slate-700 hover:border-purple-400"
+        );
+      });
+
+      gamePairs = shuffle(WORDS).slice(0, 4);
+      const isListenPick = mode === "listen_pick";
+      document.getElementById("board-listen-pick").classList.toggle("hidden", !isListenPick);
+      document.getElementById("board-match-pairs").classList.toggle("hidden", isListenPick);
+
+      if (isListenPick) {
+        listenQueue = shuffle([...gamePairs]);
+        listenIdx = 0;
+        renderListenPick();
+      } else {
+        matchLeft = shuffle([...gamePairs]);
+        matchRight = shuffle([...gamePairs]);
+        renderMatchPairs();
+      }
+    }
+
+    function renderListenPick() {
+      const target = listenQueue[listenIdx];
+      document.getElementById("game-score-pill").textContent = `${listenIdx} / 4`;
+      const grid = document.getElementById("listen-pick-grid");
+
+      if (!target) {
+        document.getElementById("game-score-pill").textContent = "4 / 4 ⭐";
+        playChime("celebrate");
+        celebrateConfetti();
+        setFinney("celebrate", true);
+        grid.innerHTML = `
+          <div class="col-span-2 lg:col-span-4 py-6 space-y-3">
+            <p class="font-display text-2xl font-bold text-emerald-600">🎉 Awesome! You found all 4 pictures!</p>
+            <button id="btn-lp-again" type="button" class="toy-btn px-7 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-display font-bold text-lg border-b-[5px] border-purple-700">Play Again</button>
+          </div>`;
+        document.getElementById("btn-lp-again").addEventListener("click", () => startGame("listen_pick"));
+        return;
+      }
+
+      setTimeout(() => playWordVoice(target), 220);
+      grid.innerHTML = gamePairs.map(w => `
+        <button type="button" data-pick="${w.id}" class="toy-btn rounded-3xl bg-amber-50/40 hover:bg-sky-50 border-[3px] border-sky-200 hover:border-sky-400 border-b-[6px] p-3 flex flex-col items-center justify-center gap-1.5">
+          ${renderCardVisual(w, "w-24 h-24 sm:w-28 sm:h-28")}
+          <span class="font-display text-base font-bold text-slate-700">${w.en}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("button[data-pick]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.pick === target.id) {
+            gameConsecutiveMisses = 0;
+            document.getElementById("game-hint-banner").classList.add("hidden");
+            recordResult(target.id, true);
+            playChime("correct");
+            btn.classList.add("border-emerald-500", "bg-emerald-50");
+            setFinney("correct", false);
+            listenIdx += 1;
+            setTimeout(renderListenPick, 650);
+          } else {
+            gameConsecutiveMisses += 1;
+            recordResult(target.id, false);
+            playChime("wrong");
+            btn.classList.add("wiggle-anim", "border-rose-400", "bg-rose-50");
+            setTimeout(() => btn.classList.remove("wiggle-anim", "border-rose-400", "bg-rose-50"), 550);
+            setFinney("wrong", gameConsecutiveMisses < 3);
+            if (gameConsecutiveMisses >= 3) {
+              playWordVoice(target);
+              document.getElementById("game-hint-text").textContent = `Hint: "${target.en}" (${target.vi})!`;
+              document.getElementById("game-hint-banner").classList.remove("hidden");
+            }
+          }
+        });
+      });
+    }
+
+    function renderMatchPairs() {
+      document.getElementById("game-score-pill").textContent = `${matchedIds.size} / 4`;
+      const leftEl = document.getElementById("match-col-left");
+      const rightEl = document.getElementById("match-col-right");
+
+      leftEl.innerHTML = matchLeft.map(w => {
+        const done = matchedIds.has(w.id);
+        const sel = selectedLeftId === w.id;
+        const inner = currentGameMode === "match_image"
+          ? `${renderCardVisual(w, "w-14 h-14 sm:w-16 sm:h-16")}`
+          : `<span class="font-display text-lg font-bold">${w.vi}</span>`;
+        return `<button type="button" data-lid="${w.id}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] p-2 flex items-center justify-center ${
+          done ? "bg-emerald-50 border-emerald-300 opacity-50" :
+          sel ? "bg-sky-500 border-sky-700 text-white scale-[1.02]" :
+          "bg-amber-50/40 border-sky-200 hover:border-sky-400 text-slate-800"
+        }">${inner}</button>`;
+      }).join("");
+
+      rightEl.innerHTML = matchRight.map(w => {
+        const done = matchedIds.has(w.id);
+        return `<button type="button" data-rid="${w.id}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] px-3 py-2 flex items-center justify-center font-display text-xl font-bold ${
+          done ? "bg-emerald-50 border-emerald-300 text-emerald-700 opacity-50" :
+          "bg-white border-purple-200 hover:border-purple-400 text-slate-800"
+        }">${w.en}${done ? " ✓" : ""}</button>`;
+      }).join("");
+
+      leftEl.querySelectorAll("button[data-lid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          selectedLeftId = btn.dataset.lid;
+          const w = gamePairs.find(p => p.id === selectedLeftId);
+          if (currentGameMode === "match_image") playWordVoice(w);
+          renderMatchPairs();
+        });
+      });
+
+      rightEl.querySelectorAll("button[data-rid]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (!selectedLeftId) { showToast("Tap a card on the left first!"); return; }
+          const rid = btn.dataset.rid;
+          const target = gamePairs.find(p => p.id === selectedLeftId);
+          if (selectedLeftId === rid) {
+            matchedIds.add(rid);
+            selectedLeftId = null;
+            gameConsecutiveMisses = 0;
+            document.getElementById("game-hint-banner").classList.add("hidden");
+            recordResult(rid, true);
+            playChime("correct");
+            playWordVoice(target);
+            if (matchedIds.size === 4) {
+              playChime("celebrate");
+              celebrateConfetti();
+              setFinney("celebrate", true);
+            } else {
+              setFinney("correct", false);
+            }
+            renderMatchPairs();
+          } else {
+            gameConsecutiveMisses += 1;
+            recordResult(selectedLeftId, false);
+            playChime("wrong");
+            btn.classList.add("wiggle-anim", "border-rose-400", "bg-rose-50");
+            setTimeout(() => btn.classList.remove("wiggle-anim", "border-rose-400", "bg-rose-50"), 550);
+            setFinney("wrong", gameConsecutiveMisses < 3);
+            if (gameConsecutiveMisses >= 3 && target) {
+              playWordVoice(target);
+              document.getElementById("game-hint-text").textContent = `Hint: "${target.vi}" is "${target.en}"!`;
+              document.getElementById("game-hint-banner").classList.remove("hidden");
+            }
+          }
+        });
+      });
+    }
+
+    // =========================================================================
+    // 9. VIEW 3: SMART QUICK QUIZ
+    // =========================================================================
+    function startQuiz() {
+      const map = getProgMap();
+      const sorted = [...WORDS].sort((a, b) => {
+        const pa = map[a.id] || { wrongCount: 0, lastSeenAt: null };
+        const pb = map[b.id] || { wrongCount: 0, lastSeenAt: null };
+        if (pb.wrongCount !== pa.wrongCount) return pb.wrongCount - pa.wrongCount;
+        const ta = pa.lastSeenAt ? new Date(pa.lastSeenAt).getTime() : 0;
+        const tb = pb.lastSeenAt ? new Date(pb.lastSeenAt).getTime() : 0;
+        if (ta !== tb) return ta - tb;
+        return Math.random() - 0.5;
+      });
+      quizQueue = sorted.slice(0, 10);
+      quizIdx = 0;
+      quizScore = 0;
+      quizMissed = [];
+      quizLocked = false;
+      document.getElementById("quiz-play-card").classList.remove("hidden");
+      document.getElementById("quiz-result-card").classList.add("hidden");
+      renderQuizStep();
+    }
+
+    function renderQuizStep() {
+      const target = quizQueue[quizIdx];
+      if (!target) {
+        document.getElementById("quiz-play-card").classList.add("hidden");
+        document.getElementById("quiz-result-card").classList.remove("hidden");
+        const pct = Math.round((quizScore / quizQueue.length) * 100);
+        document.getElementById("quiz-result-stats").textContent = `${quizScore} / ${quizQueue.length} correct (${pct}%)`;
+        const missBox = document.getElementById("quiz-missed-list");
+        if (quizMissed.length) {
+          missBox.classList.remove("hidden");
+          document.getElementById("quiz-missed-chips").innerHTML = quizMissed.map(w =>
+            `<span class="px-3 py-1 rounded-full bg-white border border-amber-300 text-xs font-bold">${w.en} — ${w.vi}</span>`
+          ).join("");
+        } else {
+          missBox.classList.add("hidden");
+        }
+        playChime("celebrate");
+        celebrateConfetti();
+        setFinney("celebrate", true);
+        return;
+      }
+
+      quizLocked = false;
+      document.getElementById("quiz-progress-label").textContent = `${quizIdx + 1} / ${quizQueue.length}`;
+      document.getElementById("quiz-score-live").textContent = `⭐ ${quizScore}`;
+      document.getElementById("quiz-prompt-word").textContent = target.en;
+      setTimeout(() => playWordVoice(target), 200);
+
+      const opts = shuffle([target, ...shuffle(WORDS.filter(w => w.id !== target.id)).slice(0, 3)]);
+      const grid = document.getElementById("quiz-options-grid");
+      grid.innerHTML = opts.map(o => `
+        <button type="button" data-qopt="${o.id}" class="toy-btn rounded-3xl bg-amber-50/40 hover:bg-sky-50 border-[3px] border-amber-200 hover:border-sky-400 border-b-[6px] p-3 flex flex-col items-center gap-1.5">
+          ${renderCardVisual(o, "w-24 h-24")}
+          <span class="text-xs font-bold text-slate-500">${o.vi}</span>
+        </button>
+      `).join("");
+
+      grid.querySelectorAll("button[data-qopt]").forEach(btn => {
+        btn.addEventListener("click", () => {
+          if (quizLocked) return;
+          quizLocked = true;
+          const ok = btn.dataset.qopt === target.id;
+          recordResult(target.id, ok);
+          if (ok) {
+            quizScore += 1;
+            playChime("correct");
+            btn.classList.add("bg-emerald-50", "border-emerald-500");
+            setFinney("correct", false);
+          } else {
+            quizMissed.push(target);
+            playChime("wrong");
+            btn.classList.add("bg-rose-50", "border-rose-400", "wiggle-anim");
+            const right = grid.querySelector(`button[data-qopt="${target.id}"]`);
+            if (right) right.classList.add("bg-emerald-50", "border-emerald-500");
+            setFinney("wrong", false);
+          }
+          setTimeout(() => { quizIdx += 1; renderQuizStep(); }, 900);
+        });
+      });
+    }
+
+    // =========================================================================
+    // 10. VIEW 4: PARENTS CORNER
+    // =========================================================================
+    function renderParent() {
+      updateLangButtons();
+      const prof = getActiveProfile();
+      const map = getProgMap();
+      const favs = new Set(getFavs());
+
+      const pList = document.getElementById("profiles-list");
+      pList.innerHTML = state.profiles.map(p => {
+        const active = p.id === prof.id;
+        return `<div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border-2 ${active ? "bg-purple-50 border-purple-500 text-purple-900" : "bg-slate-50 border-slate-200"}">
+          <button type="button" data-sw="${p.id}" class="text-sm font-extrabold">${p.avatar || "🐠"} ${p.nickname} <span class="text-xs opacity-65">(${p.ageBand}y)</span></button>
+          ${state.profiles.length > 1 ? `<button type="button" data-del="${p.id}" class="text-xs text-slate-400 hover:text-rose-600 font-bold">✕</button>` : ""}
+        </div>`;
+      }).join("");
+
+      pList.querySelectorAll("button[data-sw]").forEach(b => b.addEventListener("click", () => {
+        state.activeProfileId = b.dataset.sw;
+        saveState(); updateHeader(); renderParent();
+      }));
+      pList.querySelectorAll("button[data-del]").forEach(b => b.addEventListener("click", () => {
+        const id = b.dataset.del;
+        state.profiles = state.profiles.filter(x => x.id !== id);
+        if (state.activeProfileId === id) state.activeProfileId = state.profiles[0].id;
+        saveState(); updateHeader(); renderParent();
+      }));
+
+      let learned = 0, okTotal = 0, errTotal = 0;
+      WORDS.forEach(w => {
+        const p = map[w.id];
+        if (p && (p.correctCount + p.wrongCount > 0)) {
+          learned += 1; okTotal += p.correctCount; errTotal += p.wrongCount;
+        }
+      });
+      const acc = (okTotal + errTotal) > 0 ? Math.round((okTotal / (okTotal + errTotal)) * 100) : 0;
+      document.getElementById("dash-learned").textContent = `${learned} / ${WORDS.length}`;
+      document.getElementById("dash-accuracy").textContent = `${acc}%`;
+      document.getElementById("dash-recordings").textContent = `${Object.keys(state.momVoices).length}`;
+      document.getElementById("dash-favorites").textContent = `${favs.size}`;
+
+      document.getElementById("dash-topic-bars").innerHTML = TOPICS.map(t => {
+        const tw = WORDS.filter(w => w.topicId === t.id);
+        const tl = tw.filter(w => map[w.id]?.correctCount > 0).length;
+        const pct = Math.round((tl / tw.length) * 100);
+        return `<div class="space-y-1">
+          <div class="flex justify-between text-xs font-bold">
+            <span>${t.icon} ${t.nameEn}</span><span class="text-sky-600">${tl}/${tw.length} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+            <div class="h-full bg-gradient-to-r from-sky-400 to-emerald-400" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join("");
+
+      renderHistoryTable();
+    }
+
+    function renderHistoryTable() {
+      const f = document.getElementById("history-filter-select").value;
+      const map = getProgMap();
+      const favs = new Set(getFavs());
+      let rows = [...WORDS];
+      if (f === "learned") rows = rows.filter(w => map[w.id] && (map[w.id].correctCount + map[w.id].wrongCount > 0));
+      else if (f === "favorites") rows = rows.filter(w => favs.has(w.id));
+      else if (f === "needs_review") rows = rows.filter(w => map[w.id]?.wrongCount > 0);
+      else if (f === "recorded") rows = rows.filter(w => Boolean(state.momVoices[w.id]));
+
+      const tbody = document.getElementById("history-table-body");
+      if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 font-semibold">No words in this filter yet.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = rows.map(w => {
+        const p = map[w.id] || { correctCount: 0, wrongCount: 0 };
+        const hasMom = Boolean(state.momVoices[w.id]);
+        return `<tr>
+          <td class="py-2 px-3 flex items-center gap-2">
+            ${renderCardVisual(w, "w-8 h-8", "border border-slate-100")}
+            <div><div class="font-extrabold text-slate-800">${w.en} ${favs.has(w.id) ? "❤️" : ""}</div><div class="text-[11px] text-slate-500">${w.vi}</div></div>
+          </td>
+          <td class="py-2 px-3 text-center font-bold"><span class="text-emerald-600">${p.correctCount}</span> / <span class="text-amber-600">${p.wrongCount}</span></td>
+          <td class="py-2 px-3 text-center text-xs font-bold">${hasMom ? '<span class="text-rose-600">🎙️ Mom</span>' : '<span class="text-sky-600">🐠 Finney</span>'}</td>
+          <td class="py-2 px-3 text-right"><button type="button" data-hp="${w.id}" class="px-2.5 py-1 rounded-full bg-sky-50 text-sky-700 text-xs font-bold">🔊</button></td>
+        </tr>`;
+      }).join("");
+
+      tbody.querySelectorAll("button[data-hp]").forEach(b => b.addEventListener("click", () => {
+        const w = WORDS.find(x => x.id === b.dataset.hp);
+        if (w) playWordVoice(w);
+      }));
+    }
+
+    // =========================================================================
+    // 11. INIT EVENTS
+    // =========================================================================
+    window.addEventListener("DOMContentLoaded", () => {
+      updateHeader();
+      updateLangButtons();
+      renderFinneyBubble("welcome");
+
+      document.getElementById("btn-home-hub").addEventListener("click", () => {
+        switchTab("home");
+        setFinney("idle", true);
+      });
+
+      document.getElementById("btn-learn-home").addEventListener("click", () => {
+        switchTab("home");
+        setFinney("idle", true);
+      });
+
+      document.querySelectorAll(".nav-tab").forEach(b => b.addEventListener("click", () => switchTab(b.dataset.tab)));
+      document.getElementById("btn-open-parent").addEventListener("click", () => switchTab("parent"));
+      document.getElementById("btn-parent-back").addEventListener("click", () => switchTab("learn"));
+
+      document.querySelectorAll(".finney-lang-btn, .finney-lang-btn-parent").forEach(btn => {
+        btn.addEventListener("click", () => setFinneyLang(btn.dataset.lang));
+      });
+
+      document.getElementById("btn-toggle-sound").addEventListener("click", () => {
+        state.soundEnabled = !state.soundEnabled;
+        if (!state.soundEnabled) stopActiveAudio();
+        saveState(); updateHeader();
+        showToast(state.soundEnabled ? "Sound On 🔊" : "Sound Off 🔇");
+      });
+
+      document.getElementById("btn-finney-tap").addEventListener("click", () => {
+        playFinneyCheerAudio(lastCheerKey);
+      });
+
+      const flipEl = document.getElementById("flip-card");
+      flipEl.addEventListener("click", toggleFlipCard);
+      flipEl.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggleFlipCard(); }
+      });
+
+      document.getElementById("btn-front-speak").addEventListener("click", e => {
+        e.stopPropagation();
+        const w = sessionQueue[sessionIdx];
+        if (w) playWordVoice(w);
+      });
+
+      document.getElementById("btn-back-speak").addEventListener("click", e => {
+        e.stopPropagation();
+        const w = sessionQueue[sessionIdx];
+        if (w) playWordVoice(w);
+      });
+
+      document.getElementById("btn-fav-word").addEventListener("click", () => {
+        const w = sessionQueue[sessionIdx];
+        if (!w) return;
+        const favs = getFavs();
+        const i = favs.indexOf(w.id);
+        if (i >= 0) favs.splice(i, 1); else favs.push(w.id);
+        saveState(); renderCard();
+      });
+
+      document.getElementById("btn-record-mom-quick").addEventListener("click", toggleMomRecord);
+      document.getElementById("btn-mark-known").addEventListener("click", () => handleCardAnswer(true));
+      document.getElementById("btn-mark-review").addEventListener("click", () => handleCardAnswer(false));
+      document.getElementById("btn-session-again").addEventListener("click", () => startLearnTopic(selectedTopic));
+      document.getElementById("btn-session-to-games").addEventListener("click", () => switchTab("games"));
+
+      document.querySelectorAll(".game-mode-btn").forEach(b => b.addEventListener("click", () => startGame(b.dataset.game)));
+      document.getElementById("btn-new-game-round").addEventListener("click", () => startGame(currentGameMode));
+      document.getElementById("btn-listen-pick-replay").addEventListener("click", () => {
+        const t = listenQueue[listenIdx];
+        if (t) playWordVoice(t);
+      });
+
+      document.getElementById("btn-quiz-replay").addEventListener("click", () => {
+        const t = quizQueue[quizIdx];
+        if (t) playWordVoice(t);
+      });
+      document.getElementById("btn-quiz-retry").addEventListener("click", startQuiz);
+      document.getElementById("btn-quiz-back-learn").addEventListener("click", () => switchTab("learn"));
+
+      document.getElementById("btn-open-add-profile").addEventListener("click", () => document.getElementById("form-add-profile").classList.remove("hidden"));
+      document.getElementById("btn-cancel-add-profile").addEventListener("click", () => document.getElementById("form-add-profile").classList.add("hidden"));
+      document.getElementById("form-add-profile").addEventListener("submit", e => {
+        e.preventDefault();
+        const nickname = document.getElementById("input-profile-name").value.trim();
+        if (!nickname) return;
+        const id = "p_" + Date.now();
+        state.profiles.push({
+          id, nickname,
+          ageBand: document.getElementById("input-profile-age").value,
+          avatar: document.getElementById("input-profile-avatar").value,
+          starsToday: 0
+        });
+        state.activeProfileId = id;
+        state.progressByProfile[id] = {};
+        state.favoritesByProfile[id] = [];
+        saveState();
+        document.getElementById("input-profile-name").value = "";
+        document.getElementById("form-add-profile").classList.add("hidden");
+        updateHeader(); renderParent();
+      });
+
+      document.getElementById("history-filter-select").addEventListener("change", renderHistoryTable);
+      document.getElementById("btn-export-data").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url; a.download = "finney-flashcards-backup.json";
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      });
+
+      const modal = document.getElementById("modal-wipe");
+      document.getElementById("btn-open-wipe-modal").addEventListener("click", () => { modal.classList.remove("hidden"); modal.classList.add("flex"); });
+      document.getElementById("btn-cancel-wipe").addEventListener("click", () => { modal.classList.add("hidden"); modal.classList.remove("flex"); });
+      document.getElementById("btn-confirm-wipe").addEventListener("click", () => {
+        state = defaultState();
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        modal.classList.add("hidden"); modal.classList.remove("flex");
+        updateHeader(); renderParent();
+        showToast("All family data deleted!");
+      });
+
+      switchTab("home");
+    });
+  </script>
+</body>
+</html>
