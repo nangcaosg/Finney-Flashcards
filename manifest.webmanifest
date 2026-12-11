@@ -1,0 +1,26 @@
+{
+  "name": "Finney Flashcards — Play & Learn English",
+  "short_name": "Finney Cards",
+  "description": "Bilingual English–Vietnamese flashcards for kids 3–6 with Teacher Finney.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#fffbf2",
+  "theme_color": "#5ec4d4",
+  "categories": ["education", "kids"],
+  "icons": [
+    {
+      "src": "assets/finney/finney_idle.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/finney/finney_idle.webp",
+      "sizes": "192x192",
+      "type": "image/webp",
+      "purpose": "maskable"
+    }
+  ]
+}
