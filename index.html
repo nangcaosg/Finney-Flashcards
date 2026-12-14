@@ -629,7 +629,8 @@
     <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
       <!-- Background Full-Bleed Pixar Video (Graceful Ken Burns poster fallback if mp4 not yet placed) -->
       <img id="mommy-poster-fallback" src="assets/finney/mommy_portrait.webp" alt="Mommy" class="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-95" />
-      <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover hidden" autoplay loop muted playsinline poster="assets/finney/mommy_portrait.webp">
+      <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover" autoplay loop muted playsinline webkit-playsinline="true" preload="auto" poster="assets/finney/mommy_portrait.webp">
+        <source src="assets/video/mommy_intro.mp4" type="video/mp4" />
         <source src="assets/video/mommy_intro.mp4.mp4" type="video/mp4" />
       </video>
 
@@ -724,7 +725,8 @@
     <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
       <!-- Background 5.5s Pixar Video (Graceful poster fallback if mp4 not yet placed) -->
       <img id="coca-poster-fallback" src="assets/finney/coca_portrait.webp" alt="Bé Coca" class="absolute inset-0 w-full h-full object-cover object-center ken-burns opacity-95" />
-      <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover hidden" muted playsinline poster="assets/finney/coca_portrait.webp">
+      <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover" muted playsinline webkit-playsinline="true" preload="auto" poster="assets/finney/coca_portrait.webp">
+        <source src="assets/video/coca_intro.mp4" type="video/mp4" />
         <source src="assets/video/coca_intro.mp4.mp4" type="video/mp4" />
       </video>
 
@@ -2501,24 +2503,31 @@
     }
 
     function initMommyTimerFeature() {
-      // Reveal real MP4 video automatically if present in assets/video/
+      // Play real MP4 videos reliably on iPad Safari, Chrome & PWA
       const mv = document.getElementById("video-mommy-intro");
       if (mv) {
-        mv.addEventListener("loadeddata", () => {
+        const showMv = () => {
           mv.classList.remove("hidden");
           document.getElementById("mommy-poster-fallback")?.classList.add("hidden");
           mv.play().catch(() => {});
-        });
+        };
+        mv.addEventListener("loadeddata", showMv);
+        mv.addEventListener("canplay", showMv);
+        if (mv.readyState >= 2) showMv();
+        else mv.play().catch(() => {});
       }
       const cv = document.getElementById("video-coca-intro");
       if (cv) {
-        cv.addEventListener("loadeddata", () => {
+        const showCv = () => {
           cv.classList.remove("hidden");
           document.getElementById("coca-poster-fallback")?.classList.add("hidden");
-        });
+        };
+        cv.addEventListener("loadeddata", showCv);
+        cv.addEventListener("canplay", showCv);
         cv.addEventListener("timeupdate", () => {
           if (cv.currentTime >= 5.5) finishCocaIntroAndEnter();
         });
+        if (cv.readyState >= 2) showCv();
       }
 
       document.querySelectorAll(".timer-preset-btn").forEach(btn => {

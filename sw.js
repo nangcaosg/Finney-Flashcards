@@ -1,5 +1,5 @@
 // Finney Flashcards service worker — offline-first app shell + assets.
-const VERSION = "finney-v1";
+const VERSION = "finney-v2";
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -46,6 +46,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+  // Never intercept video or byte-range streaming requests (fixes iPad Safari 206 Partial Content)
+  if (req.headers.has("range") || /\.mp4$/i.test(url.pathname)) return;
   const sameOrigin = url.origin === self.location.origin;
 
   // Navigation requests: serve cached index.html when offline.
