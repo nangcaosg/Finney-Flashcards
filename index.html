@@ -4026,21 +4026,34 @@
     }
 
     // Mini firework burst right at a correct-choice tile (kid-friendly reward).
+    // Kept subtle on purpose: few particles, low velocity, short life.
     function celebrateAtEl(el) {
       if (typeof confetti !== "function" || !el) return;
       const r = el.getBoundingClientRect();
       confetti({
-        particleCount: 32,
-        spread: 55,
-        startVelocity: 22,
-        scalar: 0.8,
-        ticks: 90,
+        particleCount: 14,
+        spread: 34,
+        startVelocity: 13,
+        scalar: 0.55,
+        gravity: 0.8,
+        ticks: 55,
+        disableForReducedMotion: true,
         origin: {
           x: (r.left + r.width / 2) / window.innerWidth,
           y: (r.top + r.height / 2) / window.innerHeight
         },
-        colors: ["#34d399", "#fbbf24", "#38bdf8", "#fb7185"]
+        colors: ["#34d399", "#fbbf24", "#38bdf8"]
       });
+    }
+
+    // Stamp an animated green check on a correct tile (skips duplicates).
+    function markCorrectTile(btn) {
+      if (!btn || btn.querySelector(".check-badge")) return;
+      if (getComputedStyle(btn).position === "static") btn.style.position = "relative";
+      const badge = document.createElement("span");
+      badge.className = "check-badge";
+      badge.textContent = "✓";
+      btn.appendChild(badge);
     }
 
     // =========================================================================
@@ -4422,13 +4435,7 @@
             recordResult(target.id, true);
             playChime("correct");
             btn.classList.add("border-emerald-500", "bg-emerald-50", "pop-correct");
-            if (getComputedStyle(btn).position === "static") btn.style.position = "relative";
-            if (!btn.querySelector(".check-badge")) {
-              const badge = document.createElement("span");
-              badge.className = "check-badge";
-              badge.textContent = "✓";
-              btn.appendChild(badge);
-            }
+            markCorrectTile(btn);
             showToast(["Great job!", "You got it!", "Awesome!"][Math.floor(Math.random() * 3)]);
             celebrateAtEl(btn);
             setFinney("correct", true);
@@ -4504,6 +4511,8 @@
               celebrateConfetti();
               setFinney("celebrate", true);
             } else {
+              markCorrectTile(btn);
+              celebrateAtEl(btn);
               setTimeout(() => setFinney("correct", true), 900);
             }
             renderMatchPairs();
@@ -4744,7 +4753,9 @@
             quizScore += 1;
             playChime("correct");
             btn.classList.add("bg-emerald-50", "border-emerald-500");
-            setFinney("correct", false);
+            markCorrectTile(btn);
+            celebrateAtEl(btn);
+            setFinney("correct", true);
           } else {
             quizMissed.push(target);
             playChime("wrong");
