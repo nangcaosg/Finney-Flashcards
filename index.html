@@ -151,6 +151,23 @@
       border-radius: 6px;
     }
 
+    /* ===== Chống tràn màn hình (iPad, tablet, điện thoại) ===== */
+    html, body { max-width: 100%; overflow-x: hidden; }
+    body { min-height: 100vh; min-height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
+    img, svg, canvas, video { max-width: 100%; height: auto; }
+    #home-topic-grid { max-width: 100%; }
+    #home-topic-grid .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    @media (min-width: 640px) {
+      #home-topic-grid .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    .toy-btn, button { max-width: 100%; }
+    .flex > * { min-width: 0; }
+    .w-72, .w-64, .w-52, .w-48, .w-44, .w-36, .w-28 { max-width: 100%; }
+    @media (max-width: 640px) {
+      .whitespace-nowrap { white-space: normal; }
+      #flashcard-stage { width: 100%; max-width: 100%; }
+    }
+
     /* Respect users who prefer reduced motion: disable decorative animation */
     @media (prefers-reduced-motion: reduce) {
       .finney-float, .bubble-float, .ken-burns, .pop-in,
