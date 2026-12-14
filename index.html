@@ -351,6 +351,7 @@
                         <p id="card-example-en" class="font-display text-lg font-bold text-slate-800">I eat a red apple.</p>
                         <p id="card-example-vi" class="text-sm font-bold text-purple-600">Con ăn một quả táo đỏ.</p>
                       </div>
+                      <div id="card-sentences" class="space-y-1.5"></div>
                       <button id="btn-back-speak" type="button" class="toy-btn w-full sm:w-auto px-6 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base flex items-center justify-center gap-2 border-b-[5px] border-sky-700">
                         <span>🔊</span><span>Listen Again</span>
                       </button>
@@ -629,8 +630,7 @@
     <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
       <!-- Background Full-Bleed Pixar Video (Graceful Ken Burns poster fallback if mp4 not yet placed) -->
       <img id="mommy-poster-fallback" src="assets/finney/mommy_portrait.webp" alt="Mommy" class="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-95" />
-      <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover" autoplay loop muted playsinline webkit-playsinline="true" preload="auto" poster="assets/finney/mommy_portrait.webp">
-        <source src="assets/video/mommy_intro.mp4" type="video/mp4" />
+      <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover hidden" autoplay loop muted playsinline poster="assets/finney/mommy_portrait.webp">
         <source src="assets/video/mommy_intro.mp4.mp4" type="video/mp4" />
       </video>
 
@@ -725,8 +725,7 @@
     <div class="relative max-w-5xl w-full aspect-[16/10] sm:aspect-video max-h-[92vh] rounded-[2.25rem] border-[6px] border-white shadow-2xl overflow-hidden bg-[#1e293b] pop-in flex flex-col justify-between">
       <!-- Background 5.5s Pixar Video (Graceful poster fallback if mp4 not yet placed) -->
       <img id="coca-poster-fallback" src="assets/finney/coca_portrait.webp" alt="Bé Coca" class="absolute inset-0 w-full h-full object-cover object-center ken-burns opacity-95" />
-      <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover" muted playsinline webkit-playsinline="true" preload="auto" poster="assets/finney/coca_portrait.webp">
-        <source src="assets/video/coca_intro.mp4" type="video/mp4" />
+      <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover hidden" muted playsinline poster="assets/finney/coca_portrait.webp">
         <source src="assets/video/coca_intro.mp4.mp4" type="video/mp4" />
       </video>
 
@@ -914,6 +913,2472 @@
       { id: "feelings", nameEn: "Feelings", icon: "😊", group: "me", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
       { id: "school", nameEn: "School", icon: "🎒", group: "me", activeCls: "bg-slate-500 border-slate-700 text-white" }
     ];
+
+    // Sentence examples with per-sentence audio (127 words x 3 = 321 clips)
+    const SENTENCE_DATA = [
+  {
+    "id": "apple",
+    "topic": "food",
+    "en": "apple",
+    "vi": "quả táo",
+    "sentences": [
+      {
+        "en": "I eat a red apple.",
+        "vi": "Con ăn một quả táo đỏ.",
+        "audio": "assets/audio/sentences/apple_1.mp3"
+      },
+      {
+        "en": "Apples are red and round.",
+        "vi": "Quả táo đỏ và tròn.",
+        "audio": "assets/audio/sentences/apple_2.mp3"
+      },
+      {
+        "en": "Mom cuts the apple for me.",
+        "vi": "Mẹ cắt quả táo cho con.",
+        "audio": "assets/audio/sentences/apple_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "banana",
+    "topic": "food",
+    "en": "banana",
+    "vi": "quả chuối",
+    "sentences": [
+      {
+        "en": "The banana is sweet and yellow.",
+        "vi": "Quả chuối vàng thật ngọt.",
+        "audio": "assets/audio/sentences/banana_1.mp3"
+      },
+      {
+        "en": "I peel the banana.",
+        "vi": "Con bóc vỏ quả chuối.",
+        "audio": "assets/audio/sentences/banana_2.mp3"
+      },
+      {
+        "en": "Monkeys love bananas.",
+        "vi": "Khỉ rất thích chuối.",
+        "audio": "assets/audio/sentences/banana_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "milk",
+    "topic": "food",
+    "en": "milk",
+    "vi": "sữa tươi",
+    "sentences": [
+      {
+        "en": "Drink your warm milk!",
+        "vi": "Con uống sữa ấm nhé!",
+        "audio": "assets/audio/sentences/milk_1.mp3"
+      },
+      {
+        "en": "Milk is white.",
+        "vi": "Sữa màu trắng.",
+        "audio": "assets/audio/sentences/milk_2.mp3"
+      },
+      {
+        "en": "I drink milk every morning.",
+        "vi": "Con uống sữa mỗi sáng.",
+        "audio": "assets/audio/sentences/milk_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bread",
+    "topic": "food",
+    "en": "bread",
+    "vi": "bánh mì",
+    "sentences": [
+      {
+        "en": "I eat soft bread.",
+        "vi": "Con ăn bánh mì mềm thơm.",
+        "audio": "assets/audio/sentences/bread_1.mp3"
+      },
+      {
+        "en": "Bread is soft and warm.",
+        "vi": "Bánh mì mềm và ấm.",
+        "audio": "assets/audio/sentences/bread_2.mp3"
+      },
+      {
+        "en": "We eat bread for breakfast.",
+        "vi": "Cả nhà ăn bánh mì vào bữa sáng.",
+        "audio": "assets/audio/sentences/bread_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "rice",
+    "topic": "food",
+    "en": "rice",
+    "vi": "bát cơm",
+    "sentences": [
+      {
+        "en": "We eat warm white rice.",
+        "vi": "Nhà mình ăn cơm trắng nóng.",
+        "audio": "assets/audio/sentences/rice_1.mp3"
+      },
+      {
+        "en": "Rice is white and soft.",
+        "vi": "Cơm màu trắng và mềm.",
+        "audio": "assets/audio/sentences/rice_2.mp3"
+      },
+      {
+        "en": "Mom cooks rice for dinner.",
+        "vi": "Mẹ nấu cơm cho bữa tối.",
+        "audio": "assets/audio/sentences/rice_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "cake",
+    "topic": "food",
+    "en": "cake",
+    "vi": "bánh kem",
+    "sentences": [
+      {
+        "en": "Happy birthday cake!",
+        "vi": "Chiếc bánh sinh nhật thật xinh!",
+        "audio": "assets/audio/sentences/cake_1.mp3"
+      },
+      {
+        "en": "The cake is sweet.",
+        "vi": "Chiếc bánh ngọt thơm.",
+        "audio": "assets/audio/sentences/cake_2.mp3"
+      },
+      {
+        "en": "We sing for the birthday cake.",
+        "vi": "Cả nhà hát mừng bánh sinh nhật.",
+        "audio": "assets/audio/sentences/cake_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "cat",
+    "topic": "animals",
+    "en": "cat",
+    "vi": "con mèo",
+    "sentences": [
+      {
+        "en": "The little cat says meow.",
+        "vi": "Chú mèo con kêu meo meo.",
+        "audio": "assets/audio/sentences/cat_1.mp3"
+      },
+      {
+        "en": "The cat has soft fur.",
+        "vi": "Con mèo có bộ lông mềm.",
+        "audio": "assets/audio/sentences/cat_2.mp3"
+      },
+      {
+        "en": "The cat likes to sleep.",
+        "vi": "Con mèo thích ngủ.",
+        "audio": "assets/audio/sentences/cat_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "dog",
+    "topic": "animals",
+    "en": "dog",
+    "vi": "con chó",
+    "sentences": [
+      {
+        "en": "The happy dog says woof!",
+        "vi": "Chú cún vui vẻ sủa gâu gâu!",
+        "audio": "assets/audio/sentences/dog_1.mp3"
+      },
+      {
+        "en": "The dog wags its tail.",
+        "vi": "Chú chó vẫy đuôi.",
+        "audio": "assets/audio/sentences/dog_2.mp3"
+      },
+      {
+        "en": "I play ball with my dog.",
+        "vi": "Con chơi bóng với chú chó.",
+        "audio": "assets/audio/sentences/dog_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "duck",
+    "topic": "animals",
+    "en": "duck",
+    "vi": "con vịt",
+    "sentences": [
+      {
+        "en": "The yellow duck says quack.",
+        "vi": "Chú vịt vàng kêu cạp cạp.",
+        "audio": "assets/audio/sentences/duck_1.mp3"
+      },
+      {
+        "en": "The duck swims in the pond.",
+        "vi": "Con vịt bơi trong ao.",
+        "audio": "assets/audio/sentences/duck_2.mp3"
+      },
+      {
+        "en": "Ducks like to swim.",
+        "vi": "Vịt thích bơi lội.",
+        "audio": "assets/audio/sentences/duck_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "rabbit",
+    "topic": "animals",
+    "en": "rabbit",
+    "vi": "con thỏ",
+    "sentences": [
+      {
+        "en": "Hop, hop, little white rabbit!",
+        "vi": "Nhảy lên nào, thỏ trắng ơi!",
+        "audio": "assets/audio/sentences/rabbit_1.mp3"
+      },
+      {
+        "en": "The rabbit has long ears.",
+        "vi": "Con thỏ có đôi tai dài.",
+        "audio": "assets/audio/sentences/rabbit_2.mp3"
+      },
+      {
+        "en": "The rabbit likes carrots.",
+        "vi": "Con thỏ thích cà rốt.",
+        "audio": "assets/audio/sentences/rabbit_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "elephant",
+    "topic": "animals",
+    "en": "elephant",
+    "vi": "con voi",
+    "sentences": [
+      {
+        "en": "The baby elephant has a long trunk.",
+        "vi": "Chú voi con có chiếc vòi dài.",
+        "audio": "assets/audio/sentences/elephant_1.mp3"
+      },
+      {
+        "en": "The elephant is big and gray.",
+        "vi": "Con voi to và màu xám.",
+        "audio": "assets/audio/sentences/elephant_2.mp3"
+      },
+      {
+        "en": "I love the elephant!",
+        "vi": "Con thích con voi lắm!",
+        "audio": "assets/audio/sentences/elephant_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "frog",
+    "topic": "animals",
+    "en": "frog",
+    "vi": "con ếch",
+    "sentences": [
+      {
+        "en": "The green frog can jump high.",
+        "vi": "Chú ếch xanh nhảy thật cao.",
+        "audio": "assets/audio/sentences/frog_1.mp3"
+      },
+      {
+        "en": "The frog likes to hop.",
+        "vi": "Chú ếch thích nhảy.",
+        "audio": "assets/audio/sentences/frog_2.mp3"
+      },
+      {
+        "en": "The frog lives in the pond.",
+        "vi": "Chú ếch sống trong ao.",
+        "audio": "assets/audio/sentences/frog_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "mom",
+    "topic": "family",
+    "en": "mom",
+    "vi": "mẹ",
+    "sentences": [
+      {
+        "en": "I love my mom so much!",
+        "vi": "Con yêu mẹ nhiều lắm!",
+        "audio": "assets/audio/sentences/mom_1.mp3"
+      },
+      {
+        "en": "Mom hugs me every night.",
+        "vi": "Mẹ ôm con mỗi tối.",
+        "audio": "assets/audio/sentences/mom_2.mp3"
+      },
+      {
+        "en": "Mom reads a book to me.",
+        "vi": "Mẹ đọc sách cho con nghe.",
+        "audio": "assets/audio/sentences/mom_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "dad",
+    "topic": "family",
+    "en": "dad",
+    "vi": "ba / bố",
+    "sentences": [
+      {
+        "en": "Dad plays games with me.",
+        "vi": "Ba chơi trò chơi cùng con.",
+        "audio": "assets/audio/sentences/dad_1.mp3"
+      },
+      {
+        "en": "Dad makes me laugh.",
+        "vi": "Ba làm con cười.",
+        "audio": "assets/audio/sentences/dad_2.mp3"
+      },
+      {
+        "en": "Dad and I go to the park.",
+        "vi": "Ba và con đi công viên.",
+        "audio": "assets/audio/sentences/dad_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "baby",
+    "topic": "family",
+    "en": "baby",
+    "vi": "em bé",
+    "sentences": [
+      {
+        "en": "The cute baby is smiling.",
+        "vi": "Em bé đáng yêu đang cười.",
+        "audio": "assets/audio/sentences/baby_1.mp3"
+      },
+      {
+        "en": "The baby is sleeping.",
+        "vi": "Em bé đang ngủ.",
+        "audio": "assets/audio/sentences/baby_2.mp3"
+      },
+      {
+        "en": "The baby waves hi!",
+        "vi": "Em bé vẫy tay chào!",
+        "audio": "assets/audio/sentences/baby_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "grandma",
+    "topic": "family",
+    "en": "grandma",
+    "vi": "bà",
+    "sentences": [
+      {
+        "en": "Grandma gives warm hugs.",
+        "vi": "Bà ôm con thật ấm áp.",
+        "audio": "assets/audio/sentences/grandma_1.mp3"
+      },
+      {
+        "en": "Grandma cooks yummy food.",
+        "vi": "Bà nấu đồ ăn ngon.",
+        "audio": "assets/audio/sentences/grandma_2.mp3"
+      },
+      {
+        "en": "I love Grandma.",
+        "vi": "Con yêu bà.",
+        "audio": "assets/audio/sentences/grandma_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "grandpa",
+    "topic": "family",
+    "en": "grandpa",
+    "vi": "ông",
+    "sentences": [
+      {
+        "en": "I walk in the park with Grandpa.",
+        "vi": "Con đi dạo công viên cùng ông.",
+        "audio": "assets/audio/sentences/grandpa_1.mp3"
+      },
+      {
+        "en": "Grandpa tells me stories.",
+        "vi": "Ông kể chuyện cho con nghe.",
+        "audio": "assets/audio/sentences/grandpa_2.mp3"
+      },
+      {
+        "en": "Grandpa has a kind smile.",
+        "vi": "Ông có nụ cười hiền.",
+        "audio": "assets/audio/sentences/grandpa_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "family",
+    "topic": "family",
+    "en": "family",
+    "vi": "gia đình",
+    "sentences": [
+      {
+        "en": "I love my happy family!",
+        "vi": "Con yêu gia đình hạnh phúc!",
+        "audio": "assets/audio/sentences/family_1.mp3"
+      },
+      {
+        "en": "My family is big and happy.",
+        "vi": "Gia đình con đông vui và hạnh phúc.",
+        "audio": "assets/audio/sentences/family_2.mp3"
+      },
+      {
+        "en": "We eat dinner as a family.",
+        "vi": "Cả nhà ăn tối cùng nhau.",
+        "audio": "assets/audio/sentences/family_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "red",
+    "topic": "colors",
+    "en": "red",
+    "vi": "màu đỏ",
+    "sentences": [
+      {
+        "en": "A shiny red heart.",
+        "vi": "Trái tim màu đỏ lấp lánh.",
+        "audio": "assets/audio/sentences/red_1.mp3"
+      },
+      {
+        "en": "My shirt is red.",
+        "vi": "Áo của con màu đỏ.",
+        "audio": "assets/audio/sentences/red_2.mp3"
+      },
+      {
+        "en": "I like the red ball.",
+        "vi": "Con thích quả bóng màu đỏ.",
+        "audio": "assets/audio/sentences/red_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "blue",
+    "topic": "colors",
+    "en": "blue",
+    "vi": "xanh dương",
+    "sentences": [
+      {
+        "en": "Blue like the ocean.",
+        "vi": "Xanh dương như biển cả.",
+        "audio": "assets/audio/sentences/blue_1.mp3"
+      },
+      {
+        "en": "The sky is blue.",
+        "vi": "Bầu trời màu xanh dương.",
+        "audio": "assets/audio/sentences/blue_2.mp3"
+      },
+      {
+        "en": "I see a blue fish.",
+        "vi": "Con thấy một con cá xanh dương.",
+        "audio": "assets/audio/sentences/blue_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "yellow",
+    "topic": "colors",
+    "en": "yellow",
+    "vi": "màu vàng",
+    "sentences": [
+      {
+        "en": "The bright yellow sun smiles.",
+        "vi": "Ông mặt trời màu vàng mỉm cười.",
+        "audio": "assets/audio/sentences/yellow_1.mp3"
+      },
+      {
+        "en": "The duck is yellow.",
+        "vi": "Con vịt màu vàng.",
+        "audio": "assets/audio/sentences/yellow_2.mp3"
+      },
+      {
+        "en": "Bananas are yellow.",
+        "vi": "Quả chuối màu vàng.",
+        "audio": "assets/audio/sentences/yellow_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "green",
+    "topic": "colors",
+    "en": "green",
+    "vi": "xanh lá",
+    "sentences": [
+      {
+        "en": "A fresh green leaf.",
+        "vi": "Chiếc lá màu xanh tươi mát.",
+        "audio": "assets/audio/sentences/green_1.mp3"
+      },
+      {
+        "en": "The grass is green.",
+        "vi": "Cỏ màu xanh lá.",
+        "audio": "assets/audio/sentences/green_2.mp3"
+      },
+      {
+        "en": "Frogs are green.",
+        "vi": "Con ếch màu xanh lá.",
+        "audio": "assets/audio/sentences/green_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "purple",
+    "topic": "colors",
+    "en": "purple",
+    "vi": "màu tím",
+    "sentences": [
+      {
+        "en": "Finney wears a purple sweater.",
+        "vi": "Cô Finney mặc áo len màu tím.",
+        "audio": "assets/audio/sentences/purple_1.mp3"
+      },
+      {
+        "en": "Finney likes purple.",
+        "vi": "Cô Finney thích màu tím.",
+        "audio": "assets/audio/sentences/purple_2.mp3"
+      },
+      {
+        "en": "The grapes are purple.",
+        "vi": "Nho có màu tím.",
+        "audio": "assets/audio/sentences/purple_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "rainbow",
+    "topic": "colors",
+    "en": "rainbow",
+    "vi": "cầu vồng",
+    "sentences": [
+      {
+        "en": "Look at the pretty rainbow!",
+        "vi": "Nhìn cầu vồng rực rỡ kìa!",
+        "audio": "assets/audio/sentences/rainbow_1.mp3"
+      },
+      {
+        "en": "A rainbow has many colors.",
+        "vi": "Cầu vồng có nhiều màu.",
+        "audio": "assets/audio/sentences/rainbow_2.mp3"
+      },
+      {
+        "en": "I see a rainbow after the rain.",
+        "vi": "Con thấy cầu vồng sau cơn mưa.",
+        "audio": "assets/audio/sentences/rainbow_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bed",
+    "topic": "home",
+    "en": "bed",
+    "vi": "cái giường",
+    "sentences": [
+      {
+        "en": "My cozy soft bed.",
+        "vi": "Chiếc giường êm ái của con.",
+        "audio": "assets/audio/sentences/bed_1.mp3"
+      },
+      {
+        "en": "I sleep in my bed.",
+        "vi": "Con ngủ trên giường.",
+        "audio": "assets/audio/sentences/bed_2.mp3"
+      },
+      {
+        "en": "My bed is soft.",
+        "vi": "Giường của con mềm mại.",
+        "audio": "assets/audio/sentences/bed_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "chair",
+    "topic": "home",
+    "en": "chair",
+    "vi": "cái ghế",
+    "sentences": [
+      {
+        "en": "Sit on the little chair.",
+        "vi": "Con ngồi lên chiếc ghế nhỏ nhé.",
+        "audio": "assets/audio/sentences/chair_1.mp3"
+      },
+      {
+        "en": "Sit on the chair, please.",
+        "vi": "Con ngồi lên ghế nhé.",
+        "audio": "assets/audio/sentences/chair_2.mp3"
+      },
+      {
+        "en": "The chair is little and blue.",
+        "vi": "Chiếc ghế nhỏ màu xanh.",
+        "audio": "assets/audio/sentences/chair_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "book",
+    "topic": "home",
+    "en": "book",
+    "vi": "quyển sách",
+    "sentences": [
+      {
+        "en": "Let's read a picture book!",
+        "vi": "Mình cùng đọc sách tranh nhé!",
+        "audio": "assets/audio/sentences/book_1.mp3"
+      },
+      {
+        "en": "I read a book.",
+        "vi": "Con đọc một quyển sách.",
+        "audio": "assets/audio/sentences/book_2.mp3"
+      },
+      {
+        "en": "The book has pretty pictures.",
+        "vi": "Quyển sách có nhiều hình đẹp.",
+        "audio": "assets/audio/sentences/book_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "cup",
+    "topic": "home",
+    "en": "cup",
+    "vi": "cái cốc",
+    "sentences": [
+      {
+        "en": "Hold the cup with two hands.",
+        "vi": "Cầm cốc bằng hai tay con nhé.",
+        "audio": "assets/audio/sentences/cup_1.mp3"
+      },
+      {
+        "en": "I drink water from my cup.",
+        "vi": "Con uống nước từ cái cốc của con.",
+        "audio": "assets/audio/sentences/cup_2.mp3"
+      },
+      {
+        "en": "The cup is on the table.",
+        "vi": "Cái cốc ở trên bàn.",
+        "audio": "assets/audio/sentences/cup_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "lamp",
+    "topic": "home",
+    "en": "lamp",
+    "vi": "cái đèn",
+    "sentences": [
+      {
+        "en": "The lamp gives warm light.",
+        "vi": "Chiếc đèn tỏa ánh sáng ấm áp.",
+        "audio": "assets/audio/sentences/lamp_1.mp3"
+      },
+      {
+        "en": "Turn on the lamp, please.",
+        "vi": "Bật đèn giúp con nhé.",
+        "audio": "assets/audio/sentences/lamp_2.mp3"
+      },
+      {
+        "en": "The lamp is bright.",
+        "vi": "Chiếc đèn sáng rực.",
+        "audio": "assets/audio/sentences/lamp_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "ball",
+    "topic": "home",
+    "en": "ball",
+    "vi": "quả bóng",
+    "sentences": [
+      {
+        "en": "Bounce the colorful ball!",
+        "vi": "Tưng quả bóng sắc màu nào!",
+        "audio": "assets/audio/sentences/ball_1.mp3"
+      },
+      {
+        "en": "I kick the ball.",
+        "vi": "Con đá quả bóng.",
+        "audio": "assets/audio/sentences/ball_2.mp3"
+      },
+      {
+        "en": "The ball is round.",
+        "vi": "Quả bóng tròn.",
+        "audio": "assets/audio/sentences/ball_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "sun",
+    "topic": "nature",
+    "en": "sun",
+    "vi": "ông mặt trời",
+    "sentences": [
+      {
+        "en": "The sun is warm and bright.",
+        "vi": "Ông mặt trời ấm áp và sáng rực.",
+        "audio": "assets/audio/sentences/sun_1.mp3"
+      },
+      {
+        "en": "The sun is hot in the summer.",
+        "vi": "Mặt trời nóng vào mùa hè.",
+        "audio": "assets/audio/sentences/sun_2.mp3"
+      },
+      {
+        "en": "I wave hello to the sun.",
+        "vi": "Con vẫy tay chào mặt trời.",
+        "audio": "assets/audio/sentences/sun_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "moon",
+    "topic": "nature",
+    "en": "moon",
+    "vi": "mặt trăng",
+    "sentences": [
+      {
+        "en": "The moon shines at night.",
+        "vi": "Mặt trăng sáng vào ban đêm.",
+        "audio": "assets/audio/sentences/moon_1.mp3"
+      },
+      {
+        "en": "I see the moon in the sky.",
+        "vi": "Con nhìn thấy mặt trăng trên bầu trời.",
+        "audio": "assets/audio/sentences/moon_2.mp3"
+      },
+      {
+        "en": "The moon is round and white.",
+        "vi": "Mặt trăng tròn và màu trắng.",
+        "audio": "assets/audio/sentences/moon_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "star",
+    "topic": "nature",
+    "en": "star",
+    "vi": "ngôi sao",
+    "sentences": [
+      {
+        "en": "I see a twinkling star.",
+        "vi": "Con nhìn thấy một ngôi sao lấp lánh.",
+        "audio": "assets/audio/sentences/star_1.mp3"
+      },
+      {
+        "en": "Twinkle, twinkle, little star.",
+        "vi": "Lấp lánh nhé, ngôi sao nhỏ.",
+        "audio": "assets/audio/sentences/star_2.mp3"
+      },
+      {
+        "en": "The star is in the night sky.",
+        "vi": "Ngôi sao ở trên bầu trời đêm.",
+        "audio": "assets/audio/sentences/star_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "tree",
+    "topic": "nature",
+    "en": "tree",
+    "vi": "cái cây",
+    "sentences": [
+      {
+        "en": "The big tree is green.",
+        "vi": "Cái cây to màu xanh.",
+        "audio": "assets/audio/sentences/tree_1.mp3"
+      },
+      {
+        "en": "Birds sit on the tree.",
+        "vi": "Chim đậu trên cây.",
+        "audio": "assets/audio/sentences/tree_2.mp3"
+      },
+      {
+        "en": "I climb the little tree.",
+        "vi": "Con leo lên cái cây nhỏ.",
+        "audio": "assets/audio/sentences/tree_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "flower",
+    "topic": "nature",
+    "en": "flower",
+    "vi": "bông hoa",
+    "sentences": [
+      {
+        "en": "What a pretty flower!",
+        "vi": "Bông hoa thật xinh!",
+        "audio": "assets/audio/sentences/flower_1.mp3"
+      },
+      {
+        "en": "The flower smells sweet.",
+        "vi": "Bông hoa thơm ngọt.",
+        "audio": "assets/audio/sentences/flower_2.mp3"
+      },
+      {
+        "en": "I give a flower to Mom.",
+        "vi": "Con tặng mẹ một bông hoa.",
+        "audio": "assets/audio/sentences/flower_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "rain",
+    "topic": "nature",
+    "en": "rain",
+    "vi": "cơn mưa",
+    "sentences": [
+      {
+        "en": "The rain falls softly.",
+        "vi": "Cơn mưa rơi nhẹ nhàng.",
+        "audio": "assets/audio/sentences/rain_1.mp3"
+      },
+      {
+        "en": "I like to play in the rain.",
+        "vi": "Con thích chơi dưới mưa.",
+        "audio": "assets/audio/sentences/rain_2.mp3"
+      },
+      {
+        "en": "Take your umbrella when it rains.",
+        "vi": "Trời mưa thì mang ô nhé.",
+        "audio": "assets/audio/sentences/rain_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "head",
+    "topic": "body",
+    "en": "head",
+    "vi": "cái đầu",
+    "sentences": [
+      {
+        "en": "Nod your head up and down.",
+        "vi": "Con gật đầu lên xuống nhé.",
+        "audio": "assets/audio/sentences/head_1.mp3"
+      },
+      {
+        "en": "Put your hat on your head.",
+        "vi": "Đội mũ lên đầu con nhé.",
+        "audio": "assets/audio/sentences/head_2.mp3"
+      },
+      {
+        "en": "Shake your head, no no no!",
+        "vi": "Lắc đầu nào, không không không!",
+        "audio": "assets/audio/sentences/head_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "eye",
+    "topic": "body",
+    "en": "eye",
+    "vi": "con mắt",
+    "sentences": [
+      {
+        "en": "Close your eyes and sleep.",
+        "vi": "Con nhắm mắt ngủ ngon nhé.",
+        "audio": "assets/audio/sentences/eye_1.mp3"
+      },
+      {
+        "en": "I can see with my eyes.",
+        "vi": "Con nhìn bằng đôi mắt.",
+        "audio": "assets/audio/sentences/eye_2.mp3"
+      },
+      {
+        "en": "Open your eye and look!",
+        "vi": "Mở mắt ra và nhìn nào!",
+        "audio": "assets/audio/sentences/eye_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "nose",
+    "topic": "body",
+    "en": "nose",
+    "vi": "cái mũi",
+    "sentences": [
+      {
+        "en": "Sniff with your little nose!",
+        "vi": "Con hít hà bằng chiếc mũi nhỏ nhé!",
+        "audio": "assets/audio/sentences/nose_1.mp3"
+      },
+      {
+        "en": "Touch your nose, boop!",
+        "vi": "Chạm mũi con nào, bíp!",
+        "audio": "assets/audio/sentences/nose_2.mp3"
+      },
+      {
+        "en": "My nose smells the flower.",
+        "vi": "Mũi con ngửi bông hoa.",
+        "audio": "assets/audio/sentences/nose_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "hand",
+    "topic": "body",
+    "en": "hand",
+    "vi": "bàn tay",
+    "sentences": [
+      {
+        "en": "Give me your hand!",
+        "vi": "Cho cô nắm tay con nào!",
+        "audio": "assets/audio/sentences/hand_1.mp3"
+      },
+      {
+        "en": "Clap your hands!",
+        "vi": "Vỗ tay nào!",
+        "audio": "assets/audio/sentences/hand_2.mp3"
+      },
+      {
+        "en": "Hold my hand when we cross.",
+        "vi": "Nắm tay cô khi qua đường nhé.",
+        "audio": "assets/audio/sentences/hand_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "foot",
+    "topic": "body",
+    "en": "foot",
+    "vi": "bàn chân",
+    "sentences": [
+      {
+        "en": "Stamp your foot, boom boom!",
+        "vi": "Con dậm chân, bùm bùm!",
+        "audio": "assets/audio/sentences/foot_1.mp3"
+      },
+      {
+        "en": "Wiggle your toes and foot.",
+        "vi": "Ngọ nguậy ngón chân và bàn chân nào.",
+        "audio": "assets/audio/sentences/foot_2.mp3"
+      },
+      {
+        "en": "My foot is in my shoe.",
+        "vi": "Bàn chân con ở trong giày.",
+        "audio": "assets/audio/sentences/foot_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "mouth",
+    "topic": "body",
+    "en": "mouth",
+    "vi": "cái miệng",
+    "sentences": [
+      {
+        "en": "Open your mouth, say ah!",
+        "vi": "Con há miệng, a nào!",
+        "audio": "assets/audio/sentences/mouth_1.mp3"
+      },
+      {
+        "en": "Smile with your mouth!",
+        "vi": "Cười với cái miệng nào!",
+        "audio": "assets/audio/sentences/mouth_2.mp3"
+      },
+      {
+        "en": "Put the food in your mouth.",
+        "vi": "Cho đồ ăn vào miệng nhé.",
+        "audio": "assets/audio/sentences/mouth_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "shirt",
+    "topic": "clothes",
+    "en": "shirt",
+    "vi": "cái áo",
+    "sentences": [
+      {
+        "en": "Put on your blue shirt.",
+        "vi": "Con mặc chiếc áo xanh nhé.",
+        "audio": "assets/audio/sentences/shirt_1.mp3"
+      },
+      {
+        "en": "My shirt is green.",
+        "vi": "Áo của con màu xanh lá.",
+        "audio": "assets/audio/sentences/shirt_2.mp3"
+      },
+      {
+        "en": "I wear a clean shirt.",
+        "vi": "Con mặc chiếc áo sạch.",
+        "audio": "assets/audio/sentences/shirt_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "hat",
+    "topic": "clothes",
+    "en": "hat",
+    "vi": "cái mũ",
+    "sentences": [
+      {
+        "en": "Wear your cap in the sun.",
+        "vi": "Con đội mũ khi ra nắng nhé.",
+        "audio": "assets/audio/sentences/hat_1.mp3"
+      },
+      {
+        "en": "Grandpa wears a hat.",
+        "vi": "Ông đội mũ.",
+        "audio": "assets/audio/sentences/hat_2.mp3"
+      },
+      {
+        "en": "Put on your hat, please.",
+        "vi": "Đội mũ vào nhé con.",
+        "audio": "assets/audio/sentences/hat_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "shoe",
+    "topic": "clothes",
+    "en": "shoe",
+    "vi": "chiếc giày",
+    "sentences": [
+      {
+        "en": "Tie your little shoe.",
+        "vi": "Con thắt dây giày nhé.",
+        "audio": "assets/audio/sentences/shoe_1.mp3"
+      },
+      {
+        "en": "My shoes are red.",
+        "vi": "Đôi giày của con màu đỏ.",
+        "audio": "assets/audio/sentences/shoe_2.mp3"
+      },
+      {
+        "en": "Put on your shoes to go out.",
+        "vi": "Đi giày vào để ra ngoài nhé.",
+        "audio": "assets/audio/sentences/shoe_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "socks",
+    "topic": "clothes",
+    "en": "socks",
+    "vi": "đôi tất",
+    "sentences": [
+      {
+        "en": "My socks are warm and cozy.",
+        "vi": "Đôi tất của con thật ấm.",
+        "audio": "assets/audio/sentences/socks_1.mp3"
+      },
+      {
+        "en": "Put on your socks.",
+        "vi": "Mang tất vào nhé con.",
+        "audio": "assets/audio/sentences/socks_2.mp3"
+      },
+      {
+        "en": "Two socks, one pair.",
+        "vi": "Hai chiếc tất, một đôi.",
+        "audio": "assets/audio/sentences/socks_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "dress",
+    "topic": "clothes",
+    "en": "dress",
+    "vi": "cái váy",
+    "sentences": [
+      {
+        "en": "She wears a pink dress.",
+        "vi": "Bạn ấy mặc chiếc váy hồng.",
+        "audio": "assets/audio/sentences/dress_1.mp3"
+      },
+      {
+        "en": "Mom has a long dress.",
+        "vi": "Mẹ có một chiếc váy dài.",
+        "audio": "assets/audio/sentences/dress_2.mp3"
+      },
+      {
+        "en": "The dress is pretty and pink.",
+        "vi": "Chiếc váy xinh và màu hồng.",
+        "audio": "assets/audio/sentences/dress_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "jacket",
+    "topic": "clothes",
+    "en": "jacket",
+    "vi": "áo khoác",
+    "sentences": [
+      {
+        "en": "A warm jacket for the cold.",
+        "vi": "Chiếc áo khoác ấm cho ngày lạnh.",
+        "audio": "assets/audio/sentences/jacket_1.mp3"
+      },
+      {
+        "en": "I wear my jacket to school.",
+        "vi": "Con mặc áo khoác đi học.",
+        "audio": "assets/audio/sentences/jacket_2.mp3"
+      },
+      {
+        "en": "The jacket keeps me warm.",
+        "vi": "Chiếc áo khoác giữ con ấm.",
+        "audio": "assets/audio/sentences/jacket_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "car",
+    "topic": "vehicles",
+    "en": "car",
+    "vi": "xe ô tô",
+    "sentences": [
+      {
+        "en": "The red car goes beep beep!",
+        "vi": "Xe ô tô đỏ kêu bíp bíp!",
+        "audio": "assets/audio/sentences/car_1.mp3"
+      },
+      {
+        "en": "Daddy drives the car.",
+        "vi": "Ba lái xe ô tô.",
+        "audio": "assets/audio/sentences/car_2.mp3"
+      },
+      {
+        "en": "I play with a toy car.",
+        "vi": "Con chơi với một chiếc xe ô tô đồ chơi.",
+        "audio": "assets/audio/sentences/car_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bus",
+    "topic": "vehicles",
+    "en": "bus",
+    "vi": "xe buýt",
+    "sentences": [
+      {
+        "en": "We ride the big yellow bus.",
+        "vi": "Mình đi xe buýt vàng to nhé.",
+        "audio": "assets/audio/sentences/bus_1.mp3"
+      },
+      {
+        "en": "The bus stops here.",
+        "vi": "Xe buýt dừng ở đây.",
+        "audio": "assets/audio/sentences/bus_2.mp3"
+      },
+      {
+        "en": "I wave at the bus.",
+        "vi": "Con vẫy tay chào xe buýt.",
+        "audio": "assets/audio/sentences/bus_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "train",
+    "topic": "vehicles",
+    "en": "train",
+    "vi": "tàu hỏa",
+    "sentences": [
+      {
+        "en": "The train goes choo choo!",
+        "vi": "Tàu hỏa chạy xình xịch!",
+        "audio": "assets/audio/sentences/train_1.mp3"
+      },
+      {
+        "en": "The train is very long.",
+        "vi": "Tàu hỏa rất dài.",
+        "audio": "assets/audio/sentences/train_2.mp3"
+      },
+      {
+        "en": "I like the toy train.",
+        "vi": "Con thích tàu hỏa đồ chơi.",
+        "audio": "assets/audio/sentences/train_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "plane",
+    "topic": "vehicles",
+    "en": "plane",
+    "vi": "máy bay",
+    "sentences": [
+      {
+        "en": "The plane flies in the sky.",
+        "vi": "Máy bay bay trên trời cao.",
+        "audio": "assets/audio/sentences/plane_1.mp3"
+      },
+      {
+        "en": "The plane is very high.",
+        "vi": "Máy bay bay rất cao.",
+        "audio": "assets/audio/sentences/plane_2.mp3"
+      },
+      {
+        "en": "I see a plane in the sky.",
+        "vi": "Con thấy máy bay trên bầu trời.",
+        "audio": "assets/audio/sentences/plane_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "boat",
+    "topic": "vehicles",
+    "en": "boat",
+    "vi": "con thuyền",
+    "sentences": [
+      {
+        "en": "A little boat on the water.",
+        "vi": "Con thuyền nhỏ trên mặt nước.",
+        "audio": "assets/audio/sentences/boat_1.mp3"
+      },
+      {
+        "en": "The boat floats on the water.",
+        "vi": "Con thuyền nổi trên mặt nước.",
+        "audio": "assets/audio/sentences/boat_2.mp3"
+      },
+      {
+        "en": "We sail in the boat.",
+        "vi": "Cả nhà đi thuyền.",
+        "audio": "assets/audio/sentences/boat_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "bike",
+    "topic": "vehicles",
+    "en": "bike",
+    "vi": "xe đạp",
+    "sentences": [
+      {
+        "en": "I ride my bike to the park.",
+        "vi": "Con đạp xe đến công viên.",
+        "audio": "assets/audio/sentences/bike_1.mp3"
+      },
+      {
+        "en": "I ride my red bike.",
+        "vi": "Con đạp chiếc xe đạp màu đỏ.",
+        "audio": "assets/audio/sentences/bike_2.mp3"
+      },
+      {
+        "en": "Ring the bike bell, ding ding!",
+        "vi": "Bấm chuông xe đạp, ding ding!",
+        "audio": "assets/audio/sentences/bike_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "ear",
+    "topic": "body",
+    "en": "ear",
+    "vi": "cái tai",
+    "sentences": [
+      {
+        "en": "I hear music with my ears.",
+        "vi": "Con nghe nhạc bằng đôi tai.",
+        "audio": "assets/audio/sentences/ear_1.mp3"
+      },
+      {
+        "en": "I have two ears.",
+        "vi": "Con có hai cái tai.",
+        "audio": "assets/audio/sentences/ear_2.mp3"
+      },
+      {
+        "en": "Listen with your ear!",
+        "vi": "Lắng nghe bằng đôi tai nào!",
+        "audio": "assets/audio/sentences/ear_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "hair",
+    "topic": "body",
+    "en": "hair",
+    "vi": "mái tóc",
+    "sentences": [
+      {
+        "en": "Grandma's hair is soft and white.",
+        "vi": "Tóc của bà mềm và màu trắng.",
+        "audio": "assets/audio/sentences/hair_1.mp3"
+      },
+      {
+        "en": "Mom brushes my hair.",
+        "vi": "Mẹ chải tóc cho con.",
+        "audio": "assets/audio/sentences/hair_2.mp3"
+      },
+      {
+        "en": "My hair is black.",
+        "vi": "Tóc của con màu đen.",
+        "audio": "assets/audio/sentences/hair_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "teeth",
+    "topic": "body",
+    "en": "teeth",
+    "vi": "răng",
+    "sentences": [
+      {
+        "en": "Brush your teeth every night!",
+        "vi": "Con đánh răng mỗi tối nhé!",
+        "audio": "assets/audio/sentences/teeth_1.mp3"
+      },
+      {
+        "en": "Smile and show your teeth.",
+        "vi": "Cười lên và cho cô thấy hàm răng nào.",
+        "audio": "assets/audio/sentences/teeth_2.mp3"
+      },
+      {
+        "en": "I have white teeth.",
+        "vi": "Con có hàm răng trắng.",
+        "audio": "assets/audio/sentences/teeth_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "finger",
+    "topic": "body",
+    "en": "finger",
+    "vi": "ngón tay",
+    "sentences": [
+      {
+        "en": "Point with your little finger.",
+        "vi": "Con chỉ bằng ngón tay nhỏ nhé.",
+        "audio": "assets/audio/sentences/finger_1.mp3"
+      },
+      {
+        "en": "Count with your fingers.",
+        "vi": "Đếm bằng các ngón tay nhé.",
+        "audio": "assets/audio/sentences/finger_2.mp3"
+      },
+      {
+        "en": "My finger is small.",
+        "vi": "Ngón tay con nhỏ xíu.",
+        "audio": "assets/audio/sentences/finger_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "arm",
+    "topic": "body",
+    "en": "arm",
+    "vi": "cánh tay",
+    "sentences": [
+      {
+        "en": "Wave your arm hello!",
+        "vi": "Con vẫy tay chào nhé!",
+        "audio": "assets/audio/sentences/arm_1.mp3"
+      },
+      {
+        "en": "Lift your arm up high!",
+        "vi": "Giơ cánh tay lên cao nào!",
+        "audio": "assets/audio/sentences/arm_2.mp3"
+      },
+      {
+        "en": "Hug me with your arms.",
+        "vi": "Ôm cô bằng đôi tay nhé.",
+        "audio": "assets/audio/sentences/arm_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "orange_fruit",
+    "topic": "fruit",
+    "en": "orange",
+    "vi": "quả cam",
+    "sentences": [
+      {
+        "en": "The orange is juicy and sweet.",
+        "vi": "Quả cam mọng và ngọt.",
+        "audio": "assets/audio/sentences/orange_fruit_1.mp3"
+      },
+      {
+        "en": "I peel the orange.",
+        "vi": "Con bóc quả cam.",
+        "audio": "assets/audio/sentences/orange_fruit_2.mp3"
+      },
+      {
+        "en": "Orange juice tastes good.",
+        "vi": "Nước cam uống ngon.",
+        "audio": "assets/audio/sentences/orange_fruit_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "grape",
+    "topic": "fruit",
+    "en": "grape",
+    "vi": "quả nho",
+    "sentences": [
+      {
+        "en": "Grapes are little and round.",
+        "vi": "Nho bé nhỏ và tròn.",
+        "audio": "assets/audio/sentences/grape_1.mp3"
+      },
+      {
+        "en": "Grapes are purple or green.",
+        "vi": "Nho có màu tím hoặc xanh.",
+        "audio": "assets/audio/sentences/grape_2.mp3"
+      },
+      {
+        "en": "I eat grapes after lunch.",
+        "vi": "Con ăn nho sau bữa trưa.",
+        "audio": "assets/audio/sentences/grape_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "mango",
+    "topic": "fruit",
+    "en": "mango",
+    "vi": "quả xoài",
+    "sentences": [
+      {
+        "en": "Yummy yellow mango!",
+        "vi": "Quả xoài vàng ngon quá!",
+        "audio": "assets/audio/sentences/mango_1.mp3"
+      },
+      {
+        "en": "The mango is sweet.",
+        "vi": "Quả xoài ngọt.",
+        "audio": "assets/audio/sentences/mango_2.mp3"
+      },
+      {
+        "en": "I like yellow mango.",
+        "vi": "Con thích xoài vàng.",
+        "audio": "assets/audio/sentences/mango_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "watermelon",
+    "topic": "fruit",
+    "en": "watermelon",
+    "vi": "dưa hấu",
+    "sentences": [
+      {
+        "en": "Watermelon is red inside.",
+        "vi": "Dưa hấu bên trong màu đỏ.",
+        "audio": "assets/audio/sentences/watermelon_1.mp3"
+      },
+      {
+        "en": "I eat a big watermelon.",
+        "vi": "Con ăn một quả dưa hấu to.",
+        "audio": "assets/audio/sentences/watermelon_2.mp3"
+      },
+      {
+        "en": "Watermelon is cool in summer.",
+        "vi": "Dưa hấu mát vào mùa hè.",
+        "audio": "assets/audio/sentences/watermelon_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "pineapple",
+    "topic": "fruit",
+    "en": "pineapple",
+    "vi": "quả dứa",
+    "sentences": [
+      {
+        "en": "The pineapple wears a crown.",
+        "vi": "Quả dứa đội chiếc vương miện.",
+        "audio": "assets/audio/sentences/pineapple_1.mp3"
+      },
+      {
+        "en": "The pineapple is yellow.",
+        "vi": "Quả dứa màu vàng.",
+        "audio": "assets/audio/sentences/pineapple_2.mp3"
+      },
+      {
+        "en": "I eat pineapple with Grandma.",
+        "vi": "Con ăn dứa cùng bà.",
+        "audio": "assets/audio/sentences/pineapple_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "strawberry",
+    "topic": "fruit",
+    "en": "strawberry",
+    "vi": "quả dâu tây",
+    "sentences": [
+      {
+        "en": "I love little red strawberries!",
+        "vi": "Con thích dâu tây đỏ nhỏ xinh!",
+        "audio": "assets/audio/sentences/strawberry_1.mp3"
+      },
+      {
+        "en": "The strawberry is red.",
+        "vi": "Quả dâu tây màu đỏ.",
+        "audio": "assets/audio/sentences/strawberry_2.mp3"
+      },
+      {
+        "en": "I put strawberry on my cake.",
+        "vi": "Con đặt dâu tây lên bánh.",
+        "audio": "assets/audio/sentences/strawberry_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "carrot",
+    "topic": "vegetables",
+    "en": "carrot",
+    "vi": "củ cà rốt",
+    "sentences": [
+      {
+        "en": "The bunny eats a carrot.",
+        "vi": "Chú thỏ ăn cà rốt.",
+        "audio": "assets/audio/sentences/carrot_1.mp3"
+      },
+      {
+        "en": "I like crunchy carrots.",
+        "vi": "Con thích cà rốt giòn.",
+        "audio": "assets/audio/sentences/carrot_2.mp3"
+      },
+      {
+        "en": "The carrot is orange.",
+        "vi": "Củ cà rốt màu cam.",
+        "audio": "assets/audio/sentences/carrot_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "tomato",
+    "topic": "vegetables",
+    "en": "tomato",
+    "vi": "quả cà chua",
+    "sentences": [
+      {
+        "en": "The tomato is red and round.",
+        "vi": "Cà chua đỏ và tròn.",
+        "audio": "assets/audio/sentences/tomato_1.mp3"
+      },
+      {
+        "en": "I eat a tomato.",
+        "vi": "Con ăn một quả cà chua.",
+        "audio": "assets/audio/sentences/tomato_2.mp3"
+      },
+      {
+        "en": "The tomato is juicy.",
+        "vi": "Cà chua mọng nước.",
+        "audio": "assets/audio/sentences/tomato_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "potato",
+    "topic": "vegetables",
+    "en": "potato",
+    "vi": "củ khoai tây",
+    "sentences": [
+      {
+        "en": "Potatoes grow under the ground.",
+        "vi": "Khoai tây mọc dưới lòng đất.",
+        "audio": "assets/audio/sentences/potato_1.mp3"
+      },
+      {
+        "en": "Mom cooks the potato.",
+        "vi": "Mẹ nấu củ khoai tây.",
+        "audio": "assets/audio/sentences/potato_2.mp3"
+      },
+      {
+        "en": "I like fried potatoes.",
+        "vi": "Con thích khoai tây chiên.",
+        "audio": "assets/audio/sentences/potato_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "corn",
+    "topic": "vegetables",
+    "en": "corn",
+    "vi": "bắp ngô",
+    "sentences": [
+      {
+        "en": "Sweet yellow corn, yum!",
+        "vi": "Bắp ngô vàng ngọt, ngon quá!",
+        "audio": "assets/audio/sentences/corn_1.mp3"
+      },
+      {
+        "en": "I eat a sweet corn.",
+        "vi": "Con ăn một bắp ngô ngọt.",
+        "audio": "assets/audio/sentences/corn_2.mp3"
+      },
+      {
+        "en": "The corn is yellow.",
+        "vi": "Bắp ngô màu vàng.",
+        "audio": "assets/audio/sentences/corn_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "cabbage",
+    "topic": "vegetables",
+    "en": "cabbage",
+    "vi": "bắp cải",
+    "sentences": [
+      {
+        "en": "The cabbage is green and leafy.",
+        "vi": "Bắp cải xanh và nhiều lá.",
+        "audio": "assets/audio/sentences/cabbage_1.mp3"
+      },
+      {
+        "en": "Cabbage is good for you.",
+        "vi": "Bắp cải tốt cho con.",
+        "audio": "assets/audio/sentences/cabbage_2.mp3"
+      },
+      {
+        "en": "Mom cuts the cabbage.",
+        "vi": "Mẹ cắt bắp cải.",
+        "audio": "assets/audio/sentences/cabbage_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "onion",
+    "topic": "vegetables",
+    "en": "onion",
+    "vi": "củ hành",
+    "sentences": [
+      {
+        "en": "The onion makes me cry!",
+        "vi": "Củ hành làm con khóc òa!",
+        "audio": "assets/audio/sentences/onion_1.mp3"
+      },
+      {
+        "en": "Mom chops the onion.",
+        "vi": "Mẹ thái củ hành.",
+        "audio": "assets/audio/sentences/onion_2.mp3"
+      },
+      {
+        "en": "The onion is white and purple.",
+        "vi": "Củ hành màu trắng và tím.",
+        "audio": "assets/audio/sentences/onion_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "water",
+    "topic": "drinks",
+    "en": "water",
+    "vi": "nước lọc",
+    "sentences": [
+      {
+        "en": "Drink water every day!",
+        "vi": "Con uống nước mỗi ngày nhé!",
+        "audio": "assets/audio/sentences/water_1.mp3"
+      },
+      {
+        "en": "I drink cool water.",
+        "vi": "Con uống nước mát.",
+        "audio": "assets/audio/sentences/water_2.mp3"
+      },
+      {
+        "en": "Water keeps me healthy.",
+        "vi": "Nước giúp con khỏe mạnh.",
+        "audio": "assets/audio/sentences/water_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "juice",
+    "topic": "drinks",
+    "en": "juice",
+    "vi": "nước ép",
+    "sentences": [
+      {
+        "en": "Orange juice for breakfast!",
+        "vi": "Nước cam cho bữa sáng nào!",
+        "audio": "assets/audio/sentences/juice_1.mp3"
+      },
+      {
+        "en": "I drink apple juice.",
+        "vi": "Con uống nước ép táo.",
+        "audio": "assets/audio/sentences/juice_2.mp3"
+      },
+      {
+        "en": "Juice is sweet and cold.",
+        "vi": "Nước ép ngọt và mát.",
+        "audio": "assets/audio/sentences/juice_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "tea",
+    "topic": "drinks",
+    "en": "tea",
+    "vi": "trà",
+    "sentences": [
+      {
+        "en": "Grandma drinks warm tea.",
+        "vi": "Bà uống trà ấm.",
+        "audio": "assets/audio/sentences/tea_1.mp3"
+      },
+      {
+        "en": "Grandpa drinks green tea.",
+        "vi": "Ông uống trà xanh.",
+        "audio": "assets/audio/sentences/tea_2.mp3"
+      },
+      {
+        "en": "The tea is hot.",
+        "vi": "Trà còn nóng.",
+        "audio": "assets/audio/sentences/tea_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "lemonade",
+    "topic": "drinks",
+    "en": "lemonade",
+    "vi": "nước chanh",
+    "sentences": [
+      {
+        "en": "Cold lemonade on a hot day!",
+        "vi": "Nước chanh mát cho ngày nắng!",
+        "audio": "assets/audio/sentences/lemonade_1.mp3"
+      },
+      {
+        "en": "I drink lemonade with ice.",
+        "vi": "Con uống nước chanh có đá.",
+        "audio": "assets/audio/sentences/lemonade_2.mp3"
+      },
+      {
+        "en": "Lemonade is sour and sweet.",
+        "vi": "Nước chanh vừa chua vừa ngọt.",
+        "audio": "assets/audio/sentences/lemonade_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "soda",
+    "topic": "drinks",
+    "en": "soda",
+    "vi": "nước ngọt",
+    "sentences": [
+      {
+        "en": "A little soda, not too much!",
+        "vi": "Hơi nước ngọt thôi, đừng nhiều nhé!",
+        "audio": "assets/audio/sentences/soda_1.mp3"
+      },
+      {
+        "en": "Soda is fizzy.",
+        "vi": "Nước ngọt có ga.",
+        "audio": "assets/audio/sentences/soda_2.mp3"
+      },
+      {
+        "en": "I only drink a little soda.",
+        "vi": "Con chỉ uống một chút nước ngọt.",
+        "audio": "assets/audio/sentences/soda_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "hot_chocolate",
+    "topic": "drinks",
+    "en": "hot chocolate",
+    "vi": "cacao nóng",
+    "sentences": [
+      {
+        "en": "Warm hot chocolate, yummy!",
+        "vi": "Cacao nóng thơm ngon!",
+        "audio": "assets/audio/sentences/hot_chocolate_1.mp3"
+      },
+      {
+        "en": "Hot chocolate is warm.",
+        "vi": "Cacao nóng thì ấm.",
+        "audio": "assets/audio/sentences/hot_chocolate_2.mp3"
+      },
+      {
+        "en": "I drink hot chocolate in winter.",
+        "vi": "Con uống cacao nóng vào mùa đông.",
+        "audio": "assets/audio/sentences/hot_chocolate_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "teddy_bear",
+    "topic": "toys",
+    "en": "teddy bear",
+    "vi": "gấu bông",
+    "sentences": [
+      {
+        "en": "My teddy bear sleeps with me.",
+        "vi": "Gấu bông ngủ cùng con.",
+        "audio": "assets/audio/sentences/teddy_bear_1.mp3"
+      },
+      {
+        "en": "My teddy bear is soft.",
+        "vi": "Gấu bông của con mềm mại.",
+        "audio": "assets/audio/sentences/teddy_bear_2.mp3"
+      },
+      {
+        "en": "I hug my teddy bear.",
+        "vi": "Con ôm gấu bông.",
+        "audio": "assets/audio/sentences/teddy_bear_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "doll",
+    "topic": "toys",
+    "en": "doll",
+    "vi": "búp bê",
+    "sentences": [
+      {
+        "en": "The doll wears a red dress.",
+        "vi": "Búp bê mặc váy màu đỏ.",
+        "audio": "assets/audio/sentences/doll_1.mp3"
+      },
+      {
+        "en": "The doll has black hair.",
+        "vi": "Búp bê có mái tóc đen.",
+        "audio": "assets/audio/sentences/doll_2.mp3"
+      },
+      {
+        "en": "I play with my doll.",
+        "vi": "Con chơi với búp bê.",
+        "audio": "assets/audio/sentences/doll_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "kite",
+    "topic": "toys",
+    "en": "kite",
+    "vi": "cái diều",
+    "sentences": [
+      {
+        "en": "Fly the kite in the wind!",
+        "vi": "Thả diều trên cao nào!",
+        "audio": "assets/audio/sentences/kite_1.mp3"
+      },
+      {
+        "en": "The kite flies high.",
+        "vi": "Con diều bay cao.",
+        "audio": "assets/audio/sentences/kite_2.mp3"
+      },
+      {
+        "en": "I run with the kite.",
+        "vi": "Con chạy cùng con diều.",
+        "audio": "assets/audio/sentences/kite_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "puzzle",
+    "topic": "toys",
+    "en": "puzzle",
+    "vi": "trò ghép hình",
+    "sentences": [
+      {
+        "en": "Let's finish the puzzle!",
+        "vi": "Mình ghép hết hình nhé!",
+        "audio": "assets/audio/sentences/puzzle_1.mp3"
+      },
+      {
+        "en": "I put the puzzle together.",
+        "vi": "Con ghép hình lại.",
+        "audio": "assets/audio/sentences/puzzle_2.mp3"
+      },
+      {
+        "en": "The puzzle has ten pieces.",
+        "vi": "Bộ ghép hình có mười mảnh.",
+        "audio": "assets/audio/sentences/puzzle_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "drum",
+    "topic": "toys",
+    "en": "drum",
+    "vi": "cái trống",
+    "sentences": [
+      {
+        "en": "Boom boom goes the drum!",
+        "vi": "Cái trống kêu bùm bùm!",
+        "audio": "assets/audio/sentences/drum_1.mp3"
+      },
+      {
+        "en": "I play the drum.",
+        "vi": "Con đánh trống.",
+        "audio": "assets/audio/sentences/drum_2.mp3"
+      },
+      {
+        "en": "Bang, bang, the drum sounds loud.",
+        "vi": "Bùm, bùm, tiếng trống vang lên.",
+        "audio": "assets/audio/sentences/drum_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "blocks",
+    "topic": "toys",
+    "en": "blocks",
+    "vi": "gạch xếp hình",
+    "sentences": [
+      {
+        "en": "Build a tall tower with blocks!",
+        "vi": "Xếp tháp cao bằng gạch nhé!",
+        "audio": "assets/audio/sentences/blocks_1.mp3"
+      },
+      {
+        "en": "I stack the blocks.",
+        "vi": "Con xếp các khối gỗ.",
+        "audio": "assets/audio/sentences/blocks_2.mp3"
+      },
+      {
+        "en": "The blocks are colorful.",
+        "vi": "Các khối gỗ có nhiều màu.",
+        "audio": "assets/audio/sentences/blocks_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "circle",
+    "topic": "shapes",
+    "en": "circle",
+    "vi": "hình tròn",
+    "sentences": [
+      {
+        "en": "The ball is a circle.",
+        "vi": "Quả bóng hình tròn.",
+        "audio": "assets/audio/sentences/circle_1.mp3"
+      },
+      {
+        "en": "Draw a circle with me.",
+        "vi": "Vẽ hình tròn cùng cô nhé.",
+        "audio": "assets/audio/sentences/circle_2.mp3"
+      },
+      {
+        "en": "The sun looks like a circle.",
+        "vi": "Mặt trời trông giống hình tròn.",
+        "audio": "assets/audio/sentences/circle_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "square",
+    "topic": "shapes",
+    "en": "square",
+    "vi": "hình vuông",
+    "sentences": [
+      {
+        "en": "The gift box is a square.",
+        "vi": "Hộp quà hình vuông.",
+        "audio": "assets/audio/sentences/square_1.mp3"
+      },
+      {
+        "en": "The box is a square.",
+        "vi": "Chiếc hộp là hình vuông.",
+        "audio": "assets/audio/sentences/square_2.mp3"
+      },
+      {
+        "en": "Draw a big square.",
+        "vi": "Vẽ một hình vuông to nhé.",
+        "audio": "assets/audio/sentences/square_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "triangle",
+    "topic": "shapes",
+    "en": "triangle",
+    "vi": "hình tam giác",
+    "sentences": [
+      {
+        "en": "The roof is a triangle.",
+        "vi": "Mái nhà hình tam giác.",
+        "audio": "assets/audio/sentences/triangle_1.mp3"
+      },
+      {
+        "en": "A triangle has three sides.",
+        "vi": "Hình tam giác có ba cạnh.",
+        "audio": "assets/audio/sentences/triangle_2.mp3"
+      },
+      {
+        "en": "Look, a red triangle!",
+        "vi": "Nhìn kìa, một hình tam giác đỏ!",
+        "audio": "assets/audio/sentences/triangle_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "star_shape",
+    "topic": "shapes",
+    "en": "star",
+    "vi": "hình ngôi sao",
+    "sentences": [
+      {
+        "en": "Draw a shiny star shape!",
+        "vi": "Con vẽ hình ngôi sao sáng nhé!",
+        "audio": "assets/audio/sentences/star_shape_1.mp3"
+      },
+      {
+        "en": "The star shape is shiny.",
+        "vi": "Hình ngôi sao sáng lấp lánh.",
+        "audio": "assets/audio/sentences/star_shape_2.mp3"
+      },
+      {
+        "en": "I cut a star from paper.",
+        "vi": "Con cắt một ngôi sao từ giấy.",
+        "audio": "assets/audio/sentences/star_shape_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "heart_shape",
+    "topic": "shapes",
+    "en": "heart",
+    "vi": "hình trái tim",
+    "sentences": [
+      {
+        "en": "I drew a green heart.",
+        "vi": "Con vẽ một trái tim màu xanh.",
+        "audio": "assets/audio/sentences/heart_shape_1.mp3"
+      },
+      {
+        "en": "A heart shape is for love.",
+        "vi": "Hình trái tim là để yêu thương.",
+        "audio": "assets/audio/sentences/heart_shape_2.mp3"
+      },
+      {
+        "en": "I drew a big heart for Mom.",
+        "vi": "Con vẽ một trái tim to cho mẹ.",
+        "audio": "assets/audio/sentences/heart_shape_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "oval",
+    "topic": "shapes",
+    "en": "oval",
+    "vi": "hình bầu dục",
+    "sentences": [
+      {
+        "en": "The egg is an oval.",
+        "vi": "Quả trứng hình bầu dục.",
+        "audio": "assets/audio/sentences/oval_1.mp3"
+      },
+      {
+        "en": "The egg is oval.",
+        "vi": "Quả trứng có hình bầu dục.",
+        "audio": "assets/audio/sentences/oval_2.mp3"
+      },
+      {
+        "en": "Draw an oval shape.",
+        "vi": "Vẽ một hình bầu dục nhé.",
+        "audio": "assets/audio/sentences/oval_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "one",
+    "topic": "numbers",
+    "en": "one",
+    "vi": "số một",
+    "sentences": [
+      {
+        "en": "I have one apple.",
+        "vi": "Con có một quả táo.",
+        "audio": "assets/audio/sentences/one_1.mp3"
+      },
+      {
+        "en": "I have one toy.",
+        "vi": "Con có một món đồ chơi.",
+        "audio": "assets/audio/sentences/one_2.mp3"
+      },
+      {
+        "en": "Count: one, two, three.",
+        "vi": "Đếm nào: một, hai, ba.",
+        "audio": "assets/audio/sentences/one_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "two",
+    "topic": "numbers",
+    "en": "two",
+    "vi": "số hai",
+    "sentences": [
+      {
+        "en": "Two little hands!",
+        "vi": "Hai bàn tay nhỏ xinh!",
+        "audio": "assets/audio/sentences/two_1.mp3"
+      },
+      {
+        "en": "I have two hands.",
+        "vi": "Con có hai bàn tay.",
+        "audio": "assets/audio/sentences/two_2.mp3"
+      },
+      {
+        "en": "Two shoes are on my feet.",
+        "vi": "Hai chiếc giày ở trên chân con.",
+        "audio": "assets/audio/sentences/two_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "three",
+    "topic": "numbers",
+    "en": "three",
+    "vi": "số ba",
+    "sentences": [
+      {
+        "en": "Three happy kittens.",
+        "vi": "Ba chú mèo con đáng yêu.",
+        "audio": "assets/audio/sentences/three_1.mp3"
+      },
+      {
+        "en": "Three birds sing.",
+        "vi": "Ba con chim hót.",
+        "audio": "assets/audio/sentences/three_2.mp3"
+      },
+      {
+        "en": "I have three books.",
+        "vi": "Con có ba quyển sách.",
+        "audio": "assets/audio/sentences/three_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "four",
+    "topic": "numbers",
+    "en": "four",
+    "vi": "số bốn",
+    "sentences": [
+      {
+        "en": "Four wheels on the car.",
+        "vi": "Bốn bánh xe trên ô tô.",
+        "audio": "assets/audio/sentences/four_1.mp3"
+      },
+      {
+        "en": "I see four cats.",
+        "vi": "Con thấy bốn con mèo.",
+        "audio": "assets/audio/sentences/four_2.mp3"
+      },
+      {
+        "en": "Four is my lucky number.",
+        "vi": "Số bốn là số may mắn của con.",
+        "audio": "assets/audio/sentences/four_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "five",
+    "topic": "numbers",
+    "en": "five",
+    "vi": "số năm",
+    "sentences": [
+      {
+        "en": "High five, my friend!",
+        "vi": "Chạm tay nào, bạn ơi!",
+        "audio": "assets/audio/sentences/five_1.mp3"
+      },
+      {
+        "en": "I count to five.",
+        "vi": "Con đếm đến năm.",
+        "audio": "assets/audio/sentences/five_2.mp3"
+      },
+      {
+        "en": "Five fingers on my hand.",
+        "vi": "Năm ngón tay trên bàn tay con.",
+        "audio": "assets/audio/sentences/five_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "six",
+    "topic": "numbers",
+    "en": "six",
+    "vi": "số sáu",
+    "sentences": [
+      {
+        "en": "Six eggs in the basket.",
+        "vi": "Sáu quả trứng trong rổ.",
+        "audio": "assets/audio/sentences/six_1.mp3"
+      },
+      {
+        "en": "Six little ducks swim.",
+        "vi": "Sáu chú vịt nhỏ bơi.",
+        "audio": "assets/audio/sentences/six_2.mp3"
+      },
+      {
+        "en": "I am six years old, no! I am three!",
+        "vi": "Con ba tuổi thôi, không phải sáu tuổi!",
+        "audio": "assets/audio/sentences/six_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "happy",
+    "topic": "feelings",
+    "en": "happy",
+    "vi": "vui vẻ",
+    "sentences": [
+      {
+        "en": "I am happy today!",
+        "vi": "Hôm nay con vui vẻ!",
+        "audio": "assets/audio/sentences/happy_1.mp3"
+      },
+      {
+        "en": "I feel happy today.",
+        "vi": "Hôm nay con cảm thấy vui.",
+        "audio": "assets/audio/sentences/happy_2.mp3"
+      },
+      {
+        "en": "Mom is happy to see me.",
+        "vi": "Mẹ vui khi thấy con.",
+        "audio": "assets/audio/sentences/happy_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "sad",
+    "topic": "feelings",
+    "en": "sad",
+    "vi": "buồn",
+    "sentences": [
+      {
+        "en": "Don't be sad, hug me!",
+        "vi": "Đừng buồn, ôm cô nào!",
+        "audio": "assets/audio/sentences/sad_1.mp3"
+      },
+      {
+        "en": "My friend is sad.",
+        "vi": "Bạn của con buồn.",
+        "audio": "assets/audio/sentences/sad_2.mp3"
+      },
+      {
+        "en": "Hug me when you are sad.",
+        "vi": "Khi buồn thì ôm cô nhé.",
+        "audio": "assets/audio/sentences/sad_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "angry",
+    "topic": "feelings",
+    "en": "angry",
+    "vi": "giận dữ",
+    "sentences": [
+      {
+        "en": "Take a breath when you're angry.",
+        "vi": "Hít thở sâu khi con giận nhé.",
+        "audio": "assets/audio/sentences/angry_1.mp3"
+      },
+      {
+        "en": "Don't be angry, be calm.",
+        "vi": "Đừng giận, hãy bình tĩnh nhé.",
+        "audio": "assets/audio/sentences/angry_2.mp3"
+      },
+      {
+        "en": "Grandpa is not angry.",
+        "vi": "Ông không giận đâu.",
+        "audio": "assets/audio/sentences/angry_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "sleepy",
+    "topic": "feelings",
+    "en": "sleepy",
+    "vi": "buồn ngủ",
+    "sentences": [
+      {
+        "en": "The baby is sleepy.",
+        "vi": "Em bé buồn ngủ rồi.",
+        "audio": "assets/audio/sentences/sleepy_1.mp3"
+      },
+      {
+        "en": "I am sleepy, let's go to bed.",
+        "vi": "Con buồn ngủ rồi, đi ngủ thôi.",
+        "audio": "assets/audio/sentences/sleepy_2.mp3"
+      },
+      {
+        "en": "Teddy is sleepy too.",
+        "vi": "Gấu bông cũng buồn ngủ rồi.",
+        "audio": "assets/audio/sentences/sleepy_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "hungry",
+    "topic": "feelings",
+    "en": "hungry",
+    "vi": "đói bụng",
+    "sentences": [
+      {
+        "en": "I'm hungry, let's eat!",
+        "vi": "Con đói bụng, mình ăn nhé!",
+        "audio": "assets/audio/sentences/hungry_1.mp3"
+      },
+      {
+        "en": "I feel hungry at lunch.",
+        "vi": "Con đói bụng vào bữa trưa.",
+        "audio": "assets/audio/sentences/hungry_2.mp3"
+      },
+      {
+        "en": "Let's eat, I am hungry!",
+        "vi": "Ăn thôi, con đói rồi!",
+        "audio": "assets/audio/sentences/hungry_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "surprised",
+    "topic": "feelings",
+    "en": "surprised",
+    "vi": "ngạc nhiên",
+    "sentences": [
+      {
+        "en": "Wow! What a surprise!",
+        "vi": "Wow! Ngạc nhiên quá!",
+        "audio": "assets/audio/sentences/surprised_1.mp3"
+      },
+      {
+        "en": "I am surprised by the gift!",
+        "vi": "Con ngạc nhiên vì món quà!",
+        "audio": "assets/audio/sentences/surprised_2.mp3"
+      },
+      {
+        "en": "Oh, a surprise cake!",
+        "vi": "Ôi, một chiếc bánh bất ngờ!",
+        "audio": "assets/audio/sentences/surprised_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "school_bag",
+    "topic": "school",
+    "en": "school bag",
+    "vi": "cặp sách",
+    "sentences": [
+      {
+        "en": "My school bag is heavy.",
+        "vi": "Cặp sách của con hơi nặng.",
+        "audio": "assets/audio/sentences/school_bag_1.mp3"
+      },
+      {
+        "en": "I carry my school bag.",
+        "vi": "Con đeo cặp sách.",
+        "audio": "assets/audio/sentences/school_bag_2.mp3"
+      },
+      {
+        "en": "My school bag has books.",
+        "vi": "Cặp sách của con có sách vở.",
+        "audio": "assets/audio/sentences/school_bag_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "pencil",
+    "topic": "school",
+    "en": "pencil",
+    "vi": "bút chì",
+    "sentences": [
+      {
+        "en": "Draw with your pencil.",
+        "vi": "Con vẽ bằng bút chì nhé.",
+        "audio": "assets/audio/sentences/pencil_1.mp3"
+      },
+      {
+        "en": "I write with a pencil.",
+        "vi": "Con viết bằng bút chì.",
+        "audio": "assets/audio/sentences/pencil_2.mp3"
+      },
+      {
+        "en": "My pencil is sharp.",
+        "vi": "Bút chì của con nhọn.",
+        "audio": "assets/audio/sentences/pencil_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "eraser",
+    "topic": "school",
+    "en": "eraser",
+    "vi": "cục tẩy",
+    "sentences": [
+      {
+        "en": "The eraser cleans mistakes.",
+        "vi": "Cục tẩy xóa lỗi sai.",
+        "audio": "assets/audio/sentences/eraser_1.mp3"
+      },
+      {
+        "en": "I erase the mistake.",
+        "vi": "Con xóa lỗi sai.",
+        "audio": "assets/audio/sentences/eraser_2.mp3"
+      },
+      {
+        "en": "The eraser is pink.",
+        "vi": "Cục tẩy màu hồng.",
+        "audio": "assets/audio/sentences/eraser_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "crayon",
+    "topic": "school",
+    "en": "crayon",
+    "vi": "bút sáp màu",
+    "sentences": [
+      {
+        "en": "Color with red crayon!",
+        "vi": "Tô màu bằng bút sáp đỏ nhé!",
+        "audio": "assets/audio/sentences/crayon_1.mp3"
+      },
+      {
+        "en": "I draw with crayons.",
+        "vi": "Con vẽ bằng bút sáp màu.",
+        "audio": "assets/audio/sentences/crayon_2.mp3"
+      },
+      {
+        "en": "The crayon is blue.",
+        "vi": "Bút sáp màu xanh.",
+        "audio": "assets/audio/sentences/crayon_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "notebook",
+    "topic": "school",
+    "en": "notebook",
+    "vi": "quyển vở",
+    "sentences": [
+      {
+        "en": "Write your name in the notebook.",
+        "vi": "Con viết tên vào vở nhé.",
+        "audio": "assets/audio/sentences/notebook_1.mp3"
+      },
+      {
+        "en": "I write in my notebook.",
+        "vi": "Con viết vào quyển vở.",
+        "audio": "assets/audio/sentences/notebook_2.mp3"
+      },
+      {
+        "en": "My notebook has pictures.",
+        "vi": "Quyển vở của con có hình vẽ.",
+        "audio": "assets/audio/sentences/notebook_3.mp3"
+      }
+    ]
+  },
+  {
+    "id": "teacher",
+    "topic": "school",
+    "en": "teacher",
+    "vi": "cô giáo",
+    "sentences": [
+      {
+        "en": "My teacher reads us stories.",
+        "vi": "Cô giáo đọc truyện cho lớp.",
+        "audio": "assets/audio/sentences/teacher_1.mp3"
+      },
+      {
+        "en": "My teacher is kind.",
+        "vi": "Cô giáo của con rất tốt bụng.",
+        "audio": "assets/audio/sentences/teacher_2.mp3"
+      },
+      {
+        "en": "The teacher smiles at me.",
+        "vi": "Cô giáo cười với con.",
+        "audio": "assets/audio/sentences/teacher_3.mp3"
+      }
+    ]
+  }
+];
+    const SENTENCES_BY_ID = Object.fromEntries(SENTENCE_DATA.map(w => [w.id, w.sentences]));
 
     const WORDS = [
       // FOOD (6)
@@ -1679,6 +4144,32 @@
       document.getElementById("card-example-en").textContent = w.exEn;
       document.getElementById("card-example-vi").textContent = w.exVi;
 
+      // Render example sentences with per-sentence audio (tap a sentence to hear Teacher Finney)
+      const sentBox = document.getElementById("card-sentences");
+      const sents = SENTENCES_BY_ID[w.id] || [];
+      if (sents.length) {
+        sentBox.innerHTML = sents.map((s, i) => `
+          <button type="button" data-sent-idx="${i}" class="sent-play w-full flex items-start gap-2 text-left rounded-2xl bg-white/80 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 px-3 py-2 transition">
+            <span class="text-base leading-none mt-0.5">🔊</span>
+            <span class="min-w-0">
+              <span class="block font-bold text-sm text-slate-800 leading-snug">${s.en}</span>
+              <span class="block text-xs font-bold text-purple-500 leading-snug">${s.vi}</span>
+            </span>
+          </button>
+        `).join("");
+        sentBox.classList.remove("hidden");
+        sentBox.querySelectorAll("button.sent-play").forEach(btn => {
+          btn.addEventListener("click", (ev) => {
+            ev.stopPropagation(); // don't flip the card
+            const s = sents[Number(btn.dataset.sentIdx)];
+            if (s) playSentenceAudio(s.audio);
+          });
+        });
+      } else {
+        sentBox.classList.add("hidden");
+        sentBox.innerHTML = "";
+      }
+
       document.getElementById("btn-fav-word").textContent = isFav ? "❤️" : "🤍";
       document.getElementById("rec-label-quick").textContent = hasMom ? "Mom ✓" : "Mom";
     }
@@ -2359,6 +4850,13 @@
       activeAudioEl.play().catch(() => {});
     }
 
+    function playSentenceAudio(src) {
+      if (!state.soundEnabled || !src) return;
+      stopActiveAudio();
+      activeAudioEl = new Audio(src);
+      activeAudioEl.play().catch(() => {});
+    }
+
     function formatMMSS(sec) {
       const s = Math.max(0, Math.floor(sec));
       const m = Math.floor(s / 60);
@@ -2585,31 +5083,24 @@
     }
 
     function initMommyTimerFeature() {
-      // Play real MP4 videos reliably on iPad Safari, Chrome & PWA
+      // Reveal real MP4 video automatically if present in assets/video/
       const mv = document.getElementById("video-mommy-intro");
       if (mv) {
-        const showMv = () => {
+        mv.addEventListener("loadeddata", () => {
           mv.classList.remove("hidden");
           document.getElementById("mommy-poster-fallback")?.classList.add("hidden");
           mv.play().catch(() => {});
-        };
-        mv.addEventListener("loadeddata", showMv);
-        mv.addEventListener("canplay", showMv);
-        if (mv.readyState >= 2) showMv();
-        else mv.play().catch(() => {});
+        });
       }
       const cv = document.getElementById("video-coca-intro");
       if (cv) {
-        const showCv = () => {
+        cv.addEventListener("loadeddata", () => {
           cv.classList.remove("hidden");
           document.getElementById("coca-poster-fallback")?.classList.add("hidden");
-        };
-        cv.addEventListener("loadeddata", showCv);
-        cv.addEventListener("canplay", showCv);
+        });
         cv.addEventListener("timeupdate", () => {
           if (cv.currentTime >= 5.5) finishCocaIntroAndEnter();
         });
-        if (cv.readyState >= 2) showCv();
       }
 
       document.querySelectorAll(".timer-preset-btn").forEach(btn => {
