@@ -4474,6 +4474,78 @@
       });
     }
 
+    // ===== Đường nối có mũi tên giữa hình và từ (mỗi cặp một màu) =====
+    const MATCH_LINE_COLORS = ["#5BA7D9", "#E07A94", "#E0B92E", "#6CC08B"];
+    function ensureMatchSvg() {
+      const left = document.getElementById("match-col-left");
+      if (!left) return null;
+      const board = left.parentElement;
+      board.style.position = "relative";
+      let svg = board.querySelector("svg.match-lines");
+      if (!svg) {
+        svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        svg.setAttribute("class", "match-lines");
+        svg.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible;z-index:5";
+        svg.innerHTML = "<defs>" + MATCH_LINE_COLORS.map((c, i) =>
+          `<marker id="match-mk-${i}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">` +
+          `<path d="M0,0 L10,5 L0,10 z" fill="${c}"/></marker>`).join("") + "</defs>";
+        board.appendChild(svg);
+      }
+      return { board, svg };
+    }
+
+    function drawMatchLines() {
+      const left = document.getElementById("match-col-left");
+      const right = document.getElementById("match-col-right");
+      if (!left || !right) return;
+      const got = ensureMatchSvg();
+      if (!got) return;
+      const { board, svg } = got;
+      const br = board.getBoundingClientRect();
+      svg.querySelectorAll("path.match-line, circle.match-dot").forEach(n => n.remove());
+      const NS = "http://www.w3.org/2000/svg";
+
+      matchedIds.forEach(id => {
+        const lb = left.querySelector(`button[data-lid="${id}"]`);
+        const rb = right.querySelector(`button[data-rid="${id}"]`);
+        if (!lb || !rb) return;
+        const idx = matchLeft.findIndex(w => w.id === id);
+        const ci = (idx < 0 ? 0 : idx) % MATCH_LINE_COLORS.length;
+        const color = MATCH_LINE_COLORS[ci];
+        const a = lb.getBoundingClientRect();
+        const b = rb.getBoundingClientRect();
+        const x1 = a.right - br.left, y1 = a.top + a.height / 2 - br.top;
+        const x2 = b.left - br.left - 10, y2 = b.top + b.height / 2 - br.top;
+        const mx = (x1 + x2) / 2;
+
+        const path = document.createElementNS(NS, "path");
+        path.setAttribute("class", "match-line");
+        path.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
+        path.setAttribute("fill", "none");
+        path.setAttribute("stroke", color);
+        path.setAttribute("stroke-width", "5");
+        path.setAttribute("stroke-linecap", "round");
+        path.setAttribute("marker-end", `url(#match-mk-${ci})`);
+        svg.appendChild(path);
+
+        const dot = document.createElementNS(NS, "circle");
+        dot.setAttribute("class", "match-dot");
+        dot.setAttribute("cx", x1);
+        dot.setAttribute("cy", y1);
+        dot.setAttribute("r", "6");
+        dot.setAttribute("fill", color);
+        svg.appendChild(dot);
+      });
+    }
+
+    // Vẽ lại đường nối sau mỗi lần render màn chơi nối.
+    const _renderMatchPairsBase = renderMatchPairs;
+    renderMatchPairs = function () {
+      _renderMatchPairsBase();
+      requestAnimationFrame(drawMatchLines);
+    };
+    window.addEventListener("resize", () => requestAnimationFrame(drawMatchLines));
+
     // =========================================================================
     // 9. VIEW 3: SMART QUICK QUIZ (3 modes: picture / word / listen_word)
     // =========================================================================
