@@ -929,6 +929,7 @@
     };
 
     const TOPIC_GROUPS = [
+      { id: "new", nameEn: "New", icon: "✨" },
       { id: "everyday", nameEn: "Everyday Life", icon: "🧺" },
       { id: "world", nameEn: "Around Me", icon: "🌍" },
       { id: "me", nameEn: "All About Me", icon: "🙋" }
@@ -952,22 +953,22 @@
       { id: "body", nameEn: "My Body", icon: "🖐️", group: "me", activeCls: "bg-orange-500 border-orange-700 text-white" },
       { id: "feelings", nameEn: "Feelings", icon: "😊", group: "me", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
       { id: "school", nameEn: "School", icon: "🎒", group: "me", activeCls: "bg-slate-500 border-slate-700 text-white" },
-      { id: "sea_animals", nameEn: "Sea animals", icon: "🐠", group: "world", activeCls: "bg-cyan-600 border-cyan-800 text-white" },
-      { id: "music", nameEn: "Music", icon: "🎵", group: "everyday", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
-      { id: "actions", nameEn: "Actions", icon: "🏃", group: "me", activeCls: "bg-orange-600 border-orange-800 text-white" },
-      { id: "daily_routine", nameEn: "Daily routine", icon: "⏰", group: "everyday", activeCls: "bg-blue-600 border-blue-800 text-white" },
-      { id: "wild_animals", nameEn: "Wild animals", icon: "🦁", group: "world", activeCls: "bg-lime-600 border-lime-800 text-white" },
-      { id: "weather", nameEn: "Weather", icon: "🌦️", group: "world", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "jobs", nameEn: "Jobs", icon: "👷", group: "me", activeCls: "bg-rose-600 border-rose-800 text-white" },
-      { id: "bugs", nameEn: "Bugs", icon: "🐞", group: "world", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "greetings", nameEn: "Greetings", icon: "👋", group: "me", activeCls: "bg-amber-600 border-amber-800 text-white" },
-      { id: "classroom_commands", nameEn: "Classroom commands", icon: "📢", group: "me", activeCls: "bg-sky-600 border-sky-800 text-white" },
-      { id: "sports", nameEn: "Sports", icon: "⚽", group: "me", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "hobbies", nameEn: "Hobbies", icon: "🎨", group: "me", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
-      { id: "places", nameEn: "Places", icon: "📍", group: "world", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "time_of_day", nameEn: "Time of day", icon: "🕒", group: "world", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
-      { id: "describing_words", nameEn: "Describing words", icon: "✨", group: "me", activeCls: "bg-rose-600 border-rose-800 text-white" },
-      { id: "where_things_are", nameEn: "Where things are", icon: "⬅️", group: "world", activeCls: "bg-lime-600 border-lime-800 text-white" }
+      { id: "sea_animals", nameEn: "Sea animals", icon: "🐠", group: "new", activeCls: "bg-cyan-600 border-cyan-800 text-white" },
+      { id: "music", nameEn: "Music", icon: "🎵", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
+      { id: "actions", nameEn: "Actions", icon: "🏃", group: "new", activeCls: "bg-orange-600 border-orange-800 text-white" },
+      { id: "daily_routine", nameEn: "Daily routine", icon: "⏰", group: "new", activeCls: "bg-blue-600 border-blue-800 text-white" },
+      { id: "wild_animals", nameEn: "Wild animals", icon: "🦁", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" },
+      { id: "weather", nameEn: "Weather", icon: "🌦️", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
+      { id: "jobs", nameEn: "Jobs", icon: "👷", group: "new", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "bugs", nameEn: "Bugs", icon: "🐞", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
+      { id: "greetings", nameEn: "Greetings", icon: "👋", group: "new", activeCls: "bg-amber-600 border-amber-800 text-white" },
+      { id: "classroom_commands", nameEn: "Classroom commands", icon: "📢", group: "new", activeCls: "bg-sky-600 border-sky-800 text-white" },
+      { id: "sports", nameEn: "Sports", icon: "⚽", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
+      { id: "hobbies", nameEn: "Hobbies", icon: "🎨", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
+      { id: "places", nameEn: "Places", icon: "📍", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
+      { id: "time_of_day", nameEn: "Time of day", icon: "🕒", group: "new", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
+      { id: "describing_words", nameEn: "Describing words", icon: "✨", group: "new", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "where_things_are", nameEn: "Where things are", icon: "⬅️", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" }
     ];
 
     // Sentence examples with per-sentence audio (127 words x 3 = 321 clips)
@@ -4317,6 +4318,7 @@
     // 6b. KIDS HOME — BIG TAP-FRIENDLY TOPIC TILES
     // =========================================================================
     const HOME_GROUP_STYLES = {
+      new:      { band: "from-violet-100 to-fuchsia-100", tile: "bg-violet-50 border-violet-200 text-violet-700", label: "text-violet-500" },
       everyday: { band: "from-rose-100 to-amber-100", tile: "bg-rose-50 border-rose-200 text-rose-700", label: "text-rose-500" },
       world:    { band: "from-sky-100 to-cyan-100", tile: "bg-sky-50 border-sky-200 text-sky-700", label: "text-sky-500" },
       me:       { band: "from-emerald-100 to-teal-100", tile: "bg-emerald-50 border-emerald-200 text-emerald-700", label: "text-emerald-600" }
