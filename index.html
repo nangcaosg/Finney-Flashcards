@@ -4064,6 +4064,24 @@
           </div>`;
       }
       const grid = document.getElementById("home-topic-grid");
+      // G1.2: big "Học tiếp" (continue) button — jumps to the first topic that still
+      // has an unlearned word, so kids / parents need only one tap.
+      const existingNext = document.getElementById("btn-learn-next");
+      if (existingNext) existingNext.remove();
+      const nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.id = "btn-learn-next";
+      nextBtn.className = "toy-btn w-full py-4 mb-3 rounded-3xl bg-[#FFE074] border-b-4 border-amber-500 font-display text-2xl font-bold text-slate-800 shadow-sm";
+      nextBtn.textContent = "▶ Học tiếp";
+      nextBtn.addEventListener("click", () => {
+        switchTab("learn");
+        selectedTopic = pickNextTopicId();
+        renderTopicPills();
+        startLearnTopic(selectedTopic);
+        setFinney("idle", true);
+      });
+      // Insert above the topic grid (its parent is the home view container).
+      grid.parentNode.insertBefore(nextBtn, grid);
       grid.innerHTML = TOPIC_GROUPS.map(g => {
         const sty = HOME_GROUP_STYLES[g.id] || HOME_GROUP_STYLES.world;
         const topics = TOPICS.filter(t => t.group === g.id);
@@ -4086,6 +4104,17 @@
           startLearnTopic(selectedTopic);
         });
       });
+    }
+
+    // G1.2: first topic (in order) that still has an unlearned word;
+    // fall back to the first topic once everything has been learned.
+    function pickNextTopicId() {
+      const map = getProgMap();
+      for (const t of TOPICS) {
+        const words = WORDS.filter(w => w.topicId === t.id);
+        if (words.some(w => !map[w.id])) return t.id;
+      }
+      return TOPICS[0].id;
     }
 
     // =========================================================================
@@ -4720,6 +4749,11 @@
         const w = sessionQueue[sessionIdx];
         if (w) playWordVoice(w);
       });
+
+      // G1.2: hide the redundant "Listen Again" button on the card back
+      // (the per-sentence 🔊 buttons + front listen button already cover it).
+      const backSpeakBtn = document.getElementById("btn-back-speak");
+      if (backSpeakBtn) backSpeakBtn.classList.add("hidden");
 
       document.getElementById("btn-fav-word").addEventListener("click", () => {
         const w = sessionQueue[sessionIdx];
