@@ -59,6 +59,8 @@
     .finney-float { animation: floatFinney 3.2s ease-in-out infinite; }
     .bubble-float { animation: floatBubble 5s ease-in-out infinite; }
     .pop-in { animation: popIn 0.36s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .pop-correct { animation: popCorrect 0.5s ease; }
+    @keyframes popCorrect { 0% { transform: scale(1); } 40% { transform: scale(1.1); } 100% { transform: scale(1); } }
     .wiggle-anim { animation: wiggle 0.35s ease-in-out 2; }
     .rec-pulse { animation: pulseRec 1.1s infinite; }
 
@@ -4380,8 +4382,9 @@
             document.getElementById("game-hint-banner").classList.add("hidden");
             recordResult(target.id, true);
             playChime("correct");
-            btn.classList.add("border-emerald-500", "bg-emerald-50");
-            setFinney("correct", false);
+            btn.classList.add("border-emerald-500", "bg-emerald-50", "pop-correct");
+            showToast(["Great job!", "You got it!", "Awesome!"][Math.floor(Math.random() * 3)]);
+            setFinney("correct", true);
             listenIdx += 1;
             setTimeout(renderListenPick, 650);
           } else {
@@ -4454,7 +4457,7 @@
               celebrateConfetti();
               setFinney("celebrate", true);
             } else {
-              setFinney("correct", false);
+              setTimeout(() => setFinney("correct", true), 900);
             }
             renderMatchPairs();
           } else {
@@ -4494,6 +4497,34 @@
       return { board, svg };
     }
 
+    // Màu nhạt cho nền thẻ đã nối đúng (cùng màu với đường nối của cặp đó)
+    function hexToRgba(hex, alpha) {
+      const n = parseInt(hex.slice(1), 16);
+      return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
+    }
+    function matchColorFor(id) {
+      const idx = matchLeft.findIndex(w => w.id === id);
+      return MATCH_LINE_COLORS[(idx < 0 ? 0 : idx) % MATCH_LINE_COLORS.length];
+    }
+
+    // Mỗi cặp đã nối đúng được tô cùng một màu ở cả hình và từ (không đường rối).
+    function applyMatchTints() {
+      const left = document.getElementById("match-col-left");
+      const right = document.getElementById("match-col-right");
+      if (!left || !right) return;
+      matchedIds.forEach(id => {
+        const color = matchColorFor(id);
+        [left.querySelector(`button[data-lid="${id}"]`), right.querySelector(`button[data-rid="${id}"]`)].forEach(el => {
+          if (!el) return;
+          el.style.backgroundColor = hexToRgba(color, 0.22);
+          el.style.borderColor = color;
+          el.style.opacity = "1";
+        });
+      });
+    }
+
+    // Chỉ vẽ một đường nối cho cặp vừa nối đúng, rồi tự biến mất.
+    let matchLastId = null;
     function drawMatchLines() {
       const left = document.getElementById("match-col-left");
       const right = document.getElementById("match-col-right");
@@ -4501,50 +4532,56 @@
       const got = ensureMatchSvg();
       if (!got) return;
       const { board, svg } = got;
-      const br = board.getBoundingClientRect();
       svg.querySelectorAll("path.match-line, circle.match-dot").forEach(n => n.remove());
+      if (!matchLastId) return;
+      const id = matchLastId;
+      const lb = left.querySelector(`button[data-lid="${id}"]`);
+      const rb = right.querySelector(`button[data-rid="${id}"]`);
+      if (!lb || !rb) return;
+      const br = board.getBoundingClientRect();
+      const a = lb.getBoundingClientRect();
+      const b = rb.getBoundingClientRect();
+      const color = matchColorFor(id);
+      const x1 = a.right - br.left + 4, y1 = a.top + a.height / 2 - br.top;
+      const x2 = b.left - br.left - 4, y2 = b.top + b.height / 2 - br.top;
       const NS = "http://www.w3.org/2000/svg";
 
-      matchedIds.forEach(id => {
-        const lb = left.querySelector(`button[data-lid="${id}"]`);
-        const rb = right.querySelector(`button[data-rid="${id}"]`);
-        if (!lb || !rb) return;
-        const idx = matchLeft.findIndex(w => w.id === id);
-        const ci = (idx < 0 ? 0 : idx) % MATCH_LINE_COLORS.length;
-        const color = MATCH_LINE_COLORS[ci];
-        const a = lb.getBoundingClientRect();
-        const b = rb.getBoundingClientRect();
-        const x1 = a.right - br.left, y1 = a.top + a.height / 2 - br.top;
-        const x2 = b.left - br.left - 10, y2 = b.top + b.height / 2 - br.top;
-        const mx = (x1 + x2) / 2;
-
-        const path = document.createElementNS(NS, "path");
-        path.setAttribute("class", "match-line");
-        path.setAttribute("d", `M${x1},${y1} C${mx},${y1} ${mx},${y2} ${x2},${y2}`);
-        path.setAttribute("fill", "none");
-        path.setAttribute("stroke", color);
-        path.setAttribute("stroke-width", "5");
-        path.setAttribute("stroke-linecap", "round");
-        path.setAttribute("marker-end", `url(#match-mk-${ci})`);
-        svg.appendChild(path);
-
+      const path = document.createElementNS(NS, "path");
+      path.setAttribute("class", "match-line");
+      path.setAttribute("d", `M${x1},${y1} L${x2},${y2}`);
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", color);
+      path.setAttribute("stroke-width", "5");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-dasharray", "2 12");
+      svg.appendChild(path);
+      [[x1, y1], [x2, y2]].forEach(([x, y]) => {
         const dot = document.createElementNS(NS, "circle");
         dot.setAttribute("class", "match-dot");
-        dot.setAttribute("cx", x1);
-        dot.setAttribute("cy", y1);
-        dot.setAttribute("r", "6");
+        dot.setAttribute("cx", x); dot.setAttribute("cy", y); dot.setAttribute("r", "7");
         dot.setAttribute("fill", color);
         svg.appendChild(dot);
       });
     }
 
-    // Vẽ lại đường nối sau mỗi lần render màn chơi nối.
+    // Theo dõi cặp mới được nối để chỉ vẽ đường cho cặp đó.
+    let matchSeen = new Set();
+    let matchLastTimer = null;
     const _renderMatchPairsBase = renderMatchPairs;
     renderMatchPairs = function () {
+      if (matchedIds.size === 0) { matchSeen = new Set(); matchLastId = null; }
+      matchedIds.forEach(id => {
+        if (!matchSeen.has(id)) {
+          matchSeen.add(id);
+          matchLastId = id;
+          clearTimeout(matchLastTimer);
+          matchLastTimer = setTimeout(() => { matchLastId = null; requestAnimationFrame(drawMatchLines); }, 1400);
+        }
+      });
       _renderMatchPairsBase();
-      requestAnimationFrame(drawMatchLines);
+      requestAnimationFrame(() => { applyMatchTints(); drawMatchLines(); });
     };
-    window.addEventListener("resize", () => requestAnimationFrame(drawMatchLines));
+    window.addEventListener("resize", () => { applyMatchTints(); requestAnimationFrame(drawMatchLines); });
 
     // =========================================================================
     // 9. VIEW 3: SMART QUICK QUIZ (3 modes: picture / word / listen_word)
