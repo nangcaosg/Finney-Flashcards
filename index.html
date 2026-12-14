@@ -2305,6 +2305,7 @@
       });
 
       initMommyTimerFeature();
+      restoreTimer();
       switchTab("home");
 
       // Register the service worker for offline support (only when served over
@@ -2331,6 +2332,25 @@
     let cocaIntroTimeoutId = null;
     let timerWarnedTwoMin = false;
     let parentGateOnSuccess = null;
+
+    // Timer persists across reloads / app-switching by storing a real deadline.
+    const TIMER_KEY = "finney_timer_v1";
+    const GATE_KEY = "finney_gate_v1";
+    const GATE_MAX_WRONG = 2;
+    const GATE_LOCK_MS = 60 * 1000;
+    let timerEndAt = 0;
+    let gateWrong = 0;
+    let gateLockedUntil = 0;
+
+    function saveTimer() {
+      try {
+        localStorage.setItem(TIMER_KEY, JSON.stringify({ endAt: timerEndAt, total: timerTotalMinutes, warned: timerWarnedTwoMin }));
+      } catch (e) {}
+    }
+
+    function clearSavedTimer() {
+      try { localStorage.removeItem(TIMER_KEY); } catch (e) {}
+    }
 
     function playStoryAudio(src) {
       if (!state.soundEnabled) return;
@@ -2379,6 +2399,8 @@
     function triggerTimeUpOverlay() {
       stopPlaytimeTimer();
       timerRemainingSec = 0;
+      timerEndAt = 0;
+      clearSavedTimer();
       updateTimerUI();
       const prof = getActiveProfile();
       document.getElementById("timeup-stars-count").textContent = `${prof.starsToday || 0} sao ⭐`;
@@ -2388,23 +2410,45 @@
       playStoryAudio(STORY_AUDIO.mommyTimeUp);
     }
 
+    // Recompute remaining time from the real clock so reloads / backgrounding
+    // never let the child reclaim screen time.
+    function syncTimerFromClock() {
+      if (!timerEndAt) return;
+      timerRemainingSec = Math.max(0, Math.ceil((timerEndAt - Date.now()) / 1000));
+      updateTimerUI();
+      if (timerRemainingSec > 0 && timerRemainingSec <= 120 && !timerWarnedTwoMin) {
+        timerWarnedTwoMin = true;
+        saveTimer();
+        if (typeof showToast === "function") showToast("⏰ Còn 2 phút nữa là nghỉ mắt nha bé Coca!");
+      }
+      if (timerRemainingSec <= 0) {
+        triggerTimeUpOverlay();
+      }
+    }
+
     function startPlaytimeCountdown(minutes) {
       stopPlaytimeTimer();
       timerTotalMinutes = minutes;
-      timerRemainingSec = Math.max(1, Math.round(minutes * 60));
+      timerEndAt = Date.now() + Math.max(1, Math.round(minutes * 60)) * 1000;
       timerWarnedTwoMin = false;
-      updateTimerUI();
-      timerIntervalId = setInterval(() => {
-        timerRemainingSec -= 1;
-        updateTimerUI();
-        if (timerRemainingSec === 120 && !timerWarnedTwoMin) {
-          timerWarnedTwoMin = true;
-          showToast("⏰ Còn 2 phút nữa là nghỉ mắt nha bé Coca!");
-        }
-        if (timerRemainingSec <= 0) {
-          triggerTimeUpOverlay();
-        }
-      }, 1000);
+      saveTimer();
+      syncTimerFromClock();
+      timerIntervalId = setInterval(syncTimerFromClock, 1000);
+    }
+
+    function restoreTimer() {
+      try {
+        const raw = localStorage.getItem(TIMER_KEY);
+        if (!raw) return;
+        const d = JSON.parse(raw);
+        if (!d || !d.endAt || !d.total) return;
+        timerTotalMinutes = Number(d.total);
+        timerEndAt = Number(d.endAt);
+        timerWarnedTwoMin = !!d.warned;
+        stopPlaytimeTimer();
+        syncTimerFromClock();
+        if (timerEndAt) timerIntervalId = setInterval(syncTimerFromClock, 1000);
+      } catch (e) {}
     }
 
     function finishCocaIntroAndEnter() {
@@ -2465,8 +2509,36 @@
       }
     }
 
+    function gateLockRemainingSec() {
+      try {
+        const raw = localStorage.getItem(GATE_KEY);
+        if (raw) gateLockedUntil = Math.max(gateLockedUntil, Number(JSON.parse(raw).until) || 0);
+      } catch (e) {}
+      return Math.max(0, Math.ceil((gateLockedUntil - Date.now()) / 1000));
+    }
+
+    function lockParentalGate() {
+      gateLockedUntil = Date.now() + GATE_LOCK_MS;
+      gateWrong = 0;
+      try { localStorage.setItem(GATE_KEY, JSON.stringify({ until: gateLockedUntil })); } catch (e) {}
+    }
+
     function openParentalGate(onSuccess) {
       parentGateOnSuccess = onSuccess;
+      const errEl = document.getElementById("parent-gate-error");
+
+      const lockSec = gateLockRemainingSec();
+      if (lockSec > 0) {
+        document.getElementById("parent-gate-question").textContent = "Chờ một chút nhé";
+        errEl.textContent = `Bố mẹ thử lại sau ${lockSec} giây.`;
+        errEl.classList.remove("hidden");
+        document.getElementById("parent-gate-options").innerHTML = "";
+        const mm = document.getElementById("modal-parent-gate");
+        mm.classList.remove("hidden");
+        mm.classList.add("flex");
+        return;
+      }
+
       const a = Math.floor(Math.random() * 7) + 3;
       const b = Math.floor(Math.random() * 6) + 2;
       const ans = a + b;
@@ -2476,7 +2548,8 @@
         .sort(() => Math.random() - 0.5);
 
       document.getElementById("parent-gate-question").textContent = `${a} + ${b} = ?`;
-      document.getElementById("parent-gate-error").classList.add("hidden");
+      errEl.textContent = "Chưa đúng rồi, thử lại nhé!";
+      errEl.classList.add("hidden");
       const box = document.getElementById("parent-gate-options");
       box.innerHTML = opts.map(v => `
         <button type="button" data-gate-val="${v}" class="toy-btn py-3 rounded-2xl bg-[#F5EFE6] hover:bg-[#FFE074] border-2 border-[#9BBCE0] border-b-4 font-display text-xl font-bold text-slate-800">
@@ -2487,12 +2560,21 @@
       box.querySelectorAll("button[data-gate-val]").forEach(btn => {
         btn.addEventListener("click", () => {
           if (Number(btn.dataset.gateVal) === ans) {
+            gateWrong = 0;
+            gateLockedUntil = 0;
+            try { localStorage.removeItem(GATE_KEY); } catch (e) {}
             const m = document.getElementById("modal-parent-gate");
             m.classList.add("hidden");
             m.classList.remove("flex");
             if (typeof parentGateOnSuccess === "function") parentGateOnSuccess();
           } else {
-            document.getElementById("parent-gate-error").classList.remove("hidden");
+            gateWrong += 1;
+            if (gateWrong >= GATE_MAX_WRONG) {
+              lockParentalGate();
+              openParentalGate(parentGateOnSuccess); // show locked state
+            } else {
+              errEl.classList.remove("hidden");
+            }
           }
         });
       });
@@ -2545,6 +2627,8 @@
 
       document.getElementById("btn-timer-skip").addEventListener("click", () => {
         stopPlaytimeTimer();
+        clearSavedTimer();
+        timerEndAt = 0;
         timerTotalMinutes = 0;
         timerRemainingSec = 0;
         updateTimerUI();
