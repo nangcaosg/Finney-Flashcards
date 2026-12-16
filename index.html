@@ -309,6 +309,10 @@
         <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
         <section id="view-home" class="space-y-4">
           <div id="home-greeting" class="text-center"></div>
+          <div id="character-bar" class="flex items-start justify-center gap-3 sm:gap-5"></div>
+          <div class="flex justify-center">
+            <button id="btn-open-room" type="button" class="toy-btn px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-amber-200 border-b-4 border-amber-500 font-display font-bold text-amber-950 flex items-center gap-2">🏠 Phòng của cô Finney</button>
+          </div>
           <div id="home-topic-grid" class="space-y-5"></div>
         </section>
 
@@ -535,6 +539,39 @@
             <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
               <div id="parent-age-bar" class="h-full rounded-full bg-gradient-to-r from-violet-400 to-fuchsia-500 transition-all" style="width:0%"></div>
             </div>
+          </div>
+
+          <!-- Weekly activity chart -->
+          <div class="bg-white rounded-3xl border-2 border-emerald-100 p-4 space-y-2">
+            <div class="flex items-center justify-between">
+              <h3 class="font-display text-sm font-bold text-slate-800">📅 Hoạt động 7 ngày</h3>
+              <span id="parent-weekly-total" class="text-xs font-extrabold text-emerald-600"></span>
+            </div>
+            <div id="parent-weekly" class="flex items-end justify-between gap-1.5 h-24"></div>
+          </div>
+
+          <!-- Words to review -->
+          <div class="bg-white rounded-3xl border-2 border-amber-100 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-800">🔁 Từ cần ôn</h3>
+                <p id="review-summary" class="text-xs text-slate-500">…</p>
+              </div>
+              <button id="btn-practice-review" type="button" class="shrink-0 px-4 py-2 rounded-full bg-amber-500 hover:bg-amber-400 text-white font-display font-bold text-xs border-b-4 border-amber-700">Luyện lại</button>
+            </div>
+            <div id="review-list" class="space-y-1.5"></div>
+          </div>
+
+          <!-- Preview all topics (locked) -->
+          <div class="bg-white rounded-3xl border-2 border-slate-200 p-4 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-800">🗂️ Toàn bộ nội dung</h3>
+                <p class="text-xs text-slate-500">Xem tất cả chủ đề, kể cả phần đang khoá theo tuổi.</p>
+              </div>
+              <button id="btn-toggle-preview" type="button" class="shrink-0 px-4 py-2 rounded-full bg-slate-600 hover:bg-slate-500 text-white font-display font-bold text-xs border-b-4 border-slate-800">Xem</button>
+            </div>
+            <div id="parent-topic-preview" class="hidden space-y-3"></div>
           </div>
 
           <!-- Child Profiles -->
@@ -3810,7 +3847,7 @@
         soundEnabled: true,
         finneyVoiceLang: "both",
         activeProfileId: "p_coca",
-        profiles: [{ id: "p_coca", nickname: "Coca", ageBand: "3-4", avatar: "🐠", starsToday: 0 }],
+        profiles: [{ id: "p_coca", nickname: "Coca", ageBand: "3-4", avatar: "🐠", starsToday: 0, starsTotal: 0 }],
         momVoices: {},
         progressByProfile: { p_coca: {} },
         favoritesByProfile: { p_coca: [] },
@@ -3818,7 +3855,8 @@
         dailyGoal: 10,          // words to master per day
         dailyLog: {},           // { "YYYY-MM-DD": { reviewed, correct } }
         quizModes: ["picture"], // enabled quiz mode ids
-        lastPracticeDate: null  // "YYYY-MM-DD" of last practice (for streak)
+        lastPracticeDate: null,  // "YYYY-MM-DD" of last practice (for streak)
+        finneyRoom: { equipped: null }  // Finney accessory collection
       };
     }
 
@@ -4220,6 +4258,7 @@
         prev.dueAt = now + prev.stage * 24 * 3600 * 1000;
         const prof = getActiveProfile();
         prof.starsToday = (prof.starsToday || 0) + 1;
+        prof.starsTotal = (prof.starsTotal || 0) + 1;
       } else {
         prev.wrongCount += 1;
         prev.stage = Math.max(0, prev.stage - 1);
@@ -4339,6 +4378,7 @@
     };
 
     function renderHome() {
+      renderCharacterBar();
       const p = getActiveProfile();
       const greet = document.getElementById("home-greeting");
       if (greet) {
@@ -5026,6 +5066,9 @@
       if (ageBar) {
         ageBar.style.width = Math.round((WORDS.length / WORDS_ALL.length) * 100) + "%";
       }
+      renderWeeklyChart();
+      renderReviewList();
+      renderTopicPreview();
       const prof = getActiveProfile();
       const map = getProgMap();
       const favs = new Set(getFavs());
@@ -5263,6 +5306,7 @@
         showToast("All family data deleted!");
       });
 
+      initExtraPanels();
       initMommyTimerFeature();
       restoreTimer();
       setupAgeGate();
@@ -5659,8 +5703,239 @@
         else openAgeGate();
       });
     }
+
+    // ===== EXTRA PANELS: CHARACTER BAR, WEEKLY CHART, REVIEW, TOPIC PREVIEW, FINNEY ROOM =====
+    function dayKeyOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+
+    function renderCharacterBar() {
+      const el = document.getElementById("character-bar");
+      if (!el) return;
+      const p = getActiveProfile();
+      const cast = [
+        { id: "coca", name: "Coca", emoji: p.avatar || "🐠", img: null, ring: "from-sky-400 to-cyan-400", line: "Mình là Coca! Cùng học nhé!", audio: "assets/audio/coca_greet_finney.mp3" },
+        { id: "mommy", name: "Mommy", emoji: "", img: "assets/finney/mommy_portrait.webp", ring: "from-rose-400 to-pink-400", line: "Mommy yêu con nhiều lắm!", audio: "assets/audio/mommy_ask_timer.mp3" },
+        { id: "starrie", name: "Starrie Star", emoji: "⭐", img: null, ring: "from-amber-400 to-yellow-400", line: "Starrie Star toả sáng cùng con!", audio: "assets/audio/en_cheer_correct_1.mp3" }
+      ];
+      el.innerHTML = cast.map(function (c) {
+        const inner = c.img
+          ? '<img src="' + c.img + '" alt="' + c.name + '" class="w-full h-full object-cover rounded-full" />'
+          : '<span class="text-2xl">' + c.emoji + '</span>';
+        return '<button type="button" data-cast="' + c.id + '" class="flex flex-col items-center gap-1 group focus:outline-none" title="' + c.name + '">' +
+          '<span class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br ' + c.ring + ' p-[3px] shadow-md group-active:scale-95 transition flex items-center justify-center">' +
+            '<span class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">' + inner + '</span>' +
+          '</span>' +
+          '<span class="font-display font-bold text-[11px] text-slate-700">' + c.name + '</span></button>';
+      }).join("");
+      el.querySelectorAll("button[data-cast]").forEach(function (btn) {
+        const c = cast.find(function (x) { return x.id === btn.dataset.cast; });
+        btn.addEventListener("click", function () {
+          if (!c) return;
+          if (typeof showToast === "function") showToast(c.line);
+          if (c.audio && typeof playStoryAudio === "function") playStoryAudio(c.audio);
+        });
+      });
+    }
+
+    function renderWeeklyChart() {
+      const el = document.getElementById("parent-weekly");
+      if (!el) return;
+      const names = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      const today = new Date();
+      const days = [];
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const log = state.dailyLog[dayKeyOf(d)] || { reviewed: 0, correct: 0 };
+        days.push({ label: names[d.getDay()], correct: log.correct || 0 });
+      }
+      const max = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.correct; })));
+      const total = days.reduce(function (a, x) { return a + x.correct; }, 0);
+      el.innerHTML = days.map(function (x) {
+        const h = Math.max(x.correct ? 10 : 3, Math.round((x.correct / max) * 100));
+        return '<div class="flex-1 h-full flex flex-col items-center justify-end gap-1">' +
+          '<span class="text-[10px] font-extrabold text-slate-500">' + (x.correct || "") + '</span>' +
+          '<div class="w-full rounded-t-lg bg-gradient-to-t from-emerald-400 to-teal-300" style="height:' + h + '%"></div>' +
+          '<span class="text-[10px] font-bold text-slate-400">' + x.label + '</span>' +
+          '</div>';
+      }).join("");
+      const tot = document.getElementById("parent-weekly-total");
+      if (tot) tot.textContent = total + " câu đúng";
+    }
+
+    function reviewCandidates() {
+      const map = getProgMap();
+      const now = Date.now();
+      return WORDS.filter(function (w) {
+        const r = map[w.id];
+        return r && ((r.wrongCount || 0) > 0 || (r.dueAt && r.dueAt <= now));
+      }).map(function (w) { return { w: w, r: map[w.id] }; }).sort(function (a, b) {
+        const ad = (a.r.dueAt && a.r.dueAt <= now) ? 1 : 0;
+        const bd = (b.r.dueAt && b.r.dueAt <= now) ? 1 : 0;
+        if (ad !== bd) return bd - ad;
+        return (b.r.wrongCount || 0) - (a.r.wrongCount || 0);
+      });
+    }
+
+    function renderReviewList() {
+      const list = document.getElementById("review-list");
+      const sum = document.getElementById("review-summary");
+      const btn = document.getElementById("btn-practice-review");
+      if (!list) return;
+      const cands = reviewCandidates();
+      if (sum) sum.textContent = cands.length ? (cands.length + " từ cần ôn (bé trả lời sai hoặc đã quá hạn ôn)") : "Chưa có từ nào cần ôn — bé đang học tốt!";
+      if (btn) { btn.disabled = !cands.length; btn.classList.toggle("opacity-50", !cands.length); }
+      list.innerHTML = cands.slice(0, 8).map(function (c) {
+        const due = c.r.dueAt && c.r.dueAt <= Date.now();
+        const badge = due
+          ? '<span class="text-[10px] font-extrabold text-rose-600 shrink-0">đến hạn</span>'
+          : '<span class="text-[10px] font-extrabold text-amber-600 shrink-0">sai ' + (c.r.wrongCount || 0) + ' lần</span>';
+        return '<div class="flex items-center gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-2.5 py-1.5">' +
+          '<img src="' + c.w.img + '" alt="" class="w-8 h-8 object-contain rounded-lg bg-white" />' +
+          '<span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-800 truncate">' + c.w.en + '</span>' +
+          '<span class="block text-[11px] font-bold text-slate-500 truncate">' + c.w.vi + '</span></span>' + badge + '</div>';
+      }).join("");
+    }
+
+    function startReviewSession(ids) {
+      const set = new Set(ids);
+      const pool = WORDS.filter(function (w) { return set.has(w.id); });
+      if (!pool.length) return;
+      sessionQueue = pool.slice();
+      sessionIdx = 0;
+      sessionCorrect = 0;
+      isCardFlipped = false;
+      switchTab("learn");
+      const lbl = document.getElementById("learn-topic-label");
+      if (lbl) lbl.textContent = "🔁 Ôn tập";
+      document.getElementById("flashcard-stage").classList.remove("hidden");
+      document.getElementById("session-complete-box").classList.add("hidden");
+      renderCard();
+    }
+
+    function renderTopicPreview() {
+      const el = document.getElementById("parent-topic-preview");
+      if (!el) return;
+      const visible = new Set(TOPICS.map(function (t) { return t.id; }));
+      el.innerHTML = TOPIC_GROUPS.map(function (g) {
+        const topics = TOPICS_ALL.filter(function (t) { return t.group === g.id; });
+        if (!topics.length) return "";
+        const rows = topics.map(function (t) {
+          const n = WORDS_ALL.filter(function (w) { return w.topicId === t.id; }).length;
+          const locked = !visible.has(t.id);
+          return '<div class="flex items-center gap-2 rounded-xl px-2 py-1.5 border ' +
+            (locked ? "bg-slate-100 text-slate-400 border-slate-200" : "bg-white text-slate-700 border-slate-200") + '">' +
+            '<span class="text-lg">' + t.icon + '</span>' +
+            '<span class="flex-1 text-xs font-bold truncate">' + t.nameEn + '</span>' +
+            '<span class="text-[10px] font-extrabold">' + n + ' từ</span>' +
+            (locked ? '<span class="text-[11px]">🔒</span>' : '') + '</div>';
+        }).join("");
+        return '<div><div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400 mb-1">' + g.icon + " " + g.nameEn + '</div>' +
+          '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + rows + '</div></div>';
+      }).join("");
+    }
+
+    const ROOM_ITEMS = [
+      { id: "bow", emoji: "🎀", name: "Nơ hồng", need: 5 },
+      { id: "glasses", emoji: "🕶️", name: "Kính mát", need: 15 },
+      { id: "hat", emoji: "👒", name: "Mũ rơm", need: 30 },
+      { id: "scarf", emoji: "🧣", name: "Khăn quàng", need: 50 },
+      { id: "magic", emoji: "✨", name: "Phép màu", need: 75 },
+      { id: "crown", emoji: "👑", name: "Vương miện", need: 100 }
+    ];
+
+    function roomState() {
+      if (!state.finneyRoom) state.finneyRoom = { equipped: null };
+      return state.finneyRoom;
+    }
+    function totalStars() { return getActiveProfile().starsTotal || 0; }
+
+    function renderFinneyRoom() {
+      const items = document.getElementById("room-items");
+      if (!items) return;
+      const stars = totalStars();
+      const rs = roomState();
+      const starsEl = document.getElementById("room-stars");
+      if (starsEl) starsEl.textContent = "⭐ " + stars + " sao";
+      const worn = document.getElementById("room-worn");
+      const eq = ROOM_ITEMS.find(function (x) { return x.id === rs.equipped; });
+      if (worn) {
+        if (eq) { worn.textContent = eq.emoji; worn.classList.remove("hidden"); }
+        else { worn.textContent = ""; worn.classList.add("hidden"); }
+      }
+      items.innerHTML = ROOM_ITEMS.map(function (it) {
+        const unlocked = stars >= it.need;
+        const equipped = rs.equipped === it.id;
+        return '<button type="button" data-item="' + it.id + '" class="rounded-2xl border-2 p-2 flex flex-col items-center gap-1 transition ' +
+          (equipped ? "border-amber-400 bg-amber-50" : unlocked ? "border-slate-200 bg-white hover:border-amber-300" : "border-slate-200 bg-slate-100 opacity-60") + '">' +
+          '<span class="text-3xl">' + it.emoji + '</span>' +
+          '<span class="text-[11px] font-extrabold text-slate-700">' + it.name + '</span>' +
+          '<span class="text-[10px] font-bold ' + (unlocked ? "text-emerald-600" : "text-slate-400") + '">' +
+            (unlocked ? (equipped ? "Đang đeo" : "Mở khoá") : ("Cần " + it.need + " ⭐")) + '</span>' +
+          '</button>';
+      }).join("");
+      items.querySelectorAll("button[data-item]").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          const it = ROOM_ITEMS.find(function (x) { return x.id === btn.dataset.item; });
+          if (!it) return;
+          if (totalStars() < it.need) {
+            if (typeof showToast === "function") showToast("Cần " + it.need + " sao để mở khoá nhé!");
+            return;
+          }
+          const s = roomState();
+          s.equipped = (s.equipped === it.id) ? null : it.id;
+          saveState();
+          renderFinneyRoom();
+          if (typeof playChime === "function") playChime("correct");
+        });
+      });
+    }
+
+    function openFinneyRoom() {
+      renderFinneyRoom();
+      const m = document.getElementById("modal-finney-room");
+      if (!m) return;
+      m.classList.remove("hidden");
+      m.classList.add("flex");
+    }
+
+    function initExtraPanels() {
+      const pr = document.getElementById("btn-practice-review");
+      if (pr) pr.addEventListener("click", function () {
+        const ids = reviewCandidates().map(function (c) { return c.w.id; }).slice(0, 12);
+        if (ids.length) startReviewSession(ids);
+      });
+      const tp = document.getElementById("btn-toggle-preview");
+      if (tp) tp.addEventListener("click", function () {
+        const box = document.getElementById("parent-topic-preview");
+        const show = box.classList.contains("hidden");
+        box.classList.toggle("hidden", !show);
+        tp.textContent = show ? "Ẩn" : "Xem";
+      });
+      const ob = document.getElementById("btn-open-room");
+      if (ob) ob.addEventListener("click", openFinneyRoom);
+      const cb = document.getElementById("btn-close-room");
+      if (cb) cb.addEventListener("click", function () {
+        const m = document.getElementById("modal-finney-room");
+        m.classList.add("hidden");
+        m.classList.remove("flex");
+      });
+    }
 </script>
 
+  <div id="modal-finney-room" class="hidden fixed inset-0 z-[65] bg-slate-900/55 backdrop-blur-sm items-center justify-center p-4">
+    <div class="bg-white rounded-[2rem] p-5 max-w-lg w-full shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between mb-2">
+        <h2 class="font-display text-xl font-bold text-slate-800">🏠 Phòng của cô Finney</h2>
+        <button id="btn-close-room" type="button" class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600">✕</button>
+      </div>
+      <p class="text-xs text-slate-500 mb-3">Học giỏi để nhận ⭐ và mở khoá phụ kiện cho cô Finney nhé!</p>
+      <div class="relative mx-auto w-40 h-40 mb-2">
+        <img src="assets/finney/finney_idle.webp" alt="Finney" class="w-full h-full object-contain drop-shadow-lg" />
+        <span id="room-worn" class="absolute -top-2 left-1/2 -translate-x-1/2 text-4xl hidden"></span>
+      </div>
+      <p id="room-stars" class="text-center font-display font-bold text-amber-600 mb-3"></p>
+      <div id="room-items" class="grid grid-cols-3 gap-2.5"></div>
+    </div>
+  </div>
   <div id="age-gate" class="hidden fixed inset-0 z-[70] bg-sky-900/40 backdrop-blur-sm items-center justify-center p-4">
     <div class="bg-white rounded-3xl p-6 max-w-md w-full shadow-2xl text-center">
       <h2 class="font-display text-2xl font-bold text-slate-800 mb-1">Dành cho bố mẹ</h2>
