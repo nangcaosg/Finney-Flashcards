@@ -206,6 +206,19 @@
   </style>
 </head>
 <body class="antialiased selection:bg-amber-200 flex flex-col justify-center min-h-screen p-2.5 sm:p-4 lg:p-5 relative">
+  <!-- Shared SVG gradient definitions (single source; referenced via url(#finneyGrad) / url(#cardGrad)) -->
+  <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+    <defs>
+      <linearGradient id="finneyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#22d3ee"/>
+        <stop offset="100%" stop-color="#0284c7"/>
+      </linearGradient>
+      <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fbbf24"/>
+        <stop offset="100%" stop-color="#fb7185"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <!-- Playful Ambient Ocean Sky Bubbles (Zero distraction, pure storybook charm) -->
   <div class="pointer-events-none fixed inset-0 overflow-hidden z-0" aria-hidden="true">
     <div class="bubble-float absolute top-8 left-12 w-10 h-10 rounded-full bg-white/35"></div>
@@ -733,16 +746,7 @@
         <div class="flex items-center">
           
           <svg viewBox="0 0 460 92" class="h-14 sm:h-16 w-auto wordmark-shadow select-none" role="img" aria-label="Finney Flashcards">
-            <defs>
-              <linearGradient id="finneyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#22d3ee"/>
-                <stop offset="100%" stop-color="#0284c7"/>
-              </linearGradient>
-              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fbbf24"/>
-                <stop offset="100%" stop-color="#fb7185"/>
-              </linearGradient>
-            </defs>
+
             <!-- Sparkle stars -->
             <path d="M22 18 L25 27 L34 30 L25 33 L22 42 L19 33 L10 30 L19 27 Z" fill="#FFE074"/>
             <circle cx="436" cy="24" r="5" fill="#FFE074"/>
@@ -826,16 +830,7 @@
       <div class="relative z-10 flex items-center justify-between gap-3 px-4 sm:px-6 pt-3 sm:pt-4">
         
           <svg viewBox="0 0 460 92" class="h-14 sm:h-16 w-auto wordmark-shadow select-none" role="img" aria-label="Finney Flashcards">
-            <defs>
-              <linearGradient id="finneyGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stop-color="#22d3ee"/>
-                <stop offset="100%" stop-color="#0284c7"/>
-              </linearGradient>
-              <linearGradient id="cardGrad" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0%" stop-color="#fbbf24"/>
-                <stop offset="100%" stop-color="#fb7185"/>
-              </linearGradient>
-            </defs>
+
             <!-- Sparkle stars -->
             <path d="M22 18 L25 27 L34 30 L25 33 L22 42 L19 33 L10 30 L19 27 Z" fill="#FFE074"/>
             <circle cx="436" cy="24" r="5" fill="#FFE074"/>
