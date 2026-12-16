@@ -312,6 +312,7 @@
             <button type="button" data-lang="vi" class="finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition">VI</button>
             <button type="button" data-lang="both" class="finney-lang-btn px-2.5 py-0.5 rounded-full text-[11px] font-extrabold transition">EN+VI</button>
           </div>
+          <div id="learn-next-slot" class="w-full mt-2"></div>
         </div>
       </aside>
 
@@ -320,26 +321,13 @@
       <!-- =================================================================== -->
       <div class="md:col-span-8 lg:col-span-8 space-y-3.5">
         <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
-        <section id="view-home" class="space-y-2 lg:h-[calc(100dvh-230px)]">
-          <div class="grid grid-cols-3 gap-3 lg:h-full">
-            <div class="col-span-1 flex flex-col items-center justify-center gap-2 min-h-0">
-              <button id="btn-finney-home" type="button" class="relative w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 flex items-center justify-center hover:scale-105 active:scale-95 transition focus:outline-none" title="Phòng của cô Finney">
-                <img id="home-finney-img" src="assets/finney/finney_idle.webp" alt="Teacher Finney" class="w-full h-full object-contain finney-float drop-shadow-[0_10px_14px_rgba(14,116,144,0.22)]" />
-              </button>
-              <div class="relative bg-white rounded-2xl border-[3px] border-sky-200 px-3 py-2 shadow-md text-center">
-                <p class="font-display font-semibold text-xs sm:text-sm text-slate-800 leading-snug">Let's pick a topic!</p>
-              </div>
-              <div id="learn-next-slot" class="w-full"></div>
-            </div>
-            <div class="col-span-2 min-h-0 flex flex-col">
-              <div class="flex items-center justify-between gap-2 mb-1">
-                <h2 class="font-display text-base sm:text-lg font-bold text-slate-800">Chọn chủ đề</h2>
-                <button id="btn-open-room" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 border-b-[3px] border-amber-500 font-display font-bold text-[11px] text-amber-950">🏠 Phòng cô Finney</button>
-              </div>
-              <div id="topic-group-tabs" class="flex gap-1.5 overflow-x-auto pb-1 mb-2 shrink-0"></div>
-              <div id="topic-grid" class="grid grid-cols-3 grid-rows-2 gap-2 flex-1 min-h-0 overflow-hidden"></div>
-            </div>
+        <section id="view-home" class="lg:h-[calc(100dvh-230px)] flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <h2 class="font-display text-base sm:text-lg font-bold text-slate-800">Chọn chủ đề</h2>
+            <button id="btn-open-room" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 border-b-[3px] border-amber-500 font-display font-bold text-[11px] text-amber-950">🏠 Phòng cô Finney</button>
           </div>
+          <div id="topic-group-tabs" class="flex gap-1.5 overflow-x-auto pb-1 mb-2 pr-2 shrink-0"></div>
+          <div id="topic-grid" class="grid grid-cols-3 grid-rows-2 gap-2 flex-1 min-h-0 overflow-hidden"></div>
         </section>
 
         <!-- VIEW 1: FLASHCARDS -->
@@ -4373,8 +4361,18 @@
       });
 
       if (tab === "home") {
+        const bp = document.getElementById("finney-bubble-primary");
+        const bs = document.getElementById("finney-bubble-secondary");
+        if (bp) bp.textContent = "Let's pick a topic!";
+        if (bs) { bs.textContent = ""; bs.classList.add("hidden"); }
         renderHome();
       } else if (tab === "learn") {
+        const bp2 = document.getElementById("finney-bubble-primary");
+        const bs2 = document.getElementById("finney-bubble-secondary");
+        if (bp2 && bp2.textContent.trim() === "Let's pick a topic!") {
+          bp2.textContent = "Hi sweetie! Let's learn fun English words with Teacher Finney today!";
+          if (bs2) { bs2.textContent = "Chào con yêu! Hôm nay mình cùng học từ mới với cô Finney nhé!"; bs2.classList.remove("hidden"); }
+        }
         renderTopicPills();
         if (!sessionQueue.length) startLearnTopic(selectedTopic);
       } else if (tab === "games") {
@@ -4401,11 +4399,7 @@
     let selectedGroup = null;
 
     function renderHome() {
-      // Left column: Finney ignores here (tap opens her room), so no rewiring needed.
-      const img = document.getElementById("home-finney-img");
-      if (img) img.src = "assets/finney/finney_idle.webp";
-
-      // "▶ Học tiếp" is created by JS (same as before) but now sits in the left column.
+      // "▶ Học tiếp" is created by JS and sits under Finney in the shared left column.
       const slot = document.getElementById("learn-next-slot");
       const existingNext = document.getElementById("btn-learn-next");
       if (existingNext) existingNext.remove();
@@ -4435,7 +4429,7 @@
       if (tabs) {
         tabs.innerHTML = groups.map(g => {
           const on = g.id === selectedGroup;
-          return '<button type="button" data-group="' + g.id + '" class="shrink-0 px-3 py-1.5 rounded-full font-display font-bold text-xs transition ' +
+          return '<button type="button" data-group="' + g.id + '" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full font-display font-bold text-xs transition ' +
             (on ? 'bg-sky-500 text-white border-b-[3px] border-sky-700' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300') + '">' +
             g.icon + ' ' + g.nameEn + '</button>';
         }).join("");
@@ -4449,7 +4443,7 @@
         const topics = TOPICS.filter(t => t.group === selectedGroup);
         grid.innerHTML = topics.slice(0, 6).map(t => {
           const n = WORDS.filter(w => w.topicId === t.id).length;
-          return '<button type="button" data-topic="' + t.id + '" class="toy-btn rounded-2xl bg-white border-[3px] border-b-[6px] border-slate-200 p-2 flex flex-col items-center justify-center gap-0.5 hover:scale-[1.03] active:scale-95 transition overflow-hidden">' +
+          return '<button type="button" data-topic="' + t.id + '" class="toy-btn h-full rounded-2xl bg-white border-[3px] border-b-[6px] border-slate-200 p-1.5 flex flex-col items-center justify-center gap-0.5 hover:scale-[1.03] active:scale-95 transition overflow-hidden">' +
             '<span class="text-3xl sm:text-4xl leading-none">' + t.icon + '</span>' +
             '<span class="font-display font-bold text-[11px] sm:text-xs text-slate-700 text-center leading-tight">' + t.nameEn + '</span>' +
             '<span class="text-[10px] font-extrabold text-slate-400">' + n + ' từ</span></button>';
@@ -6034,8 +6028,6 @@
       });
       const ob = document.getElementById("btn-open-room");
       if (ob) ob.addEventListener("click", openFinneyRoom);
-      const fh = document.getElementById("btn-finney-home");
-      if (fh) fh.addEventListener("click", openFinneyRoom);
       const cb = document.getElementById("btn-close-room");
       if (cb) cb.addEventListener("click", function () {
         const m = document.getElementById("modal-finney-room");
