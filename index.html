@@ -452,6 +452,9 @@
               <button type="button" data-game="match_vi_en" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
                 🇻🇳 Match EN–VI
               </button>
+              <button type="button" data-game="shadow" id="game-mode-shadow" class="game-mode-btn hidden px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
+                🎤 Nhại theo
+              </button>
             </div>
             <div class="flex items-center gap-2">
               <span id="game-score-pill" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-display font-bold text-xs">0 / 4</span>
@@ -475,6 +478,46 @@
             <div id="board-match-pairs" class="hidden grid grid-cols-2 gap-3.5 sm:gap-5">
               <div id="match-col-left" class="space-y-2.5"></div>
               <div id="match-col-right" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Shadowing ("Nhại theo"): listen → repeat → on-device pitch compare -->
+            <div id="board-shadowing" class="hidden space-y-3.5">
+              <div class="text-center space-y-1">
+                <p id="shadow-sentence-en" class="font-display text-xl sm:text-2xl font-bold text-slate-800"></p>
+                <p id="shadow-sentence-vi" class="text-sm font-bold text-purple-600"></p>
+                <p id="shadow-best" class="hidden text-xs font-extrabold text-amber-600"></p>
+              </div>
+
+              <div id="shadow-actions" class="flex flex-wrap justify-center gap-2">
+                <button id="btn-shadow-listen" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-sm border-b-4 border-sky-700">🔊 Nghe mẫu</button>
+                <button id="btn-shadow-record" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700">🎤 Bé nhại</button>
+                <button id="btn-shadow-mom" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-700 font-display font-bold text-sm">👩 Mẹ thử</button>
+                <button id="btn-shadow-next" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-700 font-display font-bold text-sm">➡️ Câu khác</button>
+              </div>
+
+              <p id="shadow-status" class="min-h-[1.1rem] text-center text-xs font-bold text-slate-500"></p>
+
+              <div id="shadow-chart-wrap" class="hidden space-y-1.5">
+                <svg id="shadow-chart" viewBox="0 0 320 110" class="w-full max-w-lg mx-auto h-28 rounded-2xl bg-slate-50 border border-slate-200" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline id="shadow-line-model" fill="none" stroke="#0ea5e9" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
+                  <polyline id="shadow-line-kid" fill="none" stroke="#ec4899" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" points=""></polyline>
+                </svg>
+                <div class="flex justify-center gap-4 text-[11px] font-bold">
+                  <span class="text-sky-600">— Câu mẫu</span>
+                  <span class="text-pink-600" id="shadow-legend-kid">— Bé</span>
+                </div>
+              </div>
+
+              <div id="shadow-stars" class="hidden text-center font-display text-3xl leading-none"></div>
+
+              <div id="shadow-mom-result" class="hidden max-w-md mx-auto space-y-1">
+                <div class="flex items-center justify-between text-xs font-bold text-slate-600">
+                  <span>Độ giống với câu mẫu</span><span id="shadow-mom-pct"></span>
+                </div>
+                <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+                  <div id="shadow-mom-bar" class="h-full rounded-full bg-gradient-to-r from-rose-400 to-fuchsia-500 transition-all" style="width:0%"></div>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -688,6 +731,18 @@
                 <button id="btn-parent-preview-timeup" type="button" class="px-3.5 py-1.5 rounded-full bg-white hover:bg-amber-50 border border-amber-300 text-amber-800 text-xs font-extrabold transition">⏰ Xem thử Hết giờ</button>
               </div>
             </div>
+          </div>
+
+          <!-- Shadowing (on-device pronunciation practice) -->
+          <div class="bg-white rounded-3xl border-2 border-rose-100 p-4 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-display text-sm font-bold text-slate-800">🎤 Luyện nhại theo mẫu (Shadowing)</h3>
+                <p id="parent-shadow-status" class="text-xs text-slate-500">Chưa bật.</p>
+              </div>
+              <button id="btn-shadow-toggle" type="button" class="shrink-0 px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-xs border-b-4 border-rose-700">Bật</button>
+            </div>
+            <p class="text-xs text-slate-500 leading-relaxed">Bé nghe câu mẫu rồi nhại lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.</p>
           </div>
 
           <!-- Privacy & Credits -->
@@ -3996,6 +4051,585 @@
       }
     }
 
+    // =========================================================================
+    // 7b. SHADOWING — on-device pitch comparison (no external services)
+    // =========================================================================
+    // Tuning thresholds (edit here to recalibrate star ratings):
+    const SHADOW = {
+      DB_NAME: "finney_voice_v1",       // IndexedDB for kid/mom shadow clips
+      STORE: "clips",
+      MAX_CLIPS_PER_KID: 50,            // beyond this, oldest clip of the same sentence is dropped
+      REC_MAX_MS: 6000,                 // recording cap
+      COUNTDOWN_S: 3,                   // pre-record countdown
+      CONSENT_KEY: "finney_shadow_consent_v1",
+      MIN_HZ: 90, MAX_HZ: 500,          // autocorrelation search band (kid + mom voices)
+      FRAME_MS: 40,                     // pitch frame size
+      // Star thresholds on the blended similarity score (0..1). See
+      // shadowCompare() for the blend: 0.5·level + 0.25·slope + 0.25·rhythm.
+      STAR_3: 0.72,
+      STAR_2: 0.55
+    };
+
+    function shadowConsent() {
+      try { return localStorage.getItem(SHADOW.CONSENT_KEY) === "1"; } catch (e) { return false; }
+    }
+
+    // -- IndexedDB clips store -------------------------------------------------
+    let shadowDBPromise = null;
+    function openShadowDB() {
+      if (shadowDBPromise) return shadowDBPromise;
+      shadowDBPromise = new Promise((resolve, reject) => {
+        if (!("indexedDB" in window)) { reject(new Error("no-idb")); return; }
+        const req = indexedDB.open(SHADOW.DB_NAME, 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains(SHADOW.STORE)) {
+            const st = db.createObjectStore(SHADOW.STORE, { keyPath: "id" });
+            st.createIndex("who", "who");
+          }
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+      return shadowDBPromise;
+    }
+
+    async function shadowClipPut(clip) {
+      try {
+        const db = await openShadowDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(SHADOW.STORE, "readwrite");
+          const st = tx.objectStore(SHADOW.STORE);
+          st.put(clip);
+          // Cap per person: keep newest 50; evict oldest of the same sentence first.
+          const r = st.index("who").getAll(IDBKeyRange.only(clip.who));
+          r.onsuccess = () => {
+            const all = (r.result || []).sort((a, b) => a.createdAt - b.createdAt);
+            let excess = all.length - SHADOW.MAX_CLIPS_PER_KID;
+            if (excess > 0) {
+              const same = all.filter(c => c.id !== clip.id && c.wordId === clip.wordId && c.sentenceIndex === clip.sentenceIndex);
+              for (const c of same) { if (excess <= 0) break; st.delete(c.id); excess--; }
+              for (const c of all) { if (excess <= 0) break; if (c.id !== clip.id && !same.includes(c)) { st.delete(c.id); excess--; } }
+            }
+          };
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+        return true;
+      } catch (e) { return false; }
+    }
+
+    async function shadowClipsFor(wordId, sentenceIndex, who) {
+      try {
+        const db = await openShadowDB();
+        const all = await new Promise((resolve, reject) => {
+          const tx = db.transaction(SHADOW.STORE, "readonly");
+          const r = tx.objectStore(SHADOW.STORE).getAll();
+          r.onsuccess = () => resolve(r.result || []);
+          r.onerror = () => reject(r.error);
+        });
+        return all.filter(c => c.wordId === wordId && c.sentenceIndex === sentenceIndex && (!who || c.who === who))
+          .sort((a, b) => b.createdAt - a.createdAt);
+      } catch (e) { return []; }
+    }
+
+    async function shadowClipsClear() {
+      try {
+        const db = await openShadowDB();
+        await new Promise((resolve, reject) => {
+          const tx = db.transaction(SHADOW.STORE, "readwrite");
+          tx.objectStore(SHADOW.STORE).clear();
+          tx.oncomplete = resolve;
+          tx.onerror = () => reject(tx.error);
+        });
+      } catch (e) {}
+    }
+
+    // -- Pitch extraction: autocorrelation per frame ---------------------------
+    // Returns { hz[], durMs } for decoded recorded/model audio.
+    async function shadowPitchContour(arrayBuffer) {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      if (!AC) return null;
+      let buf;
+      try {
+        const ac = new AC();
+        buf = await ac.decodeAudioData(arrayBuffer.slice(0));
+        ac.close().catch(() => {});
+      } catch (e) { return null; }
+      // Resample to 16 kHz mono: pitch lives below 500 Hz, and this keeps the
+      // autocorrelation cheap enough to run on an iPad without a spinner.
+      if (OAC && buf.sampleRate > 16000) {
+        try {
+          const off = new OAC(1, Math.max(1, Math.ceil(buf.duration * 16000)), 16000);
+          const src = off.createBufferSource();
+          src.buffer = buf;
+          src.connect(off.destination);
+          src.start(0);
+          buf = await off.startRendering();
+        } catch (e) { /* keep the original buffer */ }
+      }
+      const mono = buf.getChannelData(0);
+      const sr = buf.sampleRate;
+      const frameLen = Math.max(128, Math.round(sr * SHADOW.FRAME_MS / 1000));
+      const hop = frameLen;
+      const minLag = Math.floor(sr / SHADOW.MAX_HZ);
+      const maxLag = Math.floor(sr / SHADOW.MIN_HZ);
+      // Global noise floor: frames below 10% of peak RMS are treated as silence.
+      const frames = [];
+      let peakRms = 0;
+      for (let f = 0; f + frameLen <= mono.length; f += hop) {
+        let s = 0;
+        for (let i = f; i < f + frameLen; i++) s += mono[i] * mono[i];
+        const r = Math.sqrt(s / frameLen);
+        if (r > peakRms) peakRms = r;
+        frames.push([f, r]);
+      }
+      const hz = [];
+      for (const [f, r] of frames) {
+        if (r < peakRms * 0.10) { hz.push(0); continue; } // silence
+        const frame = mono.subarray(f, f + frameLen);
+        let e0 = 0;
+        for (let i = 0; i < frameLen; i++) e0 += frame[i] * frame[i];
+        let bestLag = -1, bestCorr = 0;
+        for (let lag = minLag; lag <= maxLag && lag < frameLen; lag++) {
+          let corr = 0, e1 = 0;
+          for (let i = 0; i + lag < frameLen; i++) { corr += frame[i] * frame[i + lag]; e1 += frame[i + lag] * frame[i + lag]; }
+          const norm = corr / (Math.sqrt(e0 * e1) + 1e-9);
+          if (norm > bestCorr) { bestCorr = norm; bestLag = lag; }
+        }
+        hz.push(bestLag > 0 && bestCorr > 0.5 ? Math.round(sr / bestLag) : 0);
+      }
+      return { hz, durMs: Math.round(buf.duration * 1000) };
+    }
+
+    // -- DTW alignment over log-pitch, then similarity score -------------------
+    // Comparison happens on the *contour shape*, not the absolute octave:
+    // both contours are mean-removed log-pitch, so a child naturally singing
+    // higher/lower than the model still matches. Similarity blends three
+    // signals: level (DTW over pitch), slope (rise/fall of the tune), rhythm
+    // (total duration closeness).
+    function shadowCompare(model, kid) {
+      if (!model || !kid) return null;
+      const meanOf = hz => {
+        const vs = hz.filter(v => v > 0);
+        return vs.length ? vs.reduce((a, b) => a + Math.log(b), 0) / vs.length : null;
+      };
+      const mA = meanOf(model.hz), mB = meanOf(kid.hz);
+      if (mA === null || mB === null) return null;
+      const A = model.hz.map(v => v > 0 ? Math.log(v) - mA : null);
+      const B = kid.hz.map(v => v > 0 ? Math.log(v) - mB : null);
+      const n = A.length, m = B.length;
+      if (!n || !m) return null;
+      const INF = 1e9;
+      const dsemis = (a, b) => Math.abs(a - b) / Math.log(2); // distance in octaves
+      const cost = (a, b) => (a === null || b === null) ? 0.9 : Math.min(dsemis(a, b), 1.2);
+      const D = Array.from({ length: n + 1 }, () => new Float64Array(m + 1).fill(INF));
+      D[0][0] = 0;
+      for (let i = 1; i <= n; i++)
+        for (let j = 1; j <= m; j++)
+          D[i][j] = cost(A[i - 1], B[j - 1]) + Math.min(D[i - 1][j], D[i][j - 1], D[i - 1][j - 1]);
+      // Path-averaged level similarity (backtrack from the end).
+      let i = n, j = m, steps = 0, sum = 0;
+      while (i > 0 && j > 0) {
+        const a = A[i - 1], b = B[j - 1];
+        const sim = (a === null || b === null) ? 0.25 : Math.max(0, 1 - dsemis(a, b) / 0.6);
+        sum += sim;
+        steps++;
+        const mn = Math.min(D[i - 1][j - 1], D[i - 1][j], D[i][j - 1]);
+        if (mn === D[i - 1][j - 1]) { i--; j--; }
+        else if (mn === D[i - 1][j]) { i--; }
+        else { j--; }
+      }
+      const melody = steps ? sum / steps : 0;
+      // Slope similarity: rise/fall of the tune, resampled to 64 points each.
+      const slope = (arr, k) => {
+        const out = [];
+        for (let x = 0; x < arr.length; x++) {
+          const a = arr[Math.max(0, x - k)], b = arr[Math.min(arr.length - 1, x + k)];
+          out.push((a !== null && b !== null) ? (b - a) : null);
+        }
+        return out;
+      };
+      const resample = (arr) => {
+        const N = 64, out = [];
+        for (let x = 0; x < N; x++) {
+          const p = x / (N - 1) * (arr.length - 1);
+          const lo = Math.floor(p), hi = Math.min(arr.length - 1, lo + 1), f = p - lo;
+          const v0 = arr[lo], v1 = arr[hi];
+          out.push((v0 === null || v1 === null) ? null : v0 * (1 - f) + v1 * f);
+        }
+        return out;
+      };
+      const RA = resample(slope(A, 4)), RB = resample(slope(B, 4));
+      let cnt = 0, ssum = 0;
+      for (let x = 0; x < 64; x++) {
+        const a = RA[x], b = RB[x];
+        if (a === null || b === null) continue;
+        cnt++;
+        ssum += Math.max(0, 1 - Math.abs(a - b) / Math.log(2));
+      }
+      const slopeSim = cnt ? ssum / cnt : 0;
+      // Rhythm: closeness of the spoken durations (2x off → 0).
+      const durA = model.durMs || 1, durB = kid.durMs || 1;
+      const rhythm = Math.max(0, 1 - Math.abs(Math.log(durB / durA)) / Math.log(2));
+      const similarity = 0.5 * melody + 0.25 * slopeSim + 0.25 * rhythm;
+      return {
+        similarity: Math.round(similarity * 100) / 100,
+        melody: Math.round(melody * 100) / 100,
+        rhythm: Math.round(rhythm * 100) / 100
+      };
+    }
+
+    function shadowStars(sim) {
+      if (sim >= SHADOW.STAR_3) return 3;
+      if (sim >= SHADOW.STAR_2) return 2;
+      return 1;
+    }
+
+    function shadowChart(model, kid, modelEl, kidEl) {
+      // Normalize time to 0..320 and pitch to 5..100 for both contours.
+      const draw = (contour, el) => {
+        const hz = contour && contour.hz ? contour.hz : [];
+        const voiced = hz.filter(v => v > 0);
+        if (!voiced.length) { el.setAttribute("points", ""); return; }
+        const lo = Math.min(...voiced), hi = Math.max(...voiced);
+        const span = Math.max(40, hi - lo);
+        const runs = [];
+        let cur = [];
+        let lastIdx = -2;
+        hz.forEach((v, idx) => {
+          if (v > 0) {
+            if (idx !== lastIdx + 1 && cur.length) { runs.push(cur); cur = []; }
+            const x = (idx / Math.max(1, hz.length - 1)) * 320;
+            const y = 100 - ((v - lo) / span) * 85 - 5;
+            cur.push(`${x.toFixed(1)},${y.toFixed(1)}`);
+            lastIdx = idx;
+          }
+        });
+        if (cur.length) runs.push(cur);
+        el.setAttribute("points", runs.map(r => r.join(" ")).join(" "));
+      };
+      draw(model, modelEl);
+      draw(kid, kidEl);
+    }
+
+    function shadowCheerFor(stars) {
+      // Encouraging at every level — never a scold.
+      if (stars === 3) return { mood: "celebrate", chime: "celebrate", text: "Tuyệt vời! Con nhại chuẩn lắm!" };
+      if (stars === 2) return { mood: "correct", chime: "correct", text: "Giỏi quá! Gần giống câu mẫu rồi đó con!" };
+      return { mood: "welcome", chime: "correct", text: "Cố lên nha con! Mình nghe lại rồi nhại tiếp nhé!" };
+    }
+
+    // -- Recording (mic opened on the tap itself; iOS Safari safe) -------------
+    let shadowStream = null, shadowRecorder = null, shadowChunks = [];
+
+    async function shadowAcquireStream() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) throw new Error("no-mic");
+      if (!window.MediaRecorder) throw new Error("no-recorder");
+      // Must be called synchronously from a user gesture on iOS Safari.
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      shadowStream = stream;
+      shadowChunks = [];
+      if (!shadowStream.getTracks().some(t => t.readyState === "live")) throw new Error("mic-dead");
+      return stream;
+    }
+
+    function shadowBeginRecorder() {
+      shadowRecorder = new MediaRecorder(shadowStream);
+      shadowRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) shadowChunks.push(e.data); };
+      shadowRecorder.start();
+      return shadowRecorder;
+    }
+
+    function shadowDropStream() {
+      if (shadowStream) { try { shadowStream.getTracks().forEach(t => t.stop()); } catch (e) {} }
+      shadowStream = null;
+    }
+
+    function shadowRecordStop() {
+      return new Promise((resolve) => {
+        if (!shadowRecorder || shadowRecorder.state !== "recording") { shadowDropStream(); resolve(null); return; }
+        const rec = shadowRecorder;
+        rec.onstop = () => {
+          shadowDropStream();
+          resolve({ blob: new Blob(shadowChunks, { type: rec.mimeType || "audio/webm" }), type: rec.mimeType || "audio/webm" });
+        };
+        rec.stop();
+      });
+    }
+
+    // -- Shadowing UI state ----------------------------------------------------
+    let shadowQueue = [];
+    let shadowIdx = 0;
+    let shadowRecordingWho = null;
+    let shadowStopTimer = null;
+    const shadowModelCache = new Map(); // audio path -> { hz, durMs }
+    let shadowMicDenied = false;
+
+    function shadowSentences() {
+      // Reuse the age filter (WORDS is already level-filtered) and dedupe.
+      const out = [];
+      for (const w of WORDS) {
+        const seenSent = new Set();
+        (SENTENCES_BY_ID[w.id] || []).forEach((s, i) => {
+          const key = String(s.en || "").trim().toLowerCase();
+          if (!key || seenSent.has(key)) return;
+          if (!s.audio) return; // no model audio → not shadowable
+          seenSent.add(key);
+          out.push({ word: w, sentence: s, sentenceIndex: i });
+        });
+      }
+      return out;
+    }
+
+    function shadowStyling() {
+      document.querySelectorAll(".game-mode-btn").forEach(btn => {
+        const active = btn.dataset.game === "shadow" && currentGameMode === "shadow";
+        btn.className = "game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
+          active ? "bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm" : "bg-white border-2 border-purple-200 text-slate-700 hover:border-purple-400"
+        ) + (btn.dataset.game === "shadow" && !shadowConsent() ? " hidden" : "");
+      });
+    }
+
+    function startShadowing() {
+      currentGameMode = "shadow";
+      shadowStyling();
+      document.getElementById("board-listen-pick").classList.add("hidden");
+      document.getElementById("board-match-pairs").classList.add("hidden");
+      document.getElementById("board-shadowing").classList.remove("hidden");
+      document.getElementById("game-score-pill").textContent = "🎤";
+      document.getElementById("btn-new-game-round").classList.add("hidden");
+      shadowQueue = shuffle(shadowSentences());
+      shadowIdx = 0;
+      renderShadowing();
+    }
+
+    function renderShadowing() {
+      const enEl = document.getElementById("shadow-sentence-en");
+      const viEl = document.getElementById("shadow-sentence-vi");
+      const bestEl = document.getElementById("shadow-best");
+      if (!shadowQueue.length) {
+        enEl.textContent = "Chưa có câu mẫu có âm thanh cho độ tuổi này.";
+        viEl.textContent = "";
+        bestEl.classList.add("hidden");
+        document.getElementById("shadow-actions").classList.add("hidden");
+        return;
+      }
+      document.getElementById("shadow-actions").classList.remove("hidden");
+      if (shadowIdx >= shadowQueue.length) shadowIdx = 0;
+      const item = shadowQueue[shadowIdx];
+      const lang = state.finneyVoiceLang;
+      if (lang === "vi") { enEl.textContent = item.sentence.vi; viEl.textContent = ""; }
+      else { enEl.textContent = item.sentence.en; viEl.textContent = lang === "en" ? "" : item.sentence.vi; }
+      document.getElementById("shadow-status").textContent = "Bấm 🔊 nghe mẫu, rồi bấm 🎤 để nhại nhé!";
+      document.getElementById("shadow-stars").classList.add("hidden");
+      document.getElementById("shadow-chart-wrap").classList.add("hidden");
+      document.getElementById("shadow-mom-result").classList.add("hidden");
+      document.getElementById("shadow-legend-kid").textContent = "— Bé";
+      bestEl.classList.add("hidden");
+      shadowClipsFor(item.word.id, item.sentenceIndex, "kid").then(clips => {
+        const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
+        if (best) {
+          bestEl.textContent = `Tốt nhất của con: ${"⭐".repeat(best.stars)}`;
+          bestEl.classList.remove("hidden");
+        }
+      });
+    }
+
+    function shadowPlayModel() {
+      const item = shadowQueue[shadowIdx];
+      if (!item) return;
+      playSentenceAudio(item.sentence.audio);
+    }
+
+    async function shadowFinishRecording(statusEl) {
+      if (shadowStopTimer) { clearTimeout(shadowStopTimer); shadowStopTimer = null; }
+      const who = shadowRecordingWho || "kid";
+      shadowRecordingWho = null;
+      const rec = await shadowRecordStop();
+      if (!rec || !rec.blob.size) { statusEl.textContent = "Chưa ghi được âm thanh — thử lại nhé!"; return; }
+      statusEl.textContent = "Đang phân tích ngay trên máy…";
+      try {
+        const item = shadowQueue[shadowIdx];
+        if (!item) return;
+        const kid = await shadowPitchContour(await rec.blob.arrayBuffer());
+        if (!item._modelContour) {
+          const cacheKey = item.sentence.audio;
+          if (shadowModelCache.has(cacheKey)) item._modelContour = shadowModelCache.get(cacheKey);
+          else {
+            const mab = await (await fetch(item.sentence.audio)).arrayBuffer();
+            item._modelContour = await shadowPitchContour(mab);
+            if (item._modelContour) shadowModelCache.set(cacheKey, item._modelContour);
+          }
+        }
+        const model = item._modelContour;
+        if (!kid || !kid.hz.some(v => v > 0)) {
+          statusEl.textContent = `Chưa nghe rõ giọng ${who === "mom" ? "mẹ" : "bé"} — bấm lại thử nha!`;
+          return;
+        }
+        if (!model) { statusEl.textContent = "Không phân tích được câu mẫu — thử câu khác nhé!"; return; }
+
+        document.getElementById("shadow-chart-wrap").classList.remove("hidden");
+        shadowChart(model, kid,
+          document.getElementById("shadow-line-model"),
+          document.getElementById("shadow-line-kid"));
+
+        if (who === "mom") {
+          const cmp = shadowCompare(model, kid);
+          document.getElementById("shadow-mom-result").classList.remove("hidden");
+          document.getElementById("shadow-legend-kid").textContent = "— Mẹ";
+          if (cmp) {
+            document.getElementById("shadow-mom-pct").textContent = Math.round(cmp.similarity * 100) + "%";
+            document.getElementById("shadow-mom-bar").style.width = Math.round(cmp.similarity * 100) + "%";
+          }
+          await shadowClipPut({
+            id: `${item.word.id}_${item.sentenceIndex}_mom_${Date.now()}`,
+            wordId: item.word.id, sentenceIndex: item.sentenceIndex, who: "mom",
+            createdAt: Date.now(), pitchContour: kid, stars: null, blob: rec.blob, mime: rec.type
+          });
+          statusEl.textContent = "Đã lưu giọng của mẹ cho câu này! 👩";
+          return;
+        }
+
+        // Kid flow: score → stars → cheer → save (no raw audio kept).
+        const cmp = shadowCompare(model, kid);
+        const stars = cmp ? shadowStars(cmp.similarity) : 1;
+        const starsEl = document.getElementById("shadow-stars");
+        starsEl.textContent = "⭐".repeat(stars) + "☆".repeat(3 - stars);
+        starsEl.classList.remove("hidden");
+        const cheer = shadowCheerFor(stars);
+        statusEl.textContent = "";
+        setFinney(cheer.mood, true);
+        const pEl = document.getElementById("finney-bubble-primary");
+        if (pEl) pEl.textContent = cheer.text;
+        playChime(cheer.chime);
+        await shadowClipPut({
+          id: `${item.word.id}_${item.sentenceIndex}_kid_${Date.now()}`,
+          wordId: item.word.id, sentenceIndex: item.sentenceIndex, who: "kid",
+          createdAt: Date.now(), pitchContour: kid, stars, blob: null, mime: rec.type
+        });
+        paintShadowBest(item);
+      } catch (e) {
+        statusEl.textContent = "Có lỗi nhỏ khi phân tích — thử lại nha!";
+      }
+    }
+
+    function paintShadowBest(item) {
+      shadowClipsFor(item.word.id, item.sentenceIndex, "kid").then(clips => {
+        const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
+        const bestEl = document.getElementById("shadow-best");
+        if (best) {
+          bestEl.textContent = `Tốt nhất của con: ${"⭐".repeat(best.stars)}`;
+          bestEl.classList.remove("hidden");
+        }
+      });
+    }
+
+    let shadowPending = false;
+    let shadowPendingTimer = null;
+
+    async function shadowDoRecord(who, statusEl) {
+      if (!shadowConsent() || !shadowQueue.length) return;
+      // Tap while recording = stop early.
+      if (shadowRecorder && shadowRecorder.state === "recording") {
+        await shadowFinishRecording(statusEl);
+        return;
+      }
+      // Tap during the countdown = cancel and release the mic.
+      if (shadowPending) {
+        clearInterval(shadowPendingTimer);
+        shadowPendingTimer = null;
+        shadowPending = false;
+        shadowDropStream();
+        statusEl.textContent = "Đã huỷ — bấm 🎤 khi sẵn sàng nhé!";
+        return;
+      }
+      const item = shadowQueue[shadowIdx];
+      // Open the mic right on the tap (iOS Safari only allows this from a gesture).
+      try {
+        await shadowAcquireStream();
+        shadowMicDenied = false;
+      } catch (e) {
+        shadowMicDenied = true;
+        refreshShadowUI();
+        statusEl.textContent = "🎤 Micro chưa mở được. Bố mẹ kiểm tra quyền micro nhé!";
+        return;
+      }
+      shadowRecordingWho = who;
+      shadowPending = true;
+      let left = SHADOW.COUNTDOWN_S;
+      statusEl.textContent = `Chuẩn bị… ${left}`;
+      shadowPendingTimer = setInterval(() => {
+        left--;
+        if (left > 0) { statusEl.textContent = `Chuẩn bị… ${left}`; return; }
+        clearInterval(shadowPendingTimer);
+        shadowPendingTimer = null;
+        shadowPending = false;
+        if (!item || shadowQueue[shadowIdx] !== item) { shadowRecordingWho = null; shadowDropStream(); return; }
+        shadowBeginRecorder();
+        statusEl.textContent = `🎙️ Nói đi! Tối đa ${SHADOW.REC_MAX_MS / 1000} giây…`;
+        shadowStopTimer = setTimeout(() => shadowFinishRecording(statusEl), SHADOW.REC_MAX_MS);
+      }, 1000);
+    }
+
+    function refreshShadowUI() {
+      const btnToggle = document.getElementById("btn-shadow-toggle");
+      const statusEl = document.getElementById("parent-shadow-status");
+      const modeBtn = document.getElementById("game-mode-shadow");
+      const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+      const consent = shadowConsent();
+      if (consent && supported && !shadowMicDenied) {
+        modeBtn.classList.remove("hidden");
+        btnToggle.textContent = "Tắt";
+        statusEl.textContent = "Đang bật — bé có thể chọn 🎤 Nhại theo ở mục chơi.";
+      } else if (consent && supported && shadowMicDenied) {
+        // Mic permission was refused: hide the mode quietly, explain to parents.
+        modeBtn.classList.add("hidden");
+        btnToggle.textContent = "Tắt";
+        statusEl.textContent = "Micro đang bị chặn. Cấp quyền micro trong Cài đặt trình duyệt, rồi Tắt → Bật lại.";
+        if (currentGameMode === "shadow") startGame("listen_pick");
+      } else {
+        modeBtn.classList.add("hidden");
+        btnToggle.textContent = "Bật";
+        statusEl.textContent = consent
+          ? "Thiết bị không hỗ trợ ghi âm — chế độ nhại đang ẩn."
+          : "Chưa bật. Bấm Bật để mở cho bé (cần quyền micro, âm thanh chỉ ở trên máy).";
+        if (currentGameMode === "shadow") startGame("listen_pick");
+      }
+    }
+
+    function initShadowing() {
+      refreshShadowUI();
+      if (initShadowing._wired) return;
+      initShadowing._wired = true;
+
+      document.getElementById("btn-shadow-toggle").addEventListener("click", () => {
+        if (shadowConsent()) {
+          try { localStorage.removeItem(SHADOW.CONSENT_KEY); } catch (e) {}
+          refreshShadowUI();
+          if (currentGameMode === "shadow") startGame("listen_pick");
+          showToast("Đã tắt chế độ Nhại theo.");
+          return;
+        }
+        openParentalGate(() => {
+          try { localStorage.setItem(SHADOW.CONSENT_KEY, "1"); } catch (e) {}
+          refreshShadowUI();
+          showToast("🎤 Đã bật Nhại theo. Âm thanh chỉ lưu trên máy này, không gửi đi đâu.");
+        });
+      });
+
+      document.getElementById("btn-shadow-listen").addEventListener("click", shadowPlayModel);
+      document.getElementById("btn-shadow-record").addEventListener("click", () =>
+        shadowDoRecord("kid", document.getElementById("shadow-status")));
+      document.getElementById("btn-shadow-mom").addEventListener("click", () =>
+        shadowDoRecord("mom", document.getElementById("shadow-status")));
+      document.getElementById("btn-shadow-next").addEventListener("click", () => {
+        shadowIdx += 1;
+        renderShadowing();
+      });
+    }
+
     let state = loadState();
     migrateVoicesToIDB();
     let currentTab = "learn";
@@ -4377,6 +5011,7 @@
         startQuiz();
       } else if (tab === "parent") {
         renderParent();
+        refreshShadowUI();
       }
     }
 
@@ -4665,8 +5300,14 @@
         const active = btn.dataset.game === mode;
         btn.className = "game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
           active ? "bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm" : "bg-white border-2 border-purple-200 text-slate-700 hover:border-purple-400"
-        );
+        ) + (btn.dataset.game === "shadow" && !shadowConsent() ? " hidden" : "");
       });
+
+      // Shadowing has its own board and flow.
+      if (mode === "shadow") { startShadowing(); return; }
+      document.getElementById("board-shadowing").classList.add("hidden");
+      document.getElementById("game-score-pill").classList.remove("hidden");
+      document.getElementById("btn-new-game-round").classList.remove("hidden");
 
       gamePairs = shuffle(WORDS).slice(0, 4);
       const isListenPick = mode === "listen_pick";
@@ -5293,8 +5934,24 @@
       });
 
       document.getElementById("history-filter-select").addEventListener("change", renderHistoryTable);
-      document.getElementById("btn-export-data").addEventListener("click", () => {
-        const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+      document.getElementById("btn-export-data").addEventListener("click", async () => {
+        // Metadata only — never export audio blobs or pitch arrays verbatim.
+        let shadowMeta = [];
+        try {
+          const db = await openShadowDB();
+          const all = await new Promise((resolve, reject) => {
+            const tx = db.transaction(SHADOW.STORE, "readonly");
+            const r = tx.objectStore(SHADOW.STORE).getAll();
+            r.onsuccess = () => resolve(r.result || []);
+            r.onerror = () => reject(r.error);
+          });
+          shadowMeta = all.map(c => ({
+            who: c.who, wordId: c.wordId, sentenceIndex: c.sentenceIndex,
+            createdAt: c.createdAt, stars: c.stars
+          }));
+        } catch (e) {}
+        const payload = { ...state, shadowClips: shadowMeta };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url; a.download = "finney-flashcards-backup.json";
@@ -5308,12 +5965,16 @@
         state = defaultState();
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         voiceClear(); // also erase Mom's voice recordings from IndexedDB
+        shadowClipsClear(); // and all shadowing clips (finney_voice_v1/clips)
+        try { localStorage.removeItem(SHADOW.CONSENT_KEY); } catch (e) {}
         modal.classList.add("hidden"); modal.classList.remove("flex");
         updateHeader(); renderParent();
+        initShadowing();
         showToast("All family data deleted!");
       });
 
       initExtraPanels();
+      initShadowing();
       initMommyTimerFeature();
       restoreTimer();
       setupAgeGate();
