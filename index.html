@@ -178,10 +178,10 @@
     html, body { max-width: 100%; overflow-x: hidden; }
     body { min-height: 100vh; min-height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
     img, svg, canvas, video { max-width: 100%; height: auto; }
-    #home-topic-grid { max-width: 100%; }
-    #home-topic-grid .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    #topic-grid { max-width: 100%; }
+    #topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     @media (min-width: 640px) {
-      #home-topic-grid .grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      #topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
     }
     .toy-btn, button { max-width: 100%; }
     .flex > * { min-width: 0; }
@@ -320,13 +320,26 @@
       <!-- =================================================================== -->
       <div class="md:col-span-8 lg:col-span-8 space-y-3.5">
         <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
-        <section id="view-home" class="space-y-4">
-          <div id="home-greeting" class="text-center"></div>
-          <div id="reward-shelf" class="space-y-3"></div>
-          <div class="flex justify-center">
-            <button id="btn-open-room" type="button" class="toy-btn px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-amber-200 border-b-4 border-amber-500 font-display font-bold text-amber-950 flex items-center gap-2">🏠 Phòng của cô Finney</button>
+        <section id="view-home" class="space-y-2 lg:h-[calc(100dvh-230px)]">
+          <div class="grid grid-cols-3 gap-3 lg:h-full">
+            <div class="col-span-1 flex flex-col items-center justify-center gap-2 min-h-0">
+              <button id="btn-finney-home" type="button" class="relative w-24 h-24 sm:w-32 sm:h-32 lg:w-40 lg:h-40 flex items-center justify-center hover:scale-105 active:scale-95 transition focus:outline-none" title="Phòng của cô Finney">
+                <img id="home-finney-img" src="assets/finney/finney_idle.webp" alt="Teacher Finney" class="w-full h-full object-contain finney-float drop-shadow-[0_10px_14px_rgba(14,116,144,0.22)]" />
+              </button>
+              <div class="relative bg-white rounded-2xl border-[3px] border-sky-200 px-3 py-2 shadow-md text-center">
+                <p class="font-display font-semibold text-xs sm:text-sm text-slate-800 leading-snug">Let's pick a topic!</p>
+              </div>
+              <div id="learn-next-slot" class="w-full"></div>
+            </div>
+            <div class="col-span-2 min-h-0 flex flex-col">
+              <div class="flex items-center justify-between gap-2 mb-1">
+                <h2 class="font-display text-base sm:text-lg font-bold text-slate-800">Chọn chủ đề</h2>
+                <button id="btn-open-room" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 border-b-[3px] border-amber-500 font-display font-bold text-[11px] text-amber-950">🏠 Phòng cô Finney</button>
+              </div>
+              <div id="topic-group-tabs" class="flex gap-1.5 overflow-x-auto pb-1 mb-2 shrink-0"></div>
+              <div id="topic-grid" class="grid grid-cols-3 grid-rows-2 gap-2 flex-1 min-h-0 overflow-hidden"></div>
+            </div>
           </div>
-          <div id="home-topic-grid" class="space-y-5"></div>
         </section>
 
         <!-- VIEW 1: FLASHCARDS -->
@@ -974,47 +987,58 @@
       }
     };
 
+    // Explicit topic -> group mapping (groups of at most 6 topics).
     const TOPIC_GROUPS = [
-      { id: "new", nameEn: "New", icon: "✨" },
-      { id: "everyday", nameEn: "Everyday Life", icon: "🧺" },
-      { id: "world", nameEn: "Around Me", icon: "🌍" },
-      { id: "me", nameEn: "All About Me", icon: "🙋" }
+      { id: "new", nameEn: "Mới biết", icon: "✨" },
+      { id: "school", nameEn: "Trường học", icon: "🎒" },
+      { id: "daily", nameEn: "Ăn uống", icon: "🍎" },
+      { id: "homelife", nameEn: "Nhà của bé", icon: "🏠" },
+      { id: "world", nameEn: "Quanh bé", icon: "🌍" },
+      { id: "extra", nameEn: "Khám phá", icon: "🧭" }
     ];
+    const TOPIC_GROUP_MAP = {
+      new: ["sea_animals", "wild_animals", "bugs", "weather", "music", "actions"],
+      school: ["greetings", "classroom_commands", "school", "sports", "places", "time_of_day"],
+      daily: ["food", "fruit", "vegetables", "drinks", "daily_routine", "clothes"],
+      homelife: ["home", "family", "toys", "body", "feelings", "describing_words"],
+      world: ["animals", "nature", "vehicles", "colors", "shapes", "numbers"],
+      extra: ["jobs", "hobbies", "where_things_are"]
+    };
 
     const TOPICS_ALL = [
-      { id: "food", nameEn: "Food", icon: "🍎", group: "everyday", activeCls: "bg-rose-500 border-rose-700 text-white" },
-      { id: "fruit", nameEn: "Fruit", icon: "🍓", group: "everyday", activeCls: "bg-red-500 border-red-700 text-white" },
-      { id: "vegetables", nameEn: "Vegetables", icon: "🥕", group: "everyday", activeCls: "bg-lime-500 border-lime-700 text-white" },
-      { id: "drinks", nameEn: "Drinks", icon: "🥤", group: "everyday", activeCls: "bg-cyan-500 border-cyan-700 text-white" },
-      { id: "clothes", nameEn: "Clothes", icon: "👕", group: "everyday", activeCls: "bg-indigo-500 border-indigo-700 text-white" },
-      { id: "home", nameEn: "Home", icon: "🏠", group: "everyday", activeCls: "bg-emerald-500 border-emerald-700 text-white" },
-      { id: "family", nameEn: "Family", icon: "👨‍👩‍👧", group: "everyday", activeCls: "bg-purple-500 border-purple-700 text-white" },
-      { id: "toys", nameEn: "Toys", icon: "🧸", group: "everyday", activeCls: "bg-pink-500 border-pink-700 text-white" },
+      { id: "food", nameEn: "Food", icon: "🍎", group: "daily", activeCls: "bg-rose-500 border-rose-700 text-white" },
+      { id: "fruit", nameEn: "Fruit", icon: "🍓", group: "daily", activeCls: "bg-red-500 border-red-700 text-white" },
+      { id: "vegetables", nameEn: "Vegetables", icon: "🥕", group: "daily", activeCls: "bg-lime-500 border-lime-700 text-white" },
+      { id: "drinks", nameEn: "Drinks", icon: "🥤", group: "daily", activeCls: "bg-cyan-500 border-cyan-700 text-white" },
+      { id: "clothes", nameEn: "Clothes", icon: "👕", group: "daily", activeCls: "bg-indigo-500 border-indigo-700 text-white" },
+      { id: "home", nameEn: "Home", icon: "🏠", group: "homelife", activeCls: "bg-emerald-500 border-emerald-700 text-white" },
+      { id: "family", nameEn: "Family", icon: "👨‍👩‍👧", group: "homelife", activeCls: "bg-purple-500 border-purple-700 text-white" },
+      { id: "toys", nameEn: "Toys", icon: "🧸", group: "homelife", activeCls: "bg-pink-500 border-pink-700 text-white" },
       { id: "animals", nameEn: "Animals", icon: "🐾", group: "world", activeCls: "bg-amber-500 border-amber-700 text-white" },
       { id: "nature", nameEn: "Nature", icon: "🌤️", group: "world", activeCls: "bg-teal-500 border-teal-700 text-white" },
       { id: "vehicles", nameEn: "Vehicles", icon: "🚗", group: "world", activeCls: "bg-fuchsia-500 border-fuchsia-700 text-white" },
       { id: "colors", nameEn: "Colors", icon: "🎨", group: "world", activeCls: "bg-sky-500 border-sky-700 text-white" },
       { id: "shapes", nameEn: "Shapes", icon: "🔷", group: "world", activeCls: "bg-blue-500 border-blue-700 text-white" },
       { id: "numbers", nameEn: "Numbers", icon: "🔢", group: "world", activeCls: "bg-violet-500 border-violet-700 text-white" },
-      { id: "body", nameEn: "My Body", icon: "🖐️", group: "me", activeCls: "bg-orange-500 border-orange-700 text-white" },
-      { id: "feelings", nameEn: "Feelings", icon: "😊", group: "me", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
-      { id: "school", nameEn: "School", icon: "🎒", group: "me", activeCls: "bg-slate-500 border-slate-700 text-white" },
+      { id: "body", nameEn: "My Body", icon: "🖐️", group: "homelife", activeCls: "bg-orange-500 border-orange-700 text-white" },
+      { id: "feelings", nameEn: "Feelings", icon: "😊", group: "homelife", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
+      { id: "school", nameEn: "School", icon: "🎒", group: "school", activeCls: "bg-slate-500 border-slate-700 text-white" },
       { id: "sea_animals", nameEn: "Sea animals", icon: "🐠", group: "new", activeCls: "bg-cyan-600 border-cyan-800 text-white" },
       { id: "music", nameEn: "Music", icon: "🎵", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
       { id: "actions", nameEn: "Actions", icon: "🏃", group: "new", activeCls: "bg-orange-600 border-orange-800 text-white" },
-      { id: "daily_routine", nameEn: "Daily routine", icon: "⏰", group: "new", activeCls: "bg-blue-600 border-blue-800 text-white" },
+      { id: "daily_routine", nameEn: "Daily routine", icon: "⏰", group: "daily", activeCls: "bg-blue-600 border-blue-800 text-white" },
       { id: "wild_animals", nameEn: "Wild animals", icon: "🦁", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" },
       { id: "weather", nameEn: "Weather", icon: "🌦️", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "jobs", nameEn: "Jobs", icon: "👷", group: "new", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "jobs", nameEn: "Jobs", icon: "👷", group: "extra", activeCls: "bg-rose-600 border-rose-800 text-white" },
       { id: "bugs", nameEn: "Bugs", icon: "🐞", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "greetings", nameEn: "Greetings", icon: "👋", group: "new", activeCls: "bg-amber-600 border-amber-800 text-white" },
-      { id: "classroom_commands", nameEn: "Classroom commands", icon: "📢", group: "new", activeCls: "bg-sky-600 border-sky-800 text-white" },
-      { id: "sports", nameEn: "Sports", icon: "⚽", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "hobbies", nameEn: "Hobbies", icon: "🎨", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
-      { id: "places", nameEn: "Places", icon: "📍", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "time_of_day", nameEn: "Time of day", icon: "🕒", group: "new", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
-      { id: "describing_words", nameEn: "Describing words", icon: "✨", group: "new", activeCls: "bg-rose-600 border-rose-800 text-white" },
-      { id: "where_things_are", nameEn: "Where things are", icon: "⬅️", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" }
+      { id: "greetings", nameEn: "Greetings", icon: "👋", group: "school", activeCls: "bg-amber-600 border-amber-800 text-white" },
+      { id: "classroom_commands", nameEn: "Classroom commands", icon: "📢", group: "school", activeCls: "bg-sky-600 border-sky-800 text-white" },
+      { id: "sports", nameEn: "Sports", icon: "⚽", group: "school", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
+      { id: "hobbies", nameEn: "Hobbies", icon: "🎨", group: "extra", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
+      { id: "places", nameEn: "Places", icon: "📍", group: "school", activeCls: "bg-teal-600 border-teal-800 text-white" },
+      { id: "time_of_day", nameEn: "Time of day", icon: "🕒", group: "school", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
+      { id: "describing_words", nameEn: "Describing words", icon: "✨", group: "homelife", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "where_things_are", nameEn: "Where things are", icon: "⬅️", group: "extra", activeCls: "bg-lime-600 border-lime-800 text-white" }
     ];
 
     // Sentence examples with per-sentence audio (127 words x 3 = 321 clips)
@@ -4367,87 +4391,77 @@
     // =========================================================================
     const HOME_GROUP_STYLES = {
       new:      { band: "from-violet-100 to-fuchsia-100", tile: "bg-violet-50 border-violet-200 text-violet-700", label: "text-violet-500" },
-      everyday: { band: "from-rose-100 to-amber-100", tile: "bg-rose-50 border-rose-200 text-rose-700", label: "text-rose-500" },
-      world:    { band: "from-sky-100 to-cyan-100", tile: "bg-sky-50 border-sky-200 text-sky-700", label: "text-sky-500" },
-      me:       { band: "from-emerald-100 to-teal-100", tile: "bg-emerald-50 border-emerald-200 text-emerald-700", label: "text-emerald-600" }
+      school:   { band: "from-sky-100 to-cyan-100", tile: "bg-sky-50 border-sky-200 text-sky-700", label: "text-sky-500" },
+      daily:    { band: "from-rose-100 to-amber-100", tile: "bg-rose-50 border-rose-200 text-rose-700", label: "text-rose-500" },
+      homelife: { band: "from-emerald-100 to-teal-100", tile: "bg-emerald-50 border-emerald-200 text-emerald-700", label: "text-emerald-600" },
+      world:    { band: "from-blue-100 to-indigo-100", tile: "bg-blue-50 border-blue-200 text-blue-700", label: "text-blue-500" },
+      extra:    { band: "from-amber-100 to-yellow-100", tile: "bg-amber-50 border-amber-200 text-amber-700", label: "text-amber-600" }
     };
 
-    function renderHome() {
-      renderRewardShelf();
-      const p = getActiveProfile();
-      const greet = document.getElementById("home-greeting");
-      if (greet) {
-        greet.innerHTML = `<h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-800">${p.avatar} Hi ${p.nickname}! What shall we learn?</h2>
-          <p class="text-sm font-bold text-teal-600 mt-1">Chào con! Hôm nay mình học chủ đề nào nhỉ?</p>`;
+    let selectedGroup = null;
 
-        // Daily streak + goal strip
-        const log = getTodayLog();
-        const goal = state.dailyGoal || 10;
-        const done = Math.min(log.correct, goal);
-        const pct = Math.round((done / goal) * 100);
-        const streak = getStreak();
-        greet.innerHTML += `
-          <div class="mt-3 max-w-md mx-auto flex items-center gap-3">
-            <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 shadow-xs" title="Chuỗi ngày học liên tiếp">
-              <span class="text-base leading-none">🔥</span>
-              <span class="font-display font-bold text-sm text-amber-900"><span id="home-streak">${streak}</span> day streak</span>
-            </div>
-            <div class="flex-1">
-              <div class="flex items-center justify-between mb-1">
-                <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wide">Today's goal</span>
-                <span class="text-[11px] font-extrabold text-emerald-600">${done} / ${goal}</span>
-              </div>
-              <div class="w-full h-3 rounded-full bg-white border border-slate-200 overflow-hidden">
-                <div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500 transition-all" style="width:${pct}%"></div>
-              </div>
-            </div>
-          </div>`;
-      }
-      const grid = document.getElementById("home-topic-grid");
-      // G1.2: big "Học tiếp" (continue) button — jumps to the first topic that still
-      // has an unlearned word, so kids / parents need only one tap.
+    function renderHome() {
+      // Left column: Finney ignores here (tap opens her room), so no rewiring needed.
+      const img = document.getElementById("home-finney-img");
+      if (img) img.src = "assets/finney/finney_idle.webp";
+
+      // "▶ Học tiếp" is created by JS (same as before) but now sits in the left column.
+      const slot = document.getElementById("learn-next-slot");
       const existingNext = document.getElementById("btn-learn-next");
       if (existingNext) existingNext.remove();
-      const nextBtn = document.createElement("button");
-      nextBtn.type = "button";
-      nextBtn.id = "btn-learn-next";
-      nextBtn.className = "toy-btn w-full py-4 mb-3 rounded-3xl bg-[#FFE074] border-b-4 border-amber-500 font-display text-2xl font-bold text-slate-800 shadow-sm";
-      nextBtn.textContent = "▶ Học tiếp";
-      nextBtn.addEventListener("click", () => {
-        switchTab("learn");
-        selectedTopic = pickNextTopicId();
-        renderTopicPills();
-        startLearnTopic(selectedTopic);
-        setFinney("idle", true);
-      });
-      // Insert above the topic grid (its parent is the home view container).
-      grid.parentNode.insertBefore(nextBtn, grid);
-      grid.innerHTML = TOPIC_GROUPS.map(g => {
-        const sty = HOME_GROUP_STYLES[g.id] || HOME_GROUP_STYLES.world;
-        const topics = TOPICS.filter(t => t.group === g.id);
-        if (!topics.length) return "";
-        const tiles = topics.map(t => {
-          const n = WORDS.filter(w => w.topicId === t.id).length;
-          return `
-          <button type="button" data-topic="${t.id}" class="toy-btn rounded-3xl bg-white border-[3px] border-b-[6px] p-3 flex flex-col items-center justify-center gap-1 hover:scale-[1.03] active:scale-95 transition" style="min-height:96px">
-            <span class="text-4xl leading-none">${t.icon}</span>
-            <span class="font-display font-bold text-xs sm:text-sm text-slate-700 text-center">${t.nameEn}</span>
-            <span class="text-[10px] font-extrabold text-slate-400">${n} từ</span>
-          </button>`;
-        }).join("");
-        return `<div class="rounded-[1.6rem] bg-gradient-to-br ${sty.band} p-3">
-          <div class="font-display font-bold text-xs uppercase tracking-wide mb-2 pl-1 ${sty.label}">${g.icon} ${g.nameEn}</div>
-          <div class="grid grid-cols-3 sm:grid-cols-4 gap-2.5">${tiles}</div>
-        </div>`;
-      }).join("");
-
-      grid.querySelectorAll("button[data-topic]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          selectedTopic = btn.dataset.topic;
+      if (slot) {
+        const nextBtn = document.createElement("button");
+        nextBtn.type = "button";
+        nextBtn.id = "btn-learn-next";
+        nextBtn.className = "toy-btn w-full py-3 rounded-2xl bg-[#FFE074] border-b-4 border-amber-500 font-display text-base lg:text-lg font-bold text-slate-800 shadow-sm";
+        nextBtn.textContent = "▶ Học tiếp";
+        nextBtn.addEventListener("click", () => {
           switchTab("learn");
+          selectedTopic = pickNextTopicId();
+          renderTopicPills();
           startLearnTopic(selectedTopic);
+          setFinney("idle", true);
         });
-      });
+        slot.appendChild(nextBtn);
+      }
+
+      // Groups that still contain at least one topic after the age filter.
+      const groups = TOPIC_GROUPS.filter(g => TOPICS.some(t => t.group === g.id));
+      if (!selectedGroup || !groups.some(g => g.id === selectedGroup)) {
+        selectedGroup = groups.length ? groups[0].id : null;
+      }
+
+      const tabs = document.getElementById("topic-group-tabs");
+      if (tabs) {
+        tabs.innerHTML = groups.map(g => {
+          const on = g.id === selectedGroup;
+          return '<button type="button" data-group="' + g.id + '" class="shrink-0 px-3 py-1.5 rounded-full font-display font-bold text-xs transition ' +
+            (on ? 'bg-sky-500 text-white border-b-[3px] border-sky-700' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300') + '">' +
+            g.icon + ' ' + g.nameEn + '</button>';
+        }).join("");
+        tabs.querySelectorAll("button[data-group]").forEach(b => {
+          b.addEventListener("click", () => { selectedGroup = b.dataset.group; renderHome(); });
+        });
+      }
+
+      const grid = document.getElementById("topic-grid");
+      if (grid) {
+        const topics = TOPICS.filter(t => t.group === selectedGroup);
+        grid.innerHTML = topics.slice(0, 6).map(t => {
+          const n = WORDS.filter(w => w.topicId === t.id).length;
+          return '<button type="button" data-topic="' + t.id + '" class="toy-btn rounded-2xl bg-white border-[3px] border-b-[6px] border-slate-200 p-2 flex flex-col items-center justify-center gap-0.5 hover:scale-[1.03] active:scale-95 transition overflow-hidden">' +
+            '<span class="text-3xl sm:text-4xl leading-none">' + t.icon + '</span>' +
+            '<span class="font-display font-bold text-[11px] sm:text-xs text-slate-700 text-center leading-tight">' + t.nameEn + '</span>' +
+            '<span class="text-[10px] font-extrabold text-slate-400">' + n + ' từ</span></button>';
+        }).join("");
+        grid.querySelectorAll("button[data-topic]").forEach(btn => {
+          btn.addEventListener("click", () => {
+            selectedTopic = btn.dataset.topic;
+            switchTab("learn");
+            startLearnTopic(selectedTopic);
+          });
+        });
+      }
     }
 
     // G1.2: first topic (in order) that still has an unlearned word;
@@ -5201,6 +5215,7 @@
       });
 
       document.getElementById("btn-finney-tap").addEventListener("click", () => {
+        if (currentTab === "home") { openFinneyRoom(); return; }
         playFinneyCheerAudio(lastCheerKey);
       });
 
@@ -5768,12 +5783,27 @@
         '</div>' + inner + '</div>';
     }
 
-    function renderRewardShelf() {
-      const el = document.getElementById("reward-shelf");
+    function renderRewardShelf(containerId) {
+      const el = document.getElementById(containerId || "room-rewards");
       if (!el) return;
       const s = rewardSnapshot();
       const age = savedAge();
       const littleKid = !age || age <= 4;
+      const goal = state.dailyGoal || 10;
+      const done = Math.min((state.dailyLog[todayKey()] || { correct: 0 }).correct || 0, goal);
+      const pct = Math.round((done / goal) * 100);
+
+      const statsRow = '<div class="flex items-center gap-2">' +
+        '<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 shrink-0">' +
+          '<span class="text-base leading-none">🔥</span>' +
+          '<span class="font-display font-bold text-xs text-amber-900">' + s.streak + ' ngày</span></div>' +
+        '<div class="flex-1">' +
+          '<div class="flex items-center justify-between mb-0.5">' +
+            '<span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">Mục tiêu hôm nay</span>' +
+            '<span class="text-[10px] font-extrabold text-emerald-600">' + done + ' / ' + goal + '</span></div>' +
+          '<div class="w-full h-2.5 rounded-full bg-white border border-slate-200 overflow-hidden">' +
+            '<div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500" style="width:' + pct + '%"></div>' +
+          '</div></div></div>';
 
       const stickerRow = STICKERS.map(function (st) {
         const got = s.stars >= st.stars;
@@ -5784,7 +5814,7 @@
             (got ? st.name : st.stars + '⭐') + '</span></div>';
       }).join("");
       const stickersCard = rewardCard(
-        "Sticker của bé (" + STICKERS.filter(function (x) { return s.stars >= x.stars; }).length + "/" + STICKERS.length + ")",
+        "Kệ sticker (" + STICKERS.filter(function (x) { return s.stars >= x.stars; }).length + "/" + STICKERS.length + ")",
         "✨",
         '<div class="flex gap-1.5 overflow-x-auto pb-1">' + stickerRow + '</div>',
         "border-amber-200"
@@ -5815,16 +5845,16 @@
           '</div>';
       }).join("");
       const achievementsCard = rewardCard(
-        "Thành tích (" + ACHIEVEMENTS.filter(function (x) { return x.check(s); }).length + "/" + ACHIEVEMENTS.length + ")",
+        "Huy hiệu (" + ACHIEVEMENTS.filter(function (x) { return x.check(s); }).length + "/" + ACHIEVEMENTS.length + ")",
         "🎖️",
         (littleKid ? '' : '<p class="text-[11px] font-bold text-emerald-700 mb-1.5 px-1">Bé ' + getActiveProfile().nickname + ' đang trên đường trở thành ngôi sao! 🌟</p>') +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + achRows + '</div>',
         "border-emerald-200"
       );
 
-      el.innerHTML = littleKid
+      el.innerHTML = statsRow + (littleKid
         ? stickersCard + trophiesCard + achievementsCard
-        : achievementsCard + trophiesCard + stickersCard;
+        : achievementsCard + trophiesCard + stickersCard);
     }
 
     function renderWeeklyChart() {
@@ -5946,6 +5976,7 @@
       const rs = roomState();
       const starsEl = document.getElementById("room-stars");
       if (starsEl) starsEl.textContent = "⭐ " + stars + " sao";
+      renderRewardShelf("room-rewards");
       const worn = document.getElementById("room-worn");
       const eq = ROOM_ITEMS.find(function (x) { return x.id === rs.equipped; });
       if (worn) {
@@ -6003,6 +6034,8 @@
       });
       const ob = document.getElementById("btn-open-room");
       if (ob) ob.addEventListener("click", openFinneyRoom);
+      const fh = document.getElementById("btn-finney-home");
+      if (fh) fh.addEventListener("click", openFinneyRoom);
       const cb = document.getElementById("btn-close-room");
       if (cb) cb.addEventListener("click", function () {
         const m = document.getElementById("modal-finney-room");
@@ -6024,6 +6057,7 @@
         <span id="room-worn" class="absolute -top-2 left-1/2 -translate-x-1/2 text-4xl hidden"></span>
       </div>
       <p id="room-stars" class="text-center font-display font-bold text-amber-600 mb-3"></p>
+      <div id="room-rewards" class="space-y-3 mb-3"></div>
       <div id="room-items" class="grid grid-cols-3 gap-2.5"></div>
     </div>
   </div>
