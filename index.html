@@ -405,10 +405,6 @@
                     </div>
 
                     <div class="sm:col-span-7 space-y-3">
-                      <div class="rounded-3xl bg-white border-2 border-purple-100 p-4 text-left space-y-1">
-                        <p id="card-example-en" class="font-display text-lg font-bold text-slate-800">I eat a red apple.</p>
-                        <p id="card-example-vi" class="text-sm font-bold text-purple-600">Con ăn một quả táo đỏ.</p>
-                      </div>
                       <div id="card-sentences" class="space-y-1.5"></div>
                       <button id="btn-back-speak" type="button" class="toy-btn w-full sm:w-auto px-6 py-2 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-base flex items-center justify-center gap-2 border-b-[5px] border-sky-700">
                         <span>🔊</span><span>Listen Again</span>
@@ -4522,12 +4518,19 @@
       document.getElementById("card-img-back").alt = w.en;
       document.getElementById("card-word-en-back").textContent = w.en;
       document.getElementById("card-word-vi-back").textContent = w.vi;
-      document.getElementById("card-example-en").textContent = w.exEn;
-      document.getElementById("card-example-vi").textContent = w.exVi;
 
-      // Render example sentences with per-sentence audio (tap a sentence to hear Teacher Finney)
+      // Render the 3 example sentences with per-sentence audio.
+      // Sentences are the single source of truth; drop any duplicate of the other
+      // (e.g. when a group repeats the same line) so the back never shows the same
+      // sentence twice.
       const sentBox = document.getElementById("card-sentences");
-      const sents = SENTENCES_BY_ID[w.id] || [];
+      const seenSent = new Set();
+      const sents = (SENTENCES_BY_ID[w.id] || []).filter((s) => {
+        const key = String(s.en || "").trim().toLowerCase();
+        if (!key || seenSent.has(key)) return false;
+        seenSent.add(key);
+        return true;
+      });
       if (sents.length) {
         sentBox.innerHTML = sents.map((s, i) => `
           <button type="button" data-sent-idx="${i}" class="sent-play w-full flex items-start gap-2 text-left rounded-2xl bg-white/80 hover:bg-amber-50 border-2 border-transparent hover:border-amber-200 px-3 py-2 transition">
