@@ -1,5 +1,5 @@
 // Finney Flashcards service worker — offline-first app shell + assets.
-const VERSION = "finney-v12";
+const VERSION = "finney-v13";
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 

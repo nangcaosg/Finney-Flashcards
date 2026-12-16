@@ -309,7 +309,7 @@
         <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
         <section id="view-home" class="space-y-4">
           <div id="home-greeting" class="text-center"></div>
-          <div id="character-bar" class="flex items-start justify-center gap-3 sm:gap-5"></div>
+          <div id="reward-shelf" class="space-y-3"></div>
           <div class="flex justify-center">
             <button id="btn-open-room" type="button" class="toy-btn px-6 py-2.5 rounded-full bg-gradient-to-r from-amber-300 to-yellow-400 hover:from-amber-200 border-b-4 border-amber-500 font-display font-bold text-amber-950 flex items-center gap-2">🏠 Phòng của cô Finney</button>
           </div>
@@ -4378,7 +4378,7 @@
     };
 
     function renderHome() {
-      renderCharacterBar();
+      renderRewardShelf();
       const p = getActiveProfile();
       const greet = document.getElementById("home-greeting");
       if (greet) {
@@ -5707,33 +5707,129 @@
     // ===== EXTRA PANELS: CHARACTER BAR, WEEKLY CHART, REVIEW, TOPIC PREVIEW, FINNEY ROOM =====
     function dayKeyOf(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
 
-    function renderCharacterBar() {
-      const el = document.getElementById("character-bar");
-      if (!el) return;
-      const p = getActiveProfile();
-      const cast = [
-        { id: "coca", name: "Coca", emoji: p.avatar || "🐠", img: null, ring: "from-sky-400 to-cyan-400", line: "Mình là Coca! Cùng học nhé!", audio: "assets/audio/coca_greet_finney.mp3" },
-        { id: "mommy", name: "Mommy", emoji: "", img: "assets/finney/mommy_portrait.webp", ring: "from-rose-400 to-pink-400", line: "Mommy yêu con nhiều lắm!", audio: "assets/audio/mommy_ask_timer.mp3" },
-        { id: "starrie", name: "Starrie Star", emoji: "⭐", img: null, ring: "from-amber-400 to-yellow-400", line: "Starrie Star toả sáng cùng con!", audio: "assets/audio/en_cheer_correct_1.mp3" }
-      ];
-      el.innerHTML = cast.map(function (c) {
-        const inner = c.img
-          ? '<img src="' + c.img + '" alt="' + c.name + '" class="w-full h-full object-cover rounded-full" />'
-          : '<span class="text-2xl">' + c.emoji + '</span>';
-        return '<button type="button" data-cast="' + c.id + '" class="flex flex-col items-center gap-1 group focus:outline-none" title="' + c.name + '">' +
-          '<span class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-gradient-to-br ' + c.ring + ' p-[3px] shadow-md group-active:scale-95 transition flex items-center justify-center">' +
-            '<span class="w-full h-full rounded-full bg-white flex items-center justify-center overflow-hidden">' + inner + '</span>' +
-          '</span>' +
-          '<span class="font-display font-bold text-[11px] text-slate-700">' + c.name + '</span></button>';
-      }).join("");
-      el.querySelectorAll("button[data-cast]").forEach(function (btn) {
-        const c = cast.find(function (x) { return x.id === btn.dataset.cast; });
-        btn.addEventListener("click", function () {
-          if (!c) return;
-          if (typeof showToast === "function") showToast(c.line);
-          if (c.audio && typeof playStoryAudio === "function") playStoryAudio(c.audio);
-        });
+    // ---- Reward system: stickers & trophies (little kids) + achievements (older kids) ----
+    const STICKERS = [
+      { id: "chick", emoji: "🐣", name: "Gà con", stars: 5 },
+      { id: "butterfly", emoji: "🦋", name: "Bướm xinh", stars: 10 },
+      { id: "dolphin", emoji: "🐬", name: "Cá heo", stars: 20 },
+      { id: "rocket", emoji: "🚀", name: "Tên lửa", stars: 35 },
+      { id: "unicorn", emoji: "🦄", name: "Kỳ lân", stars: 50 },
+      { id: "rainbow", emoji: "🌈", name: "Cầu vồng", stars: 75 },
+      { id: "castle", emoji: "🏰", name: "Lâu đài", stars: 100 }
+    ];
+    const TROPHIES = [
+      { id: "bronze", emoji: "🥉", name: "Học 10 từ", check: s => s.learned >= 10 },
+      { id: "silver", emoji: "🥈", name: "Thuộc 25 từ", check: s => s.mastered >= 25 },
+      { id: "gold", emoji: "🥇", name: "Thuộc 50 từ", check: s => s.mastered >= 50 },
+      { id: "fire", emoji: "🔥", name: "Chuỗi 3 ngày", check: s => s.streak >= 3 },
+      { id: "medal", emoji: "🏅", name: "Chuỗi 7 ngày", check: s => s.streak >= 7 }
+    ];
+    const ACHIEVEMENTS = [
+      { id: "daily20", emoji: "🎯", name: "Chăm chỉ hôm nay", desc: "Đúng 20 câu trong ngày", check: s => s.todayCorrect >= 20 },
+      { id: "words30", emoji: "🧠", name: "Trí nhớ siêu phàm", desc: "Thuộc 30 từ", check: s => s.mastered >= 30 },
+      { id: "topic3", emoji: "📚", name: "Nhà chinh phục", desc: "Học hết 3 chủ đề", check: s => s.completedTopics >= 3 },
+      { id: "week5", emoji: "🗓️", name: "Bền bỉ", desc: "Học 5 ngày trong tuần", check: s => s.weekDays >= 5 },
+      { id: "stars100", emoji: "🌟", name: "Ngôi sao lớn", desc: "Kiếm 100 sao", check: s => s.stars >= 100 },
+      { id: "perfect", emoji: "💎", name: "Hoàn hảo", desc: "Thuộc 100 từ", check: s => s.mastered >= 100 }
+    ];
+
+    function rewardSnapshot() {
+      const prof = getActiveProfile();
+      const map = getProgMap();
+      let learned = 0, mastered = 0;
+      Object.keys(map).forEach(function (id) {
+        const r = map[id] || {};
+        if ((r.correctCount || 0) >= 1) learned++;
+        if ((r.correctCount || 0) >= 3) mastered++;
       });
+      let completedTopics = 0;
+      TOPICS.forEach(function (t) {
+        const ws = WORDS.filter(function (w) { return w.topicId === t.id; });
+        if (ws.length && ws.every(function (w) { return (map[w.id] && (map[w.id].correctCount || 0)) >= 3; })) completedTopics++;
+      });
+      const today = new Date();
+      let weekDays = 0;
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
+        const log = state.dailyLog[dayKeyOf(d)];
+        if (log && log.reviewed > 0) weekDays++;
+      }
+      const todayLog = state.dailyLog[todayKey()] || { correct: 0 };
+      return {
+        stars: prof.starsTotal || 0,
+        learned: learned,
+        mastered: mastered,
+        completedTopics: completedTopics,
+        weekDays: weekDays,
+        todayCorrect: todayLog.correct || 0,
+        streak: getStreak()
+      };
+    }
+
+    function rewardCard(title, icon, inner, accent) {
+      return '<div class="bg-white rounded-3xl border-2 ' + accent + ' p-3">' +
+        '<div class="flex items-center justify-between mb-2 px-1">' +
+          '<span class="font-display font-bold text-xs text-slate-700">' + icon + ' ' + title + '</span>' +
+        '</div>' + inner + '</div>';
+    }
+
+    function renderRewardShelf() {
+      const el = document.getElementById("reward-shelf");
+      if (!el) return;
+      const s = rewardSnapshot();
+      const age = savedAge();
+      const littleKid = !age || age <= 4;
+
+      const stickerRow = STICKERS.map(function (st) {
+        const got = s.stars >= st.stars;
+        return '<div class="flex flex-col items-center gap-0.5 w-14 shrink-0" title="' + st.name + '">' +
+          '<span class="w-12 h-12 rounded-full flex items-center justify-center text-2xl border-2 ' +
+            (got ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 grayscale opacity-50') + '">' + st.emoji + '</span>' +
+          '<span class="text-[9px] font-extrabold ' + (got ? 'text-amber-700' : 'text-slate-400') + '">' +
+            (got ? st.name : st.stars + '⭐') + '</span></div>';
+      }).join("");
+      const stickersCard = rewardCard(
+        "Sticker của bé (" + STICKERS.filter(function (x) { return s.stars >= x.stars; }).length + "/" + STICKERS.length + ")",
+        "✨",
+        '<div class="flex gap-1.5 overflow-x-auto pb-1">' + stickerRow + '</div>',
+        "border-amber-200"
+      );
+
+      const trophyRow = TROPHIES.map(function (tr) {
+        const got = tr.check(s);
+        return '<div class="flex flex-col items-center gap-0.5 w-16 shrink-0" title="' + tr.name + '">' +
+          '<span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border-2 ' +
+            (got ? 'bg-yellow-50 border-yellow-400 shadow-sm' : 'bg-slate-100 border-slate-200 grayscale opacity-50') + '">' + tr.emoji + '</span>' +
+          '<span class="text-[9px] font-extrabold text-center leading-tight ' + (got ? 'text-yellow-700' : 'text-slate-400') + '">' + tr.name + '</span></div>';
+      }).join("");
+      const trophiesCard = rewardCard(
+        "Cúp (" + TROPHIES.filter(function (x) { return x.check(s); }).length + "/" + TROPHIES.length + ")",
+        "🏆",
+        '<div class="flex gap-1.5 overflow-x-auto pb-1">' + trophyRow + '</div>',
+        "border-yellow-200"
+      );
+
+      const achRows = ACHIEVEMENTS.map(function (a) {
+        const got = a.check(s);
+        return '<div class="flex items-center gap-2 rounded-2xl px-2.5 py-1.5 border ' +
+          (got ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200') + '">' +
+          '<span class="text-xl ' + (got ? '' : 'grayscale opacity-50') + '">' + a.emoji + '</span>' +
+          '<span class="min-w-0 flex-1"><span class="block text-xs font-extrabold ' + (got ? 'text-emerald-800' : 'text-slate-500') + '">' + a.name + '</span>' +
+          '<span class="block text-[10px] font-bold text-slate-500">' + a.desc + '</span></span>' +
+          (got ? '<span class="text-[10px] font-extrabold text-emerald-600 shrink-0">Đạt ✓</span>' : '') +
+          '</div>';
+      }).join("");
+      const achievementsCard = rewardCard(
+        "Thành tích (" + ACHIEVEMENTS.filter(function (x) { return x.check(s); }).length + "/" + ACHIEVEMENTS.length + ")",
+        "🎖️",
+        (littleKid ? '' : '<p class="text-[11px] font-bold text-emerald-700 mb-1.5 px-1">Bé ' + getActiveProfile().nickname + ' đang trên đường trở thành ngôi sao! 🌟</p>') +
+        '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + achRows + '</div>',
+        "border-emerald-200"
+      );
+
+      el.innerHTML = littleKid
+        ? stickersCard + trophiesCard + achievementsCard
+        : achievementsCard + trophiesCard + stickersCard;
     }
 
     function renderWeeklyChart() {
@@ -5838,7 +5934,7 @@
       { id: "glasses", emoji: "🕶️", name: "Kính mát", need: 15 },
       { id: "hat", emoji: "👒", name: "Mũ rơm", need: 30 },
       { id: "scarf", emoji: "🧣", name: "Khăn quàng", need: 50 },
-      { id: "magic", emoji: "✨", name: "Phép màu", need: 75 },
+      { id: "cape", emoji: "🦸", name: "Áo choàng", need: 75 },
       { id: "crown", emoji: "👑", name: "Vương miện", need: 100 }
     ];
 
