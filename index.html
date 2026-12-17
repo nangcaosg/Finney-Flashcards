@@ -940,7 +940,7 @@
       <!-- Background Full-Bleed Pixar Video (Graceful Ken Burns poster fallback if mp4 not yet placed) -->
       <img id="mommy-poster-fallback" src="assets/finney/mommy_portrait.webp" alt="Mommy" class="absolute inset-0 w-full h-full object-cover object-[center_20%] opacity-95" />
       <video id="video-mommy-intro" class="absolute inset-0 w-full h-full object-cover hidden" autoplay loop muted playsinline poster="assets/finney/mommy_portrait.webp">
-        <source src="assets/video/mommy_intro.mp4.mp4" type="video/mp4" />
+        <source src="assets/video/mommy_intro.mp4" type="video/mp4" />
       </video>
 
       <!-- Soft Cinema Top & Bottom Scrims so Wordmark & Controls stay ultra-crisp -->
@@ -1026,7 +1026,7 @@
       <!-- Background 5.5s Pixar Video (Graceful poster fallback if mp4 not yet placed) -->
       <img id="coca-poster-fallback" src="assets/finney/coca_portrait.webp" alt="Bé Coca" class="absolute inset-0 w-full h-full object-cover object-center ken-burns opacity-95" />
       <video id="video-coca-intro" class="absolute inset-0 w-full h-full object-cover hidden" muted playsinline poster="assets/finney/coca_portrait.webp">
-        <source src="assets/video/coca_intro.mp4.mp4" type="video/mp4" />
+        <source src="assets/video/coca_intro.mp4" type="video/mp4" />
       </video>
 
       <div class="pointer-events-none absolute inset-0 bg-gradient-to-b from-slate-900/50 via-transparent to-slate-950/80"></div>
@@ -4994,7 +4994,8 @@
           const durationMs = shadowRecStartedAt ? Math.max(0, Date.now() - shadowRecStartedAt) : 0;
           shadowRecStartedAt = 0;
           shadowDropStream();
-          resolve({ blob: new Blob(shadowChunks, { type: rec.mimeType || "audio/webm" }), type: rec.mimeType || "audio/webm", durationMs });
+          const mime = rec.mimeType || (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
+          resolve({ blob: mime ? new Blob(shadowChunks, { type: mime }) : new Blob(shadowChunks), type: mime, durationMs });
         };
         rec.stop();
       });

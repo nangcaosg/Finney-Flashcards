@@ -1,5 +1,5 @@
 // Finney Flashcards service worker — offline-first app shell + assets.
-const VERSION = "finney-v24";
+const VERSION = "finney-v25";
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -46,6 +46,8 @@ self.addEventListener("fetch", (event) => {
   if (req.method !== "GET") return;
 
   const url = new URL(req.url);
+  // Video và yêu cầu Range (iPad Safari): để trình duyệt tự tải, không cache.
+  if (req.headers.has("range") || url.pathname.endsWith(".mp4")) return;
   const sameOrigin = url.origin === self.location.origin;
 
   // Navigation requests: serve cached index.html when offline.
