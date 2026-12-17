@@ -453,7 +453,7 @@
                 🇻🇳 Match EN–VI
               </button>
               <button type="button" data-game="shadow" id="game-mode-shadow" class="game-mode-btn hidden px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
-                🎤 Nhại theo
+                🎤 Đọc theo
               </button>
             </div>
             <div class="flex items-center gap-2">
@@ -480,7 +480,7 @@
               <div id="match-col-right" class="space-y-2.5"></div>
             </div>
 
-            <!-- Shadowing ("Nhại theo"): listen → repeat → on-device pitch compare -->
+            <!-- Shadowing ("Đọc theo"): listen → repeat → on-device pitch compare -->
             <div id="board-shadowing" class="hidden space-y-3.5">
               <div class="text-center space-y-1">
                 <p id="shadow-sentence-en" class="font-display text-xl sm:text-2xl font-bold text-slate-800"></p>
@@ -490,7 +490,7 @@
 
               <div id="shadow-actions" class="flex flex-wrap justify-center gap-2">
                 <button id="btn-shadow-listen" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-sm border-b-4 border-sky-700">🔊 Nghe mẫu</button>
-                <button id="btn-shadow-record" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700">🎤 Bé nhại</button>
+                <button id="btn-shadow-record" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700">🎤 Bé đọc</button>
                 <button id="btn-shadow-mom" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-700 font-display font-bold text-sm">👩 Mẹ thử</button>
                 <button id="btn-shadow-next" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-700 font-display font-bold text-sm">➡️ Câu khác</button>
               </div>
@@ -737,12 +737,12 @@
           <div class="bg-white rounded-3xl border-2 border-rose-100 p-4 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
-                <h3 class="font-display text-sm font-bold text-slate-800">🎤 Luyện nhại theo mẫu (Shadowing)</h3>
+                <h3 class="font-display text-sm font-bold text-slate-800">🎤 Luyện đọc theo mẫu (Shadowing)</h3>
                 <p id="parent-shadow-status" class="text-xs text-slate-500">Chưa bật.</p>
               </div>
               <button id="btn-shadow-toggle" type="button" class="shrink-0 px-4 py-2 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-xs border-b-4 border-rose-700">Bật</button>
             </div>
-            <p class="text-xs text-slate-500 leading-relaxed">Bé nghe câu mẫu rồi nhại lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.</p>
+            <p class="text-xs text-slate-500 leading-relaxed">Bé nghe câu mẫu rồi đọc lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.</p>
           </div>
 
           <!-- Privacy & Credits -->
@@ -1026,14 +1026,386 @@
       }
     };
 
+    // =========================================================================
+    // 2b. UI LANGUAGE — the chrome (buttons, labels, parent screens) follows
+    // the Finney-voice setting: en / vi / both. Learning content (word lists,
+    // example sentences, cheers) is NOT affected — it stays bilingual.
+    // =========================================================================
+    // t(key): pick one variant. In "both" mode most chrome strings show both
+    // languages in one line ("Play / Chơi"); use t1/t2 for two elements.
+    const UI_STRINGS = {
+      play:            { vi: "Chơi",            en: "Play" },
+      topics:          { vi: "Chủ đề",          en: "Topics" },
+      quiz:            { vi: "Trắc nghiệm",     en: "Quiz" },
+      learnNext:       { vi: "▶ Học tiếp",      en: "▶ Learn next" },
+      listenAgain:     { vi: "Nghe lại",        en: "Listen again" },
+      listen:          { vi: "Nghe",            en: "Listen" },
+      tapToFlip:       { vi: "🔄 Chạm để lật",  en: "🔄 Tap to flip" },
+      tapToFlipBack:   { vi: "🔄 Chạm để lật lại", en: "🔄 Tap to flip back" },
+      tapFrontHint:    { vi: "✨ Chạm vào thẻ để lật sang tiếng Việt!", en: "✨ Tap anywhere on the card to flip for Vietnamese!" },
+      review:          { vi: "Ôn lại",          en: "Review" },
+      gotIt:           { vi: "Biết rồi!",       en: "Got it!" },
+      sessionDone:     { vi: "Hoàn thành! Tuyệt vời! 🎉", en: "Hooray! Awesome Job! 🎉" },
+      sessionSummary:  { vi: (n, name) => `${name} đã học xong ${n} thẻ!`, en: (n, name) => `${name} finished all ${n} cards!` },
+      practiceAgain:   { vi: "Học lại",         en: "Practice again" },
+      playAgain:       { vi: "Chơi lại",        en: "Play again" },
+      listenPick:      { vi: "Nghe & chọn",     en: "Listen & Pick" },
+      matchPicture:    { vi: "Nối hình",        en: "Match Picture" },
+      matchEnVi:       { vi: "Nối EN–VI",       en: "Match EN–VI" },
+      readAloud:       { vi: "Đọc theo",        en: "Shadowing" },
+      newRound:        { vi: "↻ Mới",           en: "↻ New" },
+      listenPickBtn:   { vi: "🔊 Nghe & chọn!", en: "🔊 Listen & Pick!" },
+      hearModel:       { vi: "🔊 Nghe mẫu",     en: "🔊 Hear the model" },
+      kidRead:         { vi: "🎤 Bé đọc",       en: "🎤 Kid reads" },
+      momTry:          { vi: "👩 Mẹ thử",       en: "👩 Mom tries" },
+      nextSentence:    { vi: "➡️ Câu khác",     en: "➡️ Another sentence" },
+      chartModel:      { vi: "— Câu mẫu",       en: "— Model" },
+      chartKid:        { vi: "— Bé",            en: "— Kid" },
+      chartMom:        { vi: "— Mẹ",            en: "— Mom" },
+      similarityOf:    { vi: "Độ giống với câu mẫu", en: "Similarity to the model" },
+      pictureQuiz:     { vi: "Trắc nghiệm hình", en: "Picture Quiz" },
+      wordQuiz:        { vi: "Trắc nghiệm chữ",  en: "Word Quiz" },
+      listenRead:      { vi: "Nghe & đọc",       en: "Listen & Read" },
+      tapToListen:     { vi: "Chạm để nghe và chọn hình!", en: "Tap to listen & pick the picture!" },
+      readTheWord:     { vi: "Đọc từ rồi chọn hình!", en: "Read the word & pick the picture!" },
+      listenPickWord:  { vi: "Nghe rồi chọn từ đúng!", en: "Listen & pick the correct word!" },
+      superstar:       { vi: "Siêu sao! 🏆",     en: "Superstar! 🏆" },
+      wordsToReview:   { vi: "Từ cần ôn lại:",   en: "Words to review:" },
+      tryAgain:        { vi: "Thử lại",          en: "Try again" },
+      backToCards:     { vi: "Về thẻ học",       en: "Back to cards" },
+      correct:         { vi: "đúng",             en: "correct" },
+      hintHearFirst:   { vi: (w) => `Gợi ý: nghe kỹ "${w}"!`, en: (w) => `Hint: listen closely for "${w}"!` },
+      hintViIsEn:      { vi: (v, e) => `Gợi ý: "${v}" là "${e}"!`, en: (v, e) => `Hint: "${v}" is "${e}"!` },
+      // Shadowing board
+      shadowEmpty:     { vi: "Chưa có câu mẫu có âm thanh cho độ tuổi này.", en: "No model sentences with audio for this age yet." },
+      shadowPrompt:    { vi: "Bấm 🔊 nghe mẫu, rồi bấm 🎤 để đọc nhé!", en: "Tap 🔊 to hear the model, then 🎤 to read it!" },
+      shadowBest:      { vi: (s) => `Tốt nhất của con: ${"⭐".repeat(s)}`, en: (s) => `Kid's best: ${"⭐".repeat(s)}` },
+      shadowNoRec:     { vi: "Chưa ghi được âm thanh — thử lại nhé!", en: "Nothing recorded — try again!" },
+      shadowAnalyzing: { vi: "Đang phân tích ngay trên máy…", en: "Analyzing right on this device…" },
+      shadowUnclear:   { vi: (w) => `Chưa nghe rõ giọng ${w} — bấm lại thử nha!`, en: (w) => `Couldn't hear the ${w} clearly — try again!` },
+      shadowNoModel:   { vi: "Không phân tích được câu mẫu — thử câu khác nhé!", en: "Couldn't analyze the model — try another sentence!" },
+      shadowMomSaved:  { vi: "Đã lưu giọng của mẹ cho câu này! 👩", en: "Saved Mom's take for this sentence! 👩" },
+      shadowErr:       { vi: "Có lỗi nhỏ khi phân tích — thử lại nha!", en: "Small analysis hiccup — let's try again!" },
+      shadowCancelled: { vi: "Đã huỷ — bấm 🎤 khi sẵn sàng nhé!", en: "Cancelled — tap 🎤 when you're ready!" },
+      shadowNoMic:     { vi: "🎤 Micro chưa mở được. Bố mẹ kiểm tra quyền micro nhé!", en: "🎤 Microphone unavailable. Parents, please check mic permission!" },
+      shadowReady:     { vi: (n) => `Chuẩn bị… ${n}`, en: (n) => `Get ready… ${n}` },
+      shadowSpeak:     { vi: (n) => `🎙️ Nói đi! Tối đa ${n} giây…`, en: (n) => `🎙️ Go! Up to ${n} seconds…` },
+      shadowOn:        { vi: "Đang bật — bé có thể chọn 🎤 Đọc theo ở mục chơi.", en: "On — the kid can pick 🎤 Shadowing in Play." },
+      shadowBlocked:   { vi: "Micro đang bị chặn. Cấp quyền micro trong Cài đặt trình duyệt, rồi Tắt → Bật lại.", en: "Microphone is blocked. Grant mic access in browser settings, then toggle Off → On." },
+      shadowOffStatus: { vi: "Chưa bật. Bấm Bật để mở cho bé (cần quyền micro, âm thanh chỉ ở trên máy).", en: "Off. Tap Enable to open it for the kid (needs mic permission; audio stays on this device)." },
+      shadowNoSupport: { vi: "Thiết bị không hỗ trợ ghi âm — chế độ đọc đang ẩn.", en: "This device can't record audio — Shadowing stays hidden." },
+      shadowOffToast:  { vi: "Đã tắt chế độ Đọc theo.", en: "Shadowing turned off." },
+      shadowOnToast:   { vi: "🎤 Đã bật Đọc theo. Âm thanh chỉ lưu trên máy này, không gửi đi đâu.", en: "🎤 Shadowing on. Audio stays on this device, never sent anywhere." },
+      shadowPanelTitle:{ vi: "🎤 Luyện đọc theo mẫu (Shadowing)", en: "🎤 Shadowing practice" },
+      shadowPanelDesc: { vi: "Bé nghe câu mẫu rồi đọc lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.", en: "The kid hears the model sentence and reads it back; the app compares pitch on-device. 🔒 Audio is stored only on this device (IndexedDB), never sent anywhere." },
+      shadowEnable:    { vi: "Bật",  en: "Enable" },
+      shadowDisable:   { vi: "Tắt",  en: "Disable" },
+      // Parents Corner
+      parentBack:      { vi: "← Về màn của bé", en: "← Back to kid view" },
+      finneyVoice:     { vi: "🗣️ Giọng cô Finney & ngôn ngữ app", en: "🗣️ Teacher Finney's voice & app language" },
+      finneyVoiceDesc: { vi: "Chọn giọng cổ vũ của cô Finney. Giao diện app đổi theo lựa chọn này (phần học từ và câu mẫu luôn song ngữ).", en: "Pick Finney's cheer voice. The app's interface language follows this choice (words and sentences stay bilingual)." },
+      ageTitle:        { vi: "👶 Độ tuổi & nội dung", en: "👶 Age & content" },
+      ageChange:       { vi: "👶 Đổi tuổi của bé", en: "👶 Change kid's age" },
+      weeklyTitle:     { vi: "📅 Hoạt động 7 ngày", en: "📅 Last 7 days" },
+      weeklyTotal:     { vi: (n) => `${n} câu đúng`, en: (n) => `${n} correct` },
+      reviewTitle:     { vi: "🔁 Từ cần ôn", en: "🔁 Words to review" },
+      reviewPractice:  { vi: "Luyện lại", en: "Practice" },
+      reviewSummary:   { vi: (n) => `${n} từ cần ôn (bé trả lời sai hoặc đã quá hạn ôn)`, en: (n) => `${n} words to review (missed or due)` },
+      reviewNone:      { vi: "Chưa có từ nào cần ôn — bé đang học tốt!", en: "Nothing to review yet — great job!" },
+      previewTitle:    { vi: "🗂️ Toàn bộ nội dung", en: "🗂️ All content" },
+      previewDesc:     { vi: "Xem tất cả chủ đề, kể cả phần đang khoá theo tuổi.", en: "See every topic, including age-locked ones." },
+      previewShow:     { vi: "Xem", en: "Show" },
+      previewHide:     { vi: "Ẩn", en: "Hide" },
+      profilesTitle:   { vi: "👨‍👩‍👧 Hồ sơ của bé", en: "👨‍👩‍👧 Child profiles" },
+      addChild:        { vi: "+ Thêm bé", en: "+ Add child" },
+      nickname:        { vi: "Biệt danh", en: "Nickname" },
+      ageBand:         { vi: "Độ tuổi", en: "Age band" },
+      avatar:          { vi: "Ảnh đại diện", en: "Avatar" },
+      save:            { vi: "Lưu", en: "Save" },
+      cancel:          { vi: "Huỷ", en: "Cancel" },
+      kpiLearned:      { vi: "Đã học", en: "Learned" },
+      kpiAccuracy:     { vi: "Chính xác", en: "Accuracy" },
+      kpiMomVoice:     { vi: "Giọng của mẹ", en: "Mom's voice" },
+      kpiFavorites:    { vi: "Yêu thích", en: "Favorites" },
+      progressTopic:   { vi: "Tiến độ theo chủ đề", en: "Progress by topic" },
+      historyTitle:    { vi: "Lịch sử từ & yêu thích", en: "Word history & favorites" },
+      filterAll:       { vi: "Tất cả các từ", en: "All words" },
+      filterLearned:   { vi: "Đã học", en: "Learned" },
+      filterFavorites: { vi: "❤️ Yêu thích", en: "❤️ Favorites" },
+      filterReview:    { vi: "⚠️ Cần ôn", en: "⚠️ Needs review" },
+      filterRecorded:  { vi: "🎙️ Giọng của mẹ", en: "🎙️ Mom's voice" },
+      historyEmpty:    { vi: "Chưa có từ nào trong mục này.", en: "No words in this filter yet." },
+      thWord:          { vi: "Từ", en: "Word" },
+      thScore:         { vi: "Đúng / Sai", en: "Right / Miss" },
+      thVoice:         { vi: "Giọng", en: "Voice" },
+      thPlay:          { vi: "Nghe", en: "Play" },
+      timerTitle:      { vi: "⏱️ Hẹn giờ bảo vệ mắt (Mommy Timer)", en: "⏱️ Mommy eye-rest timer" },
+      timerNone:       { vi: "Chưa đặt hẹn giờ cho phiên này.", en: "No timer set for this session." },
+      timerRunning:    { vi: (left, total) => `Đang đếm ngược: còn ${left} / ${total} phút.`, en: (left, total) => `Counting down: ${left} left of ${total} min.` },
+      timerChange:     { vi: "⏱️ Đổi giờ chơi", en: "⏱️ Change play time" },
+      timerPreview:    { vi: "⏰ Xem thử Hết giờ", en: "⏰ Preview time-up" },
+      privacyTitle:    { vi: "🛡️ Quyền riêng tư & Nguồn (FR-23)", en: "🛡️ Privacy & Credits (FR-23)" },
+      exportJson:      { vi: "⬇ Xuất JSON", en: "⬇ Export JSON" },
+      wipeBtn:         { vi: "🗑️ Xoá toàn bộ dữ liệu", en: "🗑️ Delete all family data" },
+      wipeTitle:       { vi: "⚠️ Xoá toàn bộ dữ liệu gia đình?", en: "⚠️ Delete all family data?" },
+      wipeDesc:        { vi: "Toàn bộ hồ sơ bé, lịch sử học, yêu thích và bản ghi giọng của mẹ trên máy này sẽ bị xoá vĩnh viễn.", en: "All child profiles, learning history, favorites, and Mom's recordings on this device will be permanently removed." },
+      wipeKeep:        { vi: "Giữ lại", en: "Keep" },
+      wipeConfirm:     { vi: "Xoá hết", en: "Delete all" },
+      wipeToast:       { vi: "Đã xoá toàn bộ dữ liệu!", en: "All family data deleted!" },
+      soundOn:         { vi: "Bật âm thanh 🔊", en: "Sound on 🔊" },
+      soundOff:        { vi: "Tắt âm thanh 🔇", en: "Sound off 🔇" },
+      // Gate + misc
+      gateWait:        { vi: "Chờ một chút nhé", en: "One moment please" },
+      gateLockMsg:     { vi: (n) => `Bố mẹ thử lại sau ${n} giây.`, en: (n) => `Parents, try again in ${n} seconds.` },
+      gateWrong:       { vi: "Chưa đúng rồi, thử lại nhé!", en: "Not quite — try again!" },
+      storageFull:     { vi: "⚠️ Bộ nhớ đầy — tiến độ có thể không được lưu.", en: "⚠️ Storage is full — progress may not save." },
+      micUnavailable:  { vi: "Không có micro — dùng giọng phòng thu của cô Finney.", en: "Microphone unavailable — using Teacher Finney's studio voice." },
+      momSavedToast:   { vi: (w) => `Đã lưu giọng của mẹ cho từ "${w}"!`, en: (w) => `Saved Mom's voice for "${w}"!` },
+      momMicToast:     { vi: "Cho phép truy cập micro để ghi giọng của mẹ.", en: "Allow microphone access to record Mom's voice." },
+      tapLeftFirst:    { vi: "Chạm vào ô bên trái trước!", en: "Tap a card on the left first!" },
+      cheerGreat:      { vi: "Giỏi quá!", en: "Great job!" },
+      cheerGotIt:      { vi: "Con làm được rồi!", en: "You got it!" },
+      cheerAwesome:    { vi: "Tuyệt vời!", en: "Awesome!" },
+      timer2min:       { vi: "⏰ Còn 2 phút nữa là nghỉ mắt nha!", en: "⏰ 2 more minutes until eye-rest time!" },
+      unlockNeed:      { vi: (n) => `Cần ${n} sao để mở khoá nhé!`, en: (n) => `Need ${n} stars to unlock!` },
+      lockedNeed:      { vi: (n) => `Cần ${n} ⭐`, en: (n) => `Need ${n} ⭐` },
+      wearing:         { vi: "Đang đeo", en: "Worn" },
+      unlocked:        { vi: "Đã mở", en: "Unlocked" },
+      shelfStickers:   { vi: (a, b) => `Kệ sticker (${a}/${b})`, en: (a, b) => `Stickers (${a}/${b})` },
+      shelfTrophies:   { vi: (a, b) => `Cúp (${a}/${b})`, en: (a, b) => `Trophies (${a}/${b})` },
+      shelfBadges:     { vi: (a, b) => `Huy hiệu (${a}/${b})`, en: (a, b) => `Badges (${a}/${b})` },
+      goalToday:       { vi: "Mục tiêu hôm nay", en: "Today's goal" },
+      daysStreak:      { vi: (n) => `${n} ngày`, en: (n) => `${n} days` },
+      passed:          { vi: "Đạt ✓", en: "Earned ✓" },
+      dueTag:          { vi: "đến hạn", en: "due" },
+      missedTimes:     { vi: (n) => `sai ${n} lần`, en: (n) => `missed ${n}×` },
+      starsCount:      { vi: (n) => `⭐ ${n} sao`, en: (n) => `⭐ ${n} stars` },
+      correctCount:    { vi: (n) => `${n} câu đúng`, en: (n) => `${n} correct` },
+      timerSetBadge:   { vi: (n) => `Đã hẹn giờ: ${n} phút`, en: (n) => `Timer set: ${n} min` },
+      wordsUnit:       { vi: (n) => `${n} từ`, en: (n) => `${n} words` },
+      ageStatus:       { vi: (vis, total, t, tt, band, lvl) => `Đang hiển thị ${vis}/${total} từ • ${t}/${tt} chủ đề (bé ${band}, tối đa level ${lvl})`, en: (vis, total, t, tt, band, lvl) => `Showing ${vis}/${total} words • ${t}/${tt} topics (kid ${band}, max level ${lvl})` },
+      // Room / age gate
+      roomTitle:       { vi: "🏠 Phòng của cô Finney", en: "🏠 Finney's room" },
+      roomHint:        { vi: "Học giỏi để nhận ⭐ và mở khoá phụ kiện cho cô Finney nhé!", en: "Earn ⭐ to unlock Finney's accessories!" },
+      roomParentTitle: { vi: "Dành cho bố mẹ", en: "For parents" },
+      roomParentDesc:  { vi: "Chọn tuổi của bé để app hiển thị nội dung phù hợp lứa tuổi mẫu giáo.", en: "Pick the kid's age so the app shows preschool-appropriate content." },
+      age3:            { vi: "3 tuổi 🌱", en: "3 yrs 🌱" },
+      age4:            { vi: "4 tuổi 🌿", en: "4 yrs 🌿" },
+      age5:            { vi: "5 tuổi 🌳", en: "5 yrs 🌳" },
+      age6:            { vi: "6 tuổi 🌳", en: "6 yrs 🌳" },
+      ageFootnote:     { vi: "3–4 tuổi thấy nội dung cơ bản; 5–6 tuổi thấy thêm nội dung nâng cao.", en: "Ages 3–4 see the basics; ages 5–6 also see advanced content." }
+    };
+
+    // Pick a UI string for the current language:
+    //   vi  -> Vietnamese only
+    //   en  -> English only
+    //   both-> Vietnamese · English (bilingual chrome, matching "VI+EN")
+    function pickLang(vi, en) {
+      const l = state.finneyVoiceLang || "both";
+      if (l === "en") return en;
+      if (l === "vi") return vi;
+      if (!vi) return en;
+      if (!en || vi === en) return vi;
+      return `${vi} · ${en}`;
+    }
+    function _uiVal(s, args) {
+      const vi = typeof s.vi === "function" ? s.vi(...args) : s.vi;
+      const en = typeof s.en === "function" ? s.en(...args) : s.en;
+      return pickLang(vi, en);
+    }
+    function uiT(key) {
+      const s = UI_STRINGS[key];
+      return s ? _uiVal(s, []) : key;
+    }
+    function uiF(key, ...args) {
+      const s = UI_STRINGS[key];
+      return s ? _uiVal(s, args) : key;
+    }
+
+    // Static markup labels: original text -> [vi, en]. Element text nodes are
+    // matched once at boot, then re-rendered whenever the language changes.
+    const UI_STATIC_MAP = {
+      "Topics": ["Chủ đề", "Topics"],
+      "Play": ["Chơi", "Play"],
+      "Quiz": ["Trắc nghiệm", "Quiz"],
+      "Chọn chủ đề": ["Chọn chủ đề", "Choose a topic"],
+      "🏠 Phòng cô Finney": ["🏠 Phòng cô Finney", "🏠 Finney's room"],
+      "🏠 Topics": ["🏠 Chủ đề", "🏠 Topics"],
+      "🔄 Tap to flip": ["🔄 Chạm để lật", "🔄 Tap to flip"],
+      "🔄 Tap to flip back": ["🔄 Chạm để lật lại", "🔄 Tap to flip back"],
+      "✨ Tap anywhere on the card to flip for Vietnamese!": ["✨ Chạm vào thẻ để lật sang tiếng Việt!", "✨ Tap anywhere on the card to flip for Vietnamese!"],
+      "Listen": ["Nghe", "Listen"],
+      "Listen Again": ["Nghe lại", "Listen Again"],
+      "Tap card to flip back": ["Chạm thẻ để lật lại", "Tap card to flip back"],
+      "Review": ["Ôn lại", "Review"],
+      "Got it!": ["Biết rồi!", "Got it!"],
+      "Hooray! Awesome Job! 🎉": ["Hoan hô! Làm được rồi! 🎉", "Hooray! Awesome Job! 🎉"],
+      "Practice Again": ["Học lại", "Practice Again"],
+      "🎮 Play Games": ["🎮 Chơi trò chơi", "🎮 Play Games"],
+      "🔊 Listen & Pick": ["🔊 Nghe & chọn", "🔊 Listen & Pick"],
+      "🖼️ Match Picture": ["🖼️ Nối hình", "🖼️ Match Picture"],
+      "🇻🇳 Match EN–VI": ["🇻🇳 Nối EN–VI", "🇻🇳 Match EN–VI"],
+      "🎤 Đọc theo": ["🎤 Đọc theo", "🎤 Shadowing"],
+      "↻ New": ["↻ Mới", "↻ New"],
+      "Listen & Pick!": ["🔊 Nghe & chọn!", "🔊 Listen & Pick!"],
+      "🔊 Nghe mẫu": ["🔊 Nghe mẫu", "🔊 Hear the model"],
+      "🎤 Bé đọc": ["🎤 Bé đọc", "🎤 Kid reads"],
+      "👩 Mẹ thử": ["👩 Mẹ thử", "👩 Mom tries"],
+      "➡️ Câu khác": ["➡️ Câu khác", "➡️ Another sentence"],
+      "— Câu mẫu": ["— Câu mẫu", "— Model"],
+      "— Bé": ["— Bé", "— Kid"],
+      "Độ giống với câu mẫu": ["Độ giống với câu mẫu", "Similarity to the model"],
+      "🖼️ Picture Quiz": ["🖼️ Trắc nghiệm hình", "🖼️ Picture Quiz"],
+      "📖 Word Quiz": ["📖 Trắc nghiệm chữ", "📖 Word Quiz"],
+      "🎧 Listen & Read": ["🎧 Nghe & đọc", "🎧 Listen & Read"],
+      "Tap to listen & pick the picture!": ["Chạm để nghe và chọn hình!", "Tap to listen & pick the picture!"],
+      "Superstar! 🏆": ["Siêu sao! 🏆", "Superstar! 🏆"],
+      "Words to Review:": ["Từ cần ôn lại:", "Words to Review:"],
+      "Try Again": ["Thử lại", "Try Again"],
+      "Back to Cards": ["Về thẻ học", "Back to Cards"],
+      "⚙️ Parents Corner / Phụ huynh": ["⚙️ Góc Phụ huynh", "⚙️ Parents Corner"],
+      "← Back to Kid View": ["← Về màn của bé", "← Back to Kid View"],
+      "🗣️ Teacher Finney Commentary Voice": ["🗣️ Giọng cô Finney & ngôn ngữ app", "🗣️ Teacher Finney's voice & app language"],
+      "Chọn giọng cổ vũ của cô Finney (Anh / Việt / Song ngữ).": ["Chọn giọng cổ vũ của cô Finney. Giao diện app đổi theo lựa chọn này (phần học từ và câu mẫu luôn song ngữ).", "Pick Finney's cheer voice. The app's interface language follows this choice (words and sentences stay bilingual)."],
+      "English": ["English", "English"],
+      "Tiếng Việt": ["Tiếng Việt", "Vietnamese"],
+      "Song ngữ": ["Song ngữ", "Bilingual"],
+      "👶 Độ tuổi & nội dung": ["👶 Độ tuổi & nội dung", "👶 Age & content"],
+      "Đang hiển thị …": ["Đang hiển thị …", "Showing …"],
+      "👶 Đổi tuổi của bé": ["👶 Đổi tuổi của bé", "👶 Change kid's age"],
+      "📅 Hoạt động 7 ngày": ["📅 Hoạt động 7 ngày", "📅 Last 7 days"],
+      "🔁 Từ cần ôn": ["🔁 Từ cần ôn", "🔁 Words to review"],
+      "Luyện lại": ["Luyện lại", "Practice"],
+      "🗂️ Toàn bộ nội dung": ["🗂️ Toàn bộ nội dung", "🗂️ All content"],
+      "Xem tất cả chủ đề, kể cả phần đang khoá theo tuổi.": ["Xem tất cả chủ đề, kể cả phần đang khoá theo tuổi.", "See every topic, including age-locked ones."],
+      "Xem": ["Xem", "Show"],
+      "👨‍👩‍👧 Child Profiles": ["👨‍👩‍👧 Hồ sơ của bé", "👨‍👩‍👧 Child Profiles"],
+      "Nickname & age band only — no full name or birth date collected.": ["Chỉ biệt danh và nhóm tuổi — không thu tên đầy đủ hay ngày sinh.", "Nickname & age band only — no full name or birth date collected."],
+      "+ Add Child": ["+ Thêm bé", "+ Add Child"],
+      "Nickname": ["Biệt danh", "Nickname"],
+      "Age Band": ["Nhóm tuổi", "Age Band"],
+      "3–4 yrs": ["3–4 tuổi", "3–4 yrs"],
+      "5–6 yrs": ["5–6 tuổi", "5–6 yrs"],
+      "Avatar": ["Ảnh đại diện", "Avatar"],
+      "🐠 Fish": ["🐠 Cá", "🐠 Fish"],
+      "🐻 Bear": ["🐻 Gấu", "🐻 Bear"],
+      "🐰 Bunny": ["🐰 Thỏ", "🐰 Bunny"],
+      "🦁 Lion": ["🦁 Sư tử", "🦁 Lion"],
+      "Save": ["Lưu", "Save"],
+      "Cancel": ["Huỷ", "Cancel"],
+      "Learned": ["Đã học", "Learned"],
+      "Accuracy": ["Chính xác", "Accuracy"],
+      "Mom's Voice": ["Giọng của mẹ", "Mom's Voice"],
+      "Favorites": ["Yêu thích", "Favorites"],
+      "Progress by Topic": ["Tiến độ theo chủ đề", "Progress by Topic"],
+      "Word History & Favorites": ["Lịch sử từ & yêu thích", "Word History & Favorites"],
+      "All 30 words": ["Tất cả các từ", "All words"],
+      "❤️ Favorites": ["❤️ Yêu thích", "❤️ Favorites"],
+      "⚠️ Needs Review": ["⚠️ Cần ôn", "⚠️ Needs Review"],
+      "🎙️ Mom's Voice": ["🎙️ Giọng của mẹ", "🎙️ Mom's Voice"],
+      "Word": ["Từ", "Word"],
+      "Right / Miss": ["Đúng / Sai", "Right / Miss"],
+      "Voice": ["Giọng", "Voice"],
+      "⏱️ Hẹn giờ bảo vệ mắt (Mommy Timer)": ["⏱️ Hẹn giờ bảo vệ mắt (Mommy Timer)", "⏱️ Mommy eye-rest timer"],
+      "Chưa đặt hẹn giờ cho phiên này.": ["Chưa đặt hẹn giờ cho phiên này.", "No timer set for this session."],
+      "⏱️ Đổi giờ chơi": ["⏱️ Đổi giờ chơi", "⏱️ Change play time"],
+      "⏰ Xem thử Hết giờ": ["⏰ Xem thử Hết giờ", "⏰ Preview time-up"],
+      "🎤 Luyện đọc theo mẫu (Shadowing)": ["🎤 Luyện đọc theo mẫu (Shadowing)", "🎤 Shadowing practice"],
+      "Chưa bật.": ["Chưa bật.", "Off."],
+      "Bật": ["Bật", "Enable"],
+      "Bé nghe câu mẫu rồi đọc lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.": ["Bé nghe câu mẫu rồi đọc lại; app so sánh cao độ với câu mẫu ngay trên thiết bị. 🔒 Âm thanh chỉ lưu trên máy này (IndexedDB), không gửi đi đâu.", "The kid hears the model sentence and reads it back; the app compares pitch on-device. 🔒 Audio is stored only on this device (IndexedDB), never sent anywhere."],
+      "🛡️ Privacy & Credits (FR-23)": ["🛡️ Quyền riêng tư & Nguồn (FR-23)", "🛡️ Privacy & Credits (FR-23)"],
+      "Curriculum themes aligned with Circular 50/2020/TT-BGDĐT; original example sentences (Tatoeba CC BY 2.0 FR attribution applied for future expansion); Teacher Finney character synced with Finney Piano; zero ads, child-safe privacy aligned with Decree 13/2023/NĐ-CP.": ["Chủ đề theo Thông tư 50/2020/TT-BGDĐT; câu ví dụ gốc (ghi nguồn Tatoeba CC BY 2.0 FR cho phần mở rộng sau này); nhân vật cô Finney đồng bộ với Finney Piano; không quảng cáo, quyền riêng tư an toàn cho trẻ theo Nghị định 13/2023/NĐ-CP.", "Curriculum themes aligned with Circular 50/2020/TT-BGDĐT; original example sentences (Tatoeba CC BY 2.0 FR attribution applied for future expansion); Teacher Finney character synced with Finney Piano; zero ads, child-safe privacy aligned with Decree 13/2023/NĐ-CP."],
+      "⬇ Export JSON": ["⬇ Xuất JSON", "⬇ Export JSON"],
+      "🗑️ Delete All Family Data": ["🗑️ Xoá toàn bộ dữ liệu", "🗑️ Delete All Family Data"],
+      "⚠️ Delete All Family Data?": ["⚠️ Xoá toàn bộ dữ liệu gia đình?", "⚠️ Delete All Family Data?"],
+      "All child profiles, learning history, favorites, and Mom's voice recordings on this device will be permanently removed.": ["Toàn bộ hồ sơ bé, lịch sử học, yêu thích và bản ghi giọng của mẹ trên máy này sẽ bị xoá vĩnh viễn.", "All child profiles, learning history, favorites, and Mom's voice recordings on this device will be permanently removed."],
+      "Keep": ["Giữ lại", "Keep"],
+      "Delete All": ["Xoá hết", "Delete All"],
+      "Nghe Mommy": ["Nghe Mommy", "Hear Mommy"],
+      "💖 Mommy hỏi bố mẹ": ["💖 Mommy hỏi bố mẹ", "💖 Mommy asks parents"],
+      "Hôm nay cho bé Coca chơi bao lâu để bảo vệ mắt nha? ⏱️": ["Hôm nay cho bé Coca chơi bao lâu để bảo vệ mắt nha? ⏱️", "How long should Coca play today to protect little eyes? ⏱️"],
+      "Chơi không hẹn giờ": ["Chơi không hẹn giờ", "Play without a timer"],
+      "10 phút": ["10 phút", "10 min"],
+      "Nhẹ nhàng": ["Nhẹ nhàng", "Gentle"],
+      "Khuyên dùng": ["Khuyên dùng", "Recommended"],
+      "15 phút": ["15 phút", "15 min"],
+      "Vừa đẹp ⭐": ["Vừa đẹp ⭐", "Just right ⭐"],
+      "30 phút": ["30 phút", "30 min"],
+      "Cuối tuần": ["Cuối tuần", "Weekend"],
+      "phút": ["phút", "min"],
+      "Bắt đầu ▶": ["Bắt đầu ▶", "Start ▶"],
+      "Đã hẹn giờ: 15 phút": ["Đã hẹn giờ: 15 phút", "Timer set: 15 min"],
+      "Vào học ngay ▶": ["Vào học ngay ▶", "Start learning ▶"],
+      "⏰ Hết giờ chơi hôm nay rồi!": ["⏰ Hết giờ chơi hôm nay rồi!", "⏰ Play time is over for today!"],
+      "Nghỉ mắt thôi bé Coca ơi! Giỏi quá đi! 🌟": ["Nghỉ mắt thôi bé Coca ơi! Giỏi quá đi! 🌟", "Time to rest your eyes, Coca! Great job! 🌟"],
+      "Mommy và cô Finney cảm ơn con hôm nay đã học thật ngoan. Con đưa lại iPad / máy tính bảng cho bố mẹ để đôi mắt nghỉ ngơi nhé!": ["Mommy và cô Finney cảm ơn con hôm nay đã học thật ngoan. Con đưa lại iPad / máy tính bảng cho bố mẹ để đôi mắt nghỉ ngơi nhé!", "Mommy and Teacher Finney thank you for learning so well today. Please hand the tablet back to your parents so your eyes can rest!"],
+      "⭐ Hôm nay con đã gom được:": ["⭐ Hôm nay con đã gom được:", "⭐ Today you collected:"],
+      "🔊 Nghe Mommy nhắc lại": ["🔊 Nghe Mommy nhắc lại", "🔊 Hear Mommy again"],
+      "🔐 Bố mẹ mở khóa / Thêm giờ": ["🔐 Bố mẹ mở khoá / Thêm giờ", "🔐 Parents unlock / Add time"],
+      "Cổng dành cho Bố Mẹ": ["Cổng dành cho Bố Mẹ", "Parents Only"],
+      "Chọn đáp án đúng để xác nhận là phụ huynh nhé:": ["Chọn đáp án đúng để xác nhận là phụ huynh nhé:", "Pick the right answer to confirm you're a parent:"],
+      "Chưa đúng rồi, thử lại nhé!": ["Chưa đúng rồi, thử lại nhé!", "Not quite — try again!"],
+      "Quay lại": ["Quay lại", "Back"],
+      "🏠 Phòng của cô Finney": ["🏠 Phòng của cô Finney", "🏠 Finney's room"],
+      "Học giỏi để nhận ⭐ và mở khoá phụ kiện cho cô Finney nhé!": ["Học giỏi để nhận ⭐ và mở khoá phụ kiện cho cô Finney nhé!", "Earn ⭐ to unlock Finney's accessories!"],
+      "Dành cho bố mẹ": ["Dành cho bố mẹ", "For parents"],
+      "Chọn tuổi của bé để app hiển thị nội dung phù hợp lứa tuổi mẫu giáo.": ["Chọn tuổi của bé để app hiển thị nội dung phù hợp lứa tuổi mẫu giáo.", "Pick the kid's age so the app shows preschool-appropriate content."],
+      "3 tuổi 🌱": ["3 tuổi 🌱", "3 yrs 🌱"],
+      "4 tuổi 🌿": ["4 tuổi 🌿", "4 yrs 🌿"],
+      "5 tuổi 🌳": ["5 tuổi 🌳", "5 yrs 🌳"],
+      "6 tuổi 🌳": ["6 tuổi 🌳", "6 yrs 🌳"],
+      "3–4 tuổi thấy nội dung cơ bản; 5–6 tuổi thấy thêm nội dung nâng cao.": ["3–4 tuổi thấy nội dung cơ bản; 5–6 tuổi thấy thêm nội dung nâng cao.", "Ages 3–4 see the basics; ages 5–6 also see advanced content."]
+    };
+
+    let uiStaticNodes = null;
+    function applyStaticUI() {
+      if (!uiStaticNodes) {
+        uiStaticNodes = [];
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+          acceptNode(n) {
+            const p = n.parentElement;
+            if (!p || /^(SCRIPT|STYLE|TEXTAREA)$/.test(p.tagName)) return NodeFilter.FILTER_REJECT;
+            return NodeFilter.FILTER_ACCEPT;
+          }
+        });
+        let n;
+        while ((n = walker.nextNode())) {
+          const key = n.nodeValue.replace(/\s+/g, " ").trim();
+          if (Object.prototype.hasOwnProperty.call(UI_STATIC_MAP, key)) {
+            uiStaticNodes.push({ node: n, pair: UI_STATIC_MAP[key] });
+          }
+        }
+      }
+      for (const { node, pair } of uiStaticNodes) {
+        node.nodeValue = pickLang(pair[0], pair[1]);
+      }
+    }
+
+    // Re-render language-dependent chrome after the language toggle changes.
+    function refreshUILanguage() {
+      applyStaticUI();
+      if (typeof updateLangButtons === "function") updateLangButtons();
+      if (typeof renderHome === "function" && currentTab === "home") renderHome();
+      if (typeof renderParent === "function" && currentTab === "parent") { renderParent(); if (typeof refreshShadowUI === "function") refreshShadowUI(); }
+      if (typeof renderShadowing === "function" && currentTab === "games" && currentGameMode === "shadow") renderShadowing();
+      // Finney's bubble language
+      if (currentTab === "home") {
+        const bp = document.getElementById("finney-bubble-primary");
+        const bs = document.getElementById("finney-bubble-secondary");
+        if (bp) bp.textContent = pickLang("Chọn một chủ đề nhé!", "Let's pick a topic!");
+        if (bs) { bs.textContent = ""; bs.classList.add("hidden"); }
+      }
+    }
+
     // Explicit topic -> group mapping (groups of at most 6 topics).
     const TOPIC_GROUPS = [
-      { id: "new", nameEn: "Mới biết", icon: "✨" },
-      { id: "school", nameEn: "Trường học", icon: "🎒" },
-      { id: "daily", nameEn: "Ăn uống", icon: "🍎" },
-      { id: "homelife", nameEn: "Nhà của bé", icon: "🏠" },
-      { id: "world", nameEn: "Quanh bé", icon: "🌍" },
-      { id: "extra", nameEn: "Khám phá", icon: "🧭" }
+      { id: "new", nameEn: "Mới biết", en: "New", icon: "✨" },
+      { id: "school", nameEn: "Trường học", en: "School", icon: "🎒" },
+      { id: "daily", nameEn: "Ăn uống", en: "Food & drink", icon: "🍎" },
+      { id: "homelife", nameEn: "Nhà của bé", en: "Home life", icon: "🏠" },
+      { id: "world", nameEn: "Quanh bé", en: "Around us", icon: "🌍" },
+      { id: "extra", nameEn: "Khám phá", en: "Explore", icon: "🧭" }
     ];
     const TOPIC_GROUP_MAP = {
       new: ["sea_animals", "wild_animals", "bugs", "weather", "music", "actions"],
@@ -4316,9 +4688,9 @@
 
     function shadowCheerFor(stars) {
       // Encouraging at every level — never a scold.
-      if (stars === 3) return { mood: "celebrate", chime: "celebrate", text: "Tuyệt vời! Con nhại chuẩn lắm!" };
-      if (stars === 2) return { mood: "correct", chime: "correct", text: "Giỏi quá! Gần giống câu mẫu rồi đó con!" };
-      return { mood: "welcome", chime: "correct", text: "Cố lên nha con! Mình nghe lại rồi nhại tiếp nhé!" };
+      if (stars === 3) return { mood: "celebrate", chime: "celebrate", text: pickLang("Tuyệt vời! Con đọc chuẩn lắm!", "Amazing! You read it just right!") };
+      if (stars === 2) return { mood: "correct", chime: "correct", text: pickLang("Giỏi quá! Gần giống câu mẫu rồi đó con!", "Great job! Almost like the model!") };
+      return { mood: "welcome", chime: "correct", text: pickLang("Cố lên nha con! Mình nghe lại rồi đọc tiếp nhé!", "Keep going! Let's listen and try again!") };
     }
 
     // -- Recording (mic opened on the tap itself; iOS Safari safe) -------------
@@ -4410,7 +4782,7 @@
       const viEl = document.getElementById("shadow-sentence-vi");
       const bestEl = document.getElementById("shadow-best");
       if (!shadowQueue.length) {
-        enEl.textContent = "Chưa có câu mẫu có âm thanh cho độ tuổi này.";
+        enEl.textContent = uiT("shadowEmpty");
         viEl.textContent = "";
         bestEl.classList.add("hidden");
         document.getElementById("shadow-actions").classList.add("hidden");
@@ -4422,16 +4794,16 @@
       const lang = state.finneyVoiceLang;
       if (lang === "vi") { enEl.textContent = item.sentence.vi; viEl.textContent = ""; }
       else { enEl.textContent = item.sentence.en; viEl.textContent = lang === "en" ? "" : item.sentence.vi; }
-      document.getElementById("shadow-status").textContent = "Bấm 🔊 nghe mẫu, rồi bấm 🎤 để nhại nhé!";
+      document.getElementById("shadow-status").textContent = uiT("shadowPrompt");
       document.getElementById("shadow-stars").classList.add("hidden");
       document.getElementById("shadow-chart-wrap").classList.add("hidden");
       document.getElementById("shadow-mom-result").classList.add("hidden");
-      document.getElementById("shadow-legend-kid").textContent = "— Bé";
+      document.getElementById("shadow-legend-kid").textContent = uiT("chartKid");
       bestEl.classList.add("hidden");
       shadowClipsFor(item.word.id, item.sentenceIndex, "kid").then(clips => {
         const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
         if (best) {
-          bestEl.textContent = `Tốt nhất của con: ${"⭐".repeat(best.stars)}`;
+          bestEl.textContent = uiF("shadowBest", best.stars);
           bestEl.classList.remove("hidden");
         }
       });
@@ -4448,8 +4820,8 @@
       const who = shadowRecordingWho || "kid";
       shadowRecordingWho = null;
       const rec = await shadowRecordStop();
-      if (!rec || !rec.blob.size) { statusEl.textContent = "Chưa ghi được âm thanh — thử lại nhé!"; return; }
-      statusEl.textContent = "Đang phân tích ngay trên máy…";
+      if (!rec || !rec.blob.size) { statusEl.textContent = uiT("shadowNoRec"); return; }
+      statusEl.textContent = uiT("shadowAnalyzing");
       try {
         const item = shadowQueue[shadowIdx];
         if (!item) return;
@@ -4465,10 +4837,10 @@
         }
         const model = item._modelContour;
         if (!kid || !kid.hz.some(v => v > 0)) {
-          statusEl.textContent = `Chưa nghe rõ giọng ${who === "mom" ? "mẹ" : "bé"} — bấm lại thử nha!`;
+          statusEl.textContent = uiF("shadowUnclear", who === "mom" ? pickLang("mẹ", "mom") : pickLang("bé", "kid"));
           return;
         }
-        if (!model) { statusEl.textContent = "Không phân tích được câu mẫu — thử câu khác nhé!"; return; }
+        if (!model) { statusEl.textContent = uiT("shadowNoModel"); return; }
 
         document.getElementById("shadow-chart-wrap").classList.remove("hidden");
         shadowChart(model, kid,
@@ -4478,7 +4850,7 @@
         if (who === "mom") {
           const cmp = shadowCompare(model, kid);
           document.getElementById("shadow-mom-result").classList.remove("hidden");
-          document.getElementById("shadow-legend-kid").textContent = "— Mẹ";
+          document.getElementById("shadow-legend-kid").textContent = uiT("chartMom");
           if (cmp) {
             document.getElementById("shadow-mom-pct").textContent = Math.round(cmp.similarity * 100) + "%";
             document.getElementById("shadow-mom-bar").style.width = Math.round(cmp.similarity * 100) + "%";
@@ -4488,7 +4860,7 @@
             wordId: item.word.id, sentenceIndex: item.sentenceIndex, who: "mom",
             createdAt: Date.now(), pitchContour: kid, stars: null, blob: rec.blob, mime: rec.type
           });
-          statusEl.textContent = "Đã lưu giọng của mẹ cho câu này! 👩";
+          statusEl.textContent = uiT("shadowMomSaved");
           return;
         }
 
@@ -4511,7 +4883,7 @@
         });
         paintShadowBest(item);
       } catch (e) {
-        statusEl.textContent = "Có lỗi nhỏ khi phân tích — thử lại nha!";
+        statusEl.textContent = uiT("shadowErr");
       }
     }
 
@@ -4520,7 +4892,7 @@
         const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
         const bestEl = document.getElementById("shadow-best");
         if (best) {
-          bestEl.textContent = `Tốt nhất của con: ${"⭐".repeat(best.stars)}`;
+          bestEl.textContent = uiF("shadowBest", best.stars);
           bestEl.classList.remove("hidden");
         }
       });
@@ -4542,7 +4914,7 @@
         shadowPendingTimer = null;
         shadowPending = false;
         shadowDropStream();
-        statusEl.textContent = "Đã huỷ — bấm 🎤 khi sẵn sàng nhé!";
+        statusEl.textContent = uiT("shadowCancelled");
         return;
       }
       const item = shadowQueue[shadowIdx];
@@ -4553,22 +4925,22 @@
       } catch (e) {
         shadowMicDenied = true;
         refreshShadowUI();
-        statusEl.textContent = "🎤 Micro chưa mở được. Bố mẹ kiểm tra quyền micro nhé!";
+        statusEl.textContent = uiT("shadowNoMic");
         return;
       }
       shadowRecordingWho = who;
       shadowPending = true;
       let left = SHADOW.COUNTDOWN_S;
-      statusEl.textContent = `Chuẩn bị… ${left}`;
+      statusEl.textContent = uiF("shadowReady", left);
       shadowPendingTimer = setInterval(() => {
         left--;
-        if (left > 0) { statusEl.textContent = `Chuẩn bị… ${left}`; return; }
+        if (left > 0) { statusEl.textContent = uiF("shadowReady", left); return; }
         clearInterval(shadowPendingTimer);
         shadowPendingTimer = null;
         shadowPending = false;
         if (!item || shadowQueue[shadowIdx] !== item) { shadowRecordingWho = null; shadowDropStream(); return; }
         shadowBeginRecorder();
-        statusEl.textContent = `🎙️ Nói đi! Tối đa ${SHADOW.REC_MAX_MS / 1000} giây…`;
+        statusEl.textContent = uiF("shadowSpeak", SHADOW.REC_MAX_MS / 1000);
         shadowStopTimer = setTimeout(() => shadowFinishRecording(statusEl), SHADOW.REC_MAX_MS);
       }, 1000);
     }
@@ -4581,20 +4953,18 @@
       const consent = shadowConsent();
       if (consent && supported && !shadowMicDenied) {
         modeBtn.classList.remove("hidden");
-        btnToggle.textContent = "Tắt";
-        statusEl.textContent = "Đang bật — bé có thể chọn 🎤 Nhại theo ở mục chơi.";
+        btnToggle.textContent = uiT("shadowDisable");
+        statusEl.textContent = uiT("shadowOn");
       } else if (consent && supported && shadowMicDenied) {
         // Mic permission was refused: hide the mode quietly, explain to parents.
         modeBtn.classList.add("hidden");
-        btnToggle.textContent = "Tắt";
-        statusEl.textContent = "Micro đang bị chặn. Cấp quyền micro trong Cài đặt trình duyệt, rồi Tắt → Bật lại.";
+        btnToggle.textContent = uiT("shadowDisable");
+        statusEl.textContent = uiT("shadowBlocked");
         if (currentGameMode === "shadow") startGame("listen_pick");
       } else {
         modeBtn.classList.add("hidden");
-        btnToggle.textContent = "Bật";
-        statusEl.textContent = consent
-          ? "Thiết bị không hỗ trợ ghi âm — chế độ nhại đang ẩn."
-          : "Chưa bật. Bấm Bật để mở cho bé (cần quyền micro, âm thanh chỉ ở trên máy).";
+        btnToggle.textContent = uiT("shadowEnable");
+        statusEl.textContent = consent ? uiT("shadowNoSupport") : uiT("shadowOffStatus");
         if (currentGameMode === "shadow") startGame("listen_pick");
       }
     }
@@ -4609,13 +4979,13 @@
           try { localStorage.removeItem(SHADOW.CONSENT_KEY); } catch (e) {}
           refreshShadowUI();
           if (currentGameMode === "shadow") startGame("listen_pick");
-          showToast("Đã tắt chế độ Nhại theo.");
+          showToast(uiT("shadowOffToast"));
           return;
         }
         openParentalGate(() => {
           try { localStorage.setItem(SHADOW.CONSENT_KEY, "1"); } catch (e) {}
           refreshShadowUI();
-          showToast("🎤 Đã bật Nhại theo. Âm thanh chỉ lưu trên máy này, không gửi đi đâu.");
+          showToast(uiT("shadowOnToast"));
         });
       });
 
@@ -4815,6 +5185,7 @@
       saveState();
       updateLangButtons();
       renderFinneyBubble(lastCheerKey);
+      refreshUILanguage();
       playFinneyCheerAudio(lastCheerKey);
     }
 
@@ -4993,15 +5364,14 @@
       if (tab === "home") {
         const bp = document.getElementById("finney-bubble-primary");
         const bs = document.getElementById("finney-bubble-secondary");
-        if (bp) bp.textContent = "Let's pick a topic!";
+        if (bp) bp.textContent = pickLang("Chọn một chủ đề nhé!", "Let's pick a topic!");
         if (bs) { bs.textContent = ""; bs.classList.add("hidden"); }
         renderHome();
       } else if (tab === "learn") {
         const bp2 = document.getElementById("finney-bubble-primary");
-        const bs2 = document.getElementById("finney-bubble-secondary");
-        if (bp2 && bp2.textContent.trim() === "Let's pick a topic!") {
-          bp2.textContent = "Hi sweetie! Let's learn fun English words with Teacher Finney today!";
-          if (bs2) { bs2.textContent = "Chào con yêu! Hôm nay mình cùng học từ mới với cô Finney nhé!"; bs2.classList.remove("hidden"); }
+        const homeText = pickLang("Chọn một chủ đề nhé!", "Let's pick a topic!");
+        if (bp2 && bp2.textContent.trim() === homeText) {
+          renderFinneyBubble("welcome");
         }
         renderTopicPills();
         if (!sessionQueue.length) startLearnTopic(selectedTopic);
@@ -5039,7 +5409,7 @@
         nextBtn.type = "button";
         nextBtn.id = "btn-learn-next";
         nextBtn.className = "toy-btn w-full py-3 rounded-2xl bg-[#FFE074] border-b-4 border-amber-500 font-display text-base lg:text-lg font-bold text-slate-800 shadow-sm";
-        nextBtn.textContent = "▶ Học tiếp";
+        nextBtn.textContent = uiT("learnNext");
         nextBtn.addEventListener("click", () => {
           switchTab("learn");
           selectedTopic = pickNextTopicId();
@@ -5062,7 +5432,7 @@
           const on = g.id === selectedGroup;
           return '<button type="button" data-group="' + g.id + '" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full font-display font-bold text-xs transition ' +
             (on ? 'bg-sky-500 text-white border-b-[3px] border-sky-700' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300') + '">' +
-            g.icon + ' ' + g.nameEn + '</button>';
+            g.icon + ' ' + pickLang(g.nameEn, g.en) + '</button>';
         }).join("");
         tabs.querySelectorAll("button[data-group]").forEach(b => {
           b.addEventListener("click", () => { selectedGroup = b.dataset.group; renderHome(); });
@@ -5077,7 +5447,7 @@
           return '<button type="button" data-topic="' + t.id + '" class="toy-btn h-full rounded-2xl bg-white border-[3px] border-b-[6px] border-slate-200 p-1.5 flex flex-col items-center justify-center gap-0.5 hover:scale-[1.03] active:scale-95 transition overflow-hidden">' +
             '<span class="text-3xl sm:text-4xl leading-none">' + t.icon + '</span>' +
             '<span class="font-display font-bold text-[11px] sm:text-xs text-slate-700 text-center leading-tight">' + t.nameEn + '</span>' +
-            '<span class="text-[10px] font-extrabold text-slate-400">' + n + ' từ</span></button>';
+            '<span class="text-[10px] font-extrabold text-slate-400">' + uiF("wordsUnit", n) + '</span></button>';
         }).join("");
         grid.querySelectorAll("button[data-topic]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -5190,7 +5560,7 @@
       }
 
       document.getElementById("btn-fav-word").textContent = isFav ? "❤️" : "🤍";
-      document.getElementById("rec-label-quick").textContent = hasMom ? "Mom ✓" : "Mom";
+      document.getElementById("rec-label-quick").textContent = hasMom ? pickLang("Mẹ ✓", "Mom ✓") : pickLang("Mẹ", "Mom");
     }
 
     function toggleFlipCard() {
@@ -5211,7 +5581,7 @@
         document.getElementById("flashcard-stage").classList.add("hidden");
         document.getElementById("session-complete-box").classList.remove("hidden");
         document.getElementById("session-complete-summary").textContent =
-          `${getActiveProfile().nickname} finished all ${sessionQueue.length} cards!`;
+          uiF("sessionSummary", sessionQueue.length, getActiveProfile().nickname);
         playChime("celebrate");
         celebrateConfetti();
         setFinney("celebrate", true);
@@ -5242,7 +5612,7 @@
         return;
       }
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-        showToast("Microphone unavailable — using Teacher Finney's studio voice.");
+        showToast(uiT("micUnavailable"));
         return;
       }
       try {
@@ -5270,7 +5640,7 @@
             state.momVoices[w.id] = "idb:" + w.id;
             saveState();
             renderCard();
-            showToast(`Saved Mom's voice for "${w.en}"!`);
+            showToast(uiF("momSavedToast", w.en));
             playWordVoice(w);
           };
           reader.readAsDataURL(blob);
@@ -5282,7 +5652,7 @@
           else label.textContent = `${left}s`;
         }, 1000);
       } catch (err) {
-        showToast("Allow microphone access to record Mom's voice.");
+        showToast(uiT("momMicToast"));
       }
     }
 
@@ -5338,7 +5708,7 @@
         grid.innerHTML = `
           <div class="col-span-2 lg:col-span-4 py-6 space-y-3">
             <p class="font-display text-2xl font-bold text-emerald-600">🎉 Awesome! You found all 4 pictures!</p>
-            <button id="btn-lp-again" type="button" class="toy-btn px-7 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-display font-bold text-lg border-b-[5px] border-purple-700">Play Again</button>
+            <button id="btn-lp-again" type="button" class="toy-btn px-7 rounded-full bg-purple-500 hover:bg-purple-400 text-white font-display font-bold text-lg border-b-[5px] border-purple-700">${uiT("playAgain")}</button>
           </div>`;
         document.getElementById("btn-lp-again").addEventListener("click", () => startGame("listen_pick"));
         return;
@@ -5361,7 +5731,7 @@
             playChime("correct");
             btn.classList.add("border-emerald-500", "bg-emerald-50", "pop-correct");
             markCorrectTile(btn);
-            showToast(["Great job!", "You got it!", "Awesome!"][Math.floor(Math.random() * 3)]);
+            showToast(uiT(["cheerGreat", "cheerGotIt", "cheerAwesome"][Math.floor(Math.random() * 3)]));
             celebrateAtEl(btn);
             setFinney("correct", true);
             listenIdx += 1;
@@ -5375,7 +5745,7 @@
             setFinney("wrong", gameConsecutiveMisses < 3);
             if (gameConsecutiveMisses >= 3) {
               playWordVoice(target);
-              document.getElementById("game-hint-text").textContent = `Hint: "${target.en}" (${target.vi})!`;
+              document.getElementById("game-hint-text").textContent = uiF("hintHearFirst", target.en);
               document.getElementById("game-hint-banner").classList.remove("hidden");
             }
           }
@@ -5420,7 +5790,7 @@
 
       rightEl.querySelectorAll("button[data-rid]").forEach(btn => {
         btn.addEventListener("click", () => {
-          if (!selectedLeftId) { showToast("Tap a card on the left first!"); return; }
+          if (!selectedLeftId) { showToast(uiT("tapLeftFirst")); return; }
           const rid = btn.dataset.rid;
           const target = gamePairs.find(p => p.id === selectedLeftId);
           if (selectedLeftId === rid) {
@@ -5450,7 +5820,7 @@
             setFinney("wrong", gameConsecutiveMisses < 3);
             if (gameConsecutiveMisses >= 3 && target) {
               playWordVoice(target);
-              document.getElementById("game-hint-text").textContent = `Hint: "${target.vi}" is "${target.en}"!`;
+              document.getElementById("game-hint-text").textContent = uiF("hintViIsEn", target.vi, target.en);
               document.getElementById("game-hint-banner").classList.remove("hidden");
             }
           }
@@ -5607,7 +5977,7 @@
         document.getElementById("quiz-play-card").classList.add("hidden");
         document.getElementById("quiz-result-card").classList.remove("hidden");
         const pct = Math.round((quizScore / quizQueue.length) * 100);
-        document.getElementById("quiz-result-stats").textContent = `${quizScore} / ${quizQueue.length} correct (${pct}%)`;
+        document.getElementById("quiz-result-stats").textContent = `${quizScore} / ${quizQueue.length} ${uiT("correct")} (${pct}%)`;
         const missBox = document.getElementById("quiz-missed-list");
         if (quizMissed.length) {
           missBox.classList.remove("hidden");
@@ -5637,7 +6007,7 @@
       if (quizMode === "word") {
         // See the written English word -> pick the matching picture.
         promptWord.textContent = target.en;
-        hint.textContent = "Read the word & pick the picture!";
+        hint.textContent = uiT("readTheWord");
         grid.innerHTML = opts.map(o => `
           <button type="button" data-qopt="${o.id}" class="toy-btn rounded-3xl bg-amber-50/40 hover:bg-sky-50 border-[3px] border-amber-200 hover:border-sky-400 border-b-[6px] p-3 flex flex-col items-center gap-1.5">
             ${renderCardVisual(o, "w-24 h-24")}
@@ -5646,8 +6016,8 @@
         `).join("");
       } else if (quizMode === "listen_word") {
         // Hear the word -> pick the matching written English word.
-        promptWord.textContent = "🔊 Listen...";
-        hint.textContent = "Listen & pick the correct word!";
+        promptWord.textContent = pickLang("🔊 Nghe...", "🔊 Listen...");
+        hint.textContent = uiT("listenPickWord");
         grid.innerHTML = opts.map(o => `
           <button type="button" data-qopt="${o.id}" class="toy-btn rounded-3xl bg-amber-50/40 hover:bg-sky-50 border-[3px] border-amber-200 hover:border-sky-400 border-b-[6px] py-5 px-2 flex flex-col items-center justify-center">
             <span class="font-display text-lg sm:text-xl font-bold text-slate-800">${o.en}</span>
@@ -5656,7 +6026,7 @@
       } else {
         // Default "picture": hear the word -> pick the matching picture.
         promptWord.textContent = target.en;
-        hint.textContent = "Tap to listen & pick the picture!";
+        hint.textContent = uiT("tapToListen");
         grid.innerHTML = opts.map(o => `
           <button type="button" data-qopt="${o.id}" class="toy-btn rounded-3xl bg-amber-50/40 hover:bg-sky-50 border-[3px] border-amber-200 hover:border-sky-400 border-b-[6px] p-3 flex flex-col items-center gap-1.5">
             ${renderCardVisual(o, "w-24 h-24")}
@@ -5707,8 +6077,8 @@
       if (ageStatus) {
         const a = savedAge();
         const vis = WORDS.length;
-        const band = a ? `${a} tuổi` : "chưa chọn";
-        ageStatus.textContent = `Đang hiển thị ${vis}/${WORDS_ALL.length} từ • ${TOPICS.length}/${TOPICS_ALL.length} chủ đề (bé ${band}, tối đa level ${currentMaxLevel()})`;
+        const band = a ? pickLang(`${a} tuổi`, `age ${a}`) : pickLang("chưa chọn", "not set");
+        ageStatus.textContent = uiF("ageStatus", vis, WORDS_ALL.length, TOPICS.length, TOPICS_ALL.length, band, currentMaxLevel());
       }
       if (ageBar) {
         ageBar.style.width = Math.round((WORDS.length / WORDS_ALL.length) * 100) + "%";
@@ -5796,7 +6166,7 @@
 
       const tbody = document.getElementById("history-table-body");
       if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 font-semibold">No words in this filter yet.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="py-5 text-center text-slate-400 font-semibold">${uiT("historyEmpty")}</td></tr>`;
         return;
       }
       tbody.innerHTML = rows.map(w => {
@@ -5825,6 +6195,7 @@
     window.addEventListener("DOMContentLoaded", () => {
       updateHeader();
       updateLangButtons();
+      applyStaticUI();
       renderFinneyBubble("welcome");
 
       document.getElementById("btn-home-hub").addEventListener("click", () => {
@@ -5849,7 +6220,7 @@
         state.soundEnabled = !state.soundEnabled;
         if (!state.soundEnabled) stopActiveAudio();
         saveState(); updateHeader();
-        showToast(state.soundEnabled ? "Sound On 🔊" : "Sound Off 🔇");
+        showToast(uiT(state.soundEnabled ? "soundOn" : "soundOff"));
       });
 
       document.getElementById("btn-finney-tap").addEventListener("click", () => {
@@ -5970,7 +6341,7 @@
         modal.classList.add("hidden"); modal.classList.remove("flex");
         updateHeader(); renderParent();
         initShadowing();
-        showToast("All family data deleted!");
+        showToast(uiT("wipeToast"));
       });
 
       initExtraPanels();
@@ -6060,11 +6431,11 @@
           pill.classList.remove("bg-amber-100", "border-amber-400");
           pill.classList.add("bg-white/95", "border-[#E8A8B8]");
         }
-        if (pStatus) pStatus.textContent = `Đang đếm ngược: còn ${formatMMSS(timerRemainingSec)} / ${timerTotalMinutes} phút.`;
+        if (pStatus) pStatus.textContent = uiF("timerRunning", formatMMSS(timerRemainingSec), timerTotalMinutes);
       } else {
         pill.classList.add("hidden");
         pill.classList.remove("flex");
-        if (pStatus) pStatus.textContent = "Chưa đặt hẹn giờ cho phiên này.";
+        if (pStatus) pStatus.textContent = uiT("timerNone");
       }
     }
 
@@ -6082,7 +6453,7 @@
       clearSavedTimer();
       updateTimerUI();
       const prof = getActiveProfile();
-      document.getElementById("timeup-stars-count").textContent = `${prof.starsToday || 0} sao ⭐`;
+      document.getElementById("timeup-stars-count").textContent = uiF("starsCount", prof.starsToday || 0);
       const ov = document.getElementById("overlay-time-up");
       ov.classList.remove("hidden");
       ov.classList.add("flex");
@@ -6098,7 +6469,7 @@
       if (timerRemainingSec > 0 && timerRemainingSec <= 120 && !timerWarnedTwoMin) {
         timerWarnedTwoMin = true;
         saveTimer();
-        if (typeof showToast === "function") showToast("⏰ Còn 2 phút nữa là nghỉ mắt nha bé Coca!");
+        if (typeof showToast === "function") showToast(uiT("timer2min"));
       }
       if (timerRemainingSec <= 0) {
         triggerTimeUpOverlay();
@@ -6154,7 +6525,7 @@
       startPlaytimeCountdown(minutes);
 
       const intro = document.getElementById("overlay-coca-intro");
-      document.getElementById("coca-intro-timer-badge").textContent = `Đã hẹn giờ: ${minutes} phút`;
+      document.getElementById("coca-intro-timer-badge").textContent = uiF("timerSetBadge", minutes);
       intro.classList.remove("hidden");
       intro.classList.add("flex");
 
@@ -6208,8 +6579,8 @@
 
       const lockSec = gateLockRemainingSec();
       if (lockSec > 0) {
-        document.getElementById("parent-gate-question").textContent = "Chờ một chút nhé";
-        errEl.textContent = `Bố mẹ thử lại sau ${lockSec} giây.`;
+        document.getElementById("parent-gate-question").textContent = uiT("gateWait");
+        errEl.textContent = uiF("gateLockMsg", lockSec);
         errEl.classList.remove("hidden");
         document.getElementById("parent-gate-options").innerHTML = "";
         const mm = document.getElementById("modal-parent-gate");
@@ -6227,7 +6598,7 @@
         .sort(() => Math.random() - 0.5);
 
       document.getElementById("parent-gate-question").textContent = `${a} + ${b} = ?`;
-      errEl.textContent = "Chưa đúng rồi, thử lại nhé!";
+      errEl.textContent = uiT("gateWrong");
       errEl.classList.add("hidden");
       const box = document.getElementById("parent-gate-options");
       box.innerHTML = opts.map(v => `
@@ -6377,28 +6748,28 @@
 
     // ---- Reward system: stickers & trophies (little kids) + achievements (older kids) ----
     const STICKERS = [
-      { id: "chick", emoji: "🐣", name: "Gà con", stars: 5 },
-      { id: "butterfly", emoji: "🦋", name: "Bướm xinh", stars: 10 },
-      { id: "dolphin", emoji: "🐬", name: "Cá heo", stars: 20 },
-      { id: "rocket", emoji: "🚀", name: "Tên lửa", stars: 35 },
-      { id: "unicorn", emoji: "🦄", name: "Kỳ lân", stars: 50 },
-      { id: "rainbow", emoji: "🌈", name: "Cầu vồng", stars: 75 },
-      { id: "castle", emoji: "🏰", name: "Lâu đài", stars: 100 }
+      { id: "chick", emoji: "🐣", name: "Gà con", en: "Chick", stars: 5 },
+      { id: "butterfly", emoji: "🦋", name: "Bướm xinh", en: "Butterfly", stars: 10 },
+      { id: "dolphin", emoji: "🐬", name: "Cá heo", en: "Dolphin", stars: 20 },
+      { id: "rocket", emoji: "🚀", name: "Tên lửa", en: "Rocket", stars: 35 },
+      { id: "unicorn", emoji: "🦄", name: "Kỳ lân", en: "Unicorn", stars: 50 },
+      { id: "rainbow", emoji: "🌈", name: "Cầu vồng", en: "Rainbow", stars: 75 },
+      { id: "castle", emoji: "🏰", name: "Lâu đài", en: "Castle", stars: 100 }
     ];
     const TROPHIES = [
-      { id: "bronze", emoji: "🥉", name: "Học 10 từ", check: s => s.learned >= 10 },
-      { id: "silver", emoji: "🥈", name: "Thuộc 25 từ", check: s => s.mastered >= 25 },
-      { id: "gold", emoji: "🥇", name: "Thuộc 50 từ", check: s => s.mastered >= 50 },
-      { id: "fire", emoji: "🔥", name: "Chuỗi 3 ngày", check: s => s.streak >= 3 },
-      { id: "medal", emoji: "🏅", name: "Chuỗi 7 ngày", check: s => s.streak >= 7 }
+      { id: "bronze", emoji: "🥉", name: "Học 10 từ", en: "Learn 10 words", check: s => s.learned >= 10 },
+      { id: "silver", emoji: "🥈", name: "Thuộc 25 từ", en: "Master 25 words", check: s => s.mastered >= 25 },
+      { id: "gold", emoji: "🥇", name: "Thuộc 50 từ", en: "Master 50 words", check: s => s.mastered >= 50 },
+      { id: "fire", emoji: "🔥", name: "Chuỗi 3 ngày", en: "3-day streak", check: s => s.streak >= 3 },
+      { id: "medal", emoji: "🏅", name: "Chuỗi 7 ngày", en: "7-day streak", check: s => s.streak >= 7 }
     ];
     const ACHIEVEMENTS = [
-      { id: "daily20", emoji: "🎯", name: "Chăm chỉ hôm nay", desc: "Đúng 20 câu trong ngày", check: s => s.todayCorrect >= 20 },
-      { id: "words30", emoji: "🧠", name: "Trí nhớ siêu phàm", desc: "Thuộc 30 từ", check: s => s.mastered >= 30 },
-      { id: "topic3", emoji: "📚", name: "Nhà chinh phục", desc: "Học hết 3 chủ đề", check: s => s.completedTopics >= 3 },
-      { id: "week5", emoji: "🗓️", name: "Bền bỉ", desc: "Học 5 ngày trong tuần", check: s => s.weekDays >= 5 },
-      { id: "stars100", emoji: "🌟", name: "Ngôi sao lớn", desc: "Kiếm 100 sao", check: s => s.stars >= 100 },
-      { id: "perfect", emoji: "💎", name: "Hoàn hảo", desc: "Thuộc 100 từ", check: s => s.mastered >= 100 }
+      { id: "daily20", emoji: "🎯", name: "Chăm chỉ hôm nay", en: "Busy bee today", desc: "Đúng 20 câu trong ngày", descEn: "20 correct in a day", check: s => s.todayCorrect >= 20 },
+      { id: "words30", emoji: "🧠", name: "Trí nhớ siêu phàm", en: "Super memory", desc: "Thuộc 30 từ", descEn: "Master 30 words", check: s => s.mastered >= 30 },
+      { id: "topic3", emoji: "📚", name: "Nhà chinh phục", en: "Topic conqueror", desc: "Học hết 3 chủ đề", descEn: "Finish 3 topics", check: s => s.completedTopics >= 3 },
+      { id: "week5", emoji: "🗓️", name: "Bền bỉ", en: "Steady learner", desc: "Học 5 ngày trong tuần", descEn: "Learn 5 days a week", check: s => s.weekDays >= 5 },
+      { id: "stars100", emoji: "🌟", name: "Ngôi sao lớn", en: "Big star", desc: "Kiếm 100 sao", descEn: "Earn 100 stars", check: s => s.stars >= 100 },
+      { id: "perfect", emoji: "💎", name: "Hoàn hảo", en: "Perfect", desc: "Thuộc 100 từ", descEn: "Master 100 words", check: s => s.mastered >= 100 }
     ];
 
     function rewardSnapshot() {
@@ -6454,10 +6825,10 @@
       const statsRow = '<div class="flex items-center gap-2">' +
         '<div class="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-amber-100 border-2 border-amber-300 shrink-0">' +
           '<span class="text-base leading-none">🔥</span>' +
-          '<span class="font-display font-bold text-xs text-amber-900">' + s.streak + ' ngày</span></div>' +
+          '<span class="font-display font-bold text-xs text-amber-900">' + uiF("daysStreak", s.streak) + '</span></div>' +
         '<div class="flex-1">' +
           '<div class="flex items-center justify-between mb-0.5">' +
-            '<span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">Mục tiêu hôm nay</span>' +
+            '<span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wide">' + uiT("goalToday") + '</span>' +
             '<span class="text-[10px] font-extrabold text-emerald-600">' + done + ' / ' + goal + '</span></div>' +
           '<div class="w-full h-2.5 rounded-full bg-white border border-slate-200 overflow-hidden">' +
             '<div class="h-full rounded-full bg-gradient-to-r from-emerald-400 to-teal-500" style="width:' + pct + '%"></div>' +
@@ -6465,14 +6836,14 @@
 
       const stickerRow = STICKERS.map(function (st) {
         const got = s.stars >= st.stars;
-        return '<div class="flex flex-col items-center gap-0.5 w-14 shrink-0" title="' + st.name + '">' +
+        return '<div class="flex flex-col items-center gap-0.5 w-14 shrink-0" title="' + pickLang(st.name, st.en) + '">' +
           '<span class="w-12 h-12 rounded-full flex items-center justify-center text-2xl border-2 ' +
             (got ? 'bg-amber-50 border-amber-300 shadow-sm' : 'bg-slate-100 border-slate-200 grayscale opacity-50') + '">' + st.emoji + '</span>' +
           '<span class="text-[9px] font-extrabold ' + (got ? 'text-amber-700' : 'text-slate-400') + '">' +
-            (got ? st.name : st.stars + '⭐') + '</span></div>';
+            (got ? pickLang(st.name, st.en) : st.stars + '⭐') + '</span></div>';
       }).join("");
       const stickersCard = rewardCard(
-        "Kệ sticker (" + STICKERS.filter(function (x) { return s.stars >= x.stars; }).length + "/" + STICKERS.length + ")",
+        uiF("shelfStickers", STICKERS.filter(function (x) { return s.stars >= x.stars; }).length, STICKERS.length),
         "✨",
         '<div class="flex gap-1.5 overflow-x-auto pb-1">' + stickerRow + '</div>',
         "border-amber-200"
@@ -6480,13 +6851,13 @@
 
       const trophyRow = TROPHIES.map(function (tr) {
         const got = tr.check(s);
-        return '<div class="flex flex-col items-center gap-0.5 w-16 shrink-0" title="' + tr.name + '">' +
+        return '<div class="flex flex-col items-center gap-0.5 w-16 shrink-0" title="' + pickLang(tr.name, tr.en) + '">' +
           '<span class="w-12 h-12 rounded-2xl flex items-center justify-center text-2xl border-2 ' +
             (got ? 'bg-yellow-50 border-yellow-400 shadow-sm' : 'bg-slate-100 border-slate-200 grayscale opacity-50') + '">' + tr.emoji + '</span>' +
-          '<span class="text-[9px] font-extrabold text-center leading-tight ' + (got ? 'text-yellow-700' : 'text-slate-400') + '">' + tr.name + '</span></div>';
+          '<span class="text-[9px] font-extrabold text-center leading-tight ' + (got ? 'text-yellow-700' : 'text-slate-400') + '">' + pickLang(tr.name, tr.en) + '</span></div>';
       }).join("");
       const trophiesCard = rewardCard(
-        "Cúp (" + TROPHIES.filter(function (x) { return x.check(s); }).length + "/" + TROPHIES.length + ")",
+        uiF("shelfTrophies", TROPHIES.filter(function (x) { return x.check(s); }).length, TROPHIES.length),
         "🏆",
         '<div class="flex gap-1.5 overflow-x-auto pb-1">' + trophyRow + '</div>',
         "border-yellow-200"
@@ -6497,15 +6868,15 @@
         return '<div class="flex items-center gap-2 rounded-2xl px-2.5 py-1.5 border ' +
           (got ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-200') + '">' +
           '<span class="text-xl ' + (got ? '' : 'grayscale opacity-50') + '">' + a.emoji + '</span>' +
-          '<span class="min-w-0 flex-1"><span class="block text-xs font-extrabold ' + (got ? 'text-emerald-800' : 'text-slate-500') + '">' + a.name + '</span>' +
-          '<span class="block text-[10px] font-bold text-slate-500">' + a.desc + '</span></span>' +
-          (got ? '<span class="text-[10px] font-extrabold text-emerald-600 shrink-0">Đạt ✓</span>' : '') +
+          '<span class="min-w-0 flex-1"><span class="block text-xs font-extrabold ' + (got ? 'text-emerald-800' : 'text-slate-500') + '">' + pickLang(a.name, a.en) + '</span>' +
+          '<span class="block text-[10px] font-bold text-slate-500">' + pickLang(a.desc, a.descEn) + '</span></span>' +
+          (got ? '<span class="text-[10px] font-extrabold text-emerald-600 shrink-0">' + uiT("passed") + '</span>' : '') +
           '</div>';
       }).join("");
       const achievementsCard = rewardCard(
-        "Huy hiệu (" + ACHIEVEMENTS.filter(function (x) { return x.check(s); }).length + "/" + ACHIEVEMENTS.length + ")",
+        uiF("shelfBadges", ACHIEVEMENTS.filter(function (x) { return x.check(s); }).length, ACHIEVEMENTS.length),
         "🎖️",
-        (littleKid ? '' : '<p class="text-[11px] font-bold text-emerald-700 mb-1.5 px-1">Bé ' + getActiveProfile().nickname + ' đang trên đường trở thành ngôi sao! 🌟</p>') +
+        (littleKid ? '' : '<p class="text-[11px] font-bold text-emerald-700 mb-1.5 px-1">' + pickLang('Bé ' + getActiveProfile().nickname + ' đang trên đường trở thành ngôi sao! 🌟', getActiveProfile().nickname + ' is on the way to becoming a star! 🌟') + '</p>') +
         '<div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">' + achRows + '</div>',
         "border-emerald-200"
       );
@@ -6518,13 +6889,14 @@
     function renderWeeklyChart() {
       const el = document.getElementById("parent-weekly");
       if (!el) return;
-      const names = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      const namesVi = ["CN", "T2", "T3", "T4", "T5", "T6", "T7"];
+      const namesEn = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
       const today = new Date();
       const days = [];
       for (let i = 6; i >= 0; i--) {
         const d = new Date(today.getFullYear(), today.getMonth(), today.getDate() - i);
         const log = state.dailyLog[dayKeyOf(d)] || { reviewed: 0, correct: 0 };
-        days.push({ label: names[d.getDay()], correct: log.correct || 0 });
+        days.push({ label: pickLang(namesVi[d.getDay()], namesEn[d.getDay()]), correct: log.correct || 0 });
       }
       const max = Math.max(4, Math.max.apply(null, days.map(function (x) { return x.correct; })));
       const total = days.reduce(function (a, x) { return a + x.correct; }, 0);
@@ -6537,7 +6909,7 @@
           '</div>';
       }).join("");
       const tot = document.getElementById("parent-weekly-total");
-      if (tot) tot.textContent = total + " câu đúng";
+      if (tot) tot.textContent = uiF("correctCount", total);
     }
 
     function reviewCandidates() {
@@ -6560,13 +6932,13 @@
       const btn = document.getElementById("btn-practice-review");
       if (!list) return;
       const cands = reviewCandidates();
-      if (sum) sum.textContent = cands.length ? (cands.length + " từ cần ôn (bé trả lời sai hoặc đã quá hạn ôn)") : "Chưa có từ nào cần ôn — bé đang học tốt!";
+      if (sum) sum.textContent = cands.length ? uiF("reviewSummary", cands.length) : uiT("reviewNone");
       if (btn) { btn.disabled = !cands.length; btn.classList.toggle("opacity-50", !cands.length); }
       list.innerHTML = cands.slice(0, 8).map(function (c) {
         const due = c.r.dueAt && c.r.dueAt <= Date.now();
         const badge = due
-          ? '<span class="text-[10px] font-extrabold text-rose-600 shrink-0">đến hạn</span>'
-          : '<span class="text-[10px] font-extrabold text-amber-600 shrink-0">sai ' + (c.r.wrongCount || 0) + ' lần</span>';
+          ? '<span class="text-[10px] font-extrabold text-rose-600 shrink-0">' + uiT("dueTag") + '</span>'
+          : '<span class="text-[10px] font-extrabold text-amber-600 shrink-0">' + uiF("missedTimes", c.r.wrongCount || 0) + '</span>';
         return '<div class="flex items-center gap-2 rounded-2xl bg-slate-50 border border-slate-200 px-2.5 py-1.5">' +
           '<img src="' + c.w.img + '" alt="" class="w-8 h-8 object-contain rounded-lg bg-white" />' +
           '<span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-slate-800 truncate">' + c.w.en + '</span>' +
@@ -6584,7 +6956,7 @@
       isCardFlipped = false;
       switchTab("learn");
       const lbl = document.getElementById("learn-topic-label");
-      if (lbl) lbl.textContent = "🔁 Ôn tập";
+      if (lbl) lbl.textContent = pickLang("🔁 Ôn tập", "🔁 Review");
       document.getElementById("flashcard-stage").classList.remove("hidden");
       document.getElementById("session-complete-box").classList.add("hidden");
       renderCard();
@@ -6604,7 +6976,7 @@
             (locked ? "bg-slate-100 text-slate-400 border-slate-200" : "bg-white text-slate-700 border-slate-200") + '">' +
             '<span class="text-lg">' + t.icon + '</span>' +
             '<span class="flex-1 text-xs font-bold truncate">' + t.nameEn + '</span>' +
-            '<span class="text-[10px] font-extrabold">' + n + ' từ</span>' +
+            '<span class="text-[10px] font-extrabold">' + uiF("wordsUnit", n) + '</span>' +
             (locked ? '<span class="text-[11px]">🔒</span>' : '') + '</div>';
         }).join("");
         return '<div><div class="text-[11px] font-extrabold uppercase tracking-wide text-slate-400 mb-1">' + g.icon + " " + g.nameEn + '</div>' +
@@ -6613,12 +6985,12 @@
     }
 
     const ROOM_ITEMS = [
-      { id: "bow", emoji: "🎀", name: "Nơ hồng", need: 5 },
-      { id: "glasses", emoji: "🕶️", name: "Kính mát", need: 15 },
-      { id: "hat", emoji: "👒", name: "Mũ rơm", need: 30 },
-      { id: "scarf", emoji: "🧣", name: "Khăn quàng", need: 50 },
-      { id: "cape", emoji: "🦸", name: "Áo choàng", need: 75 },
-      { id: "crown", emoji: "👑", name: "Vương miện", need: 100 }
+      { id: "bow", emoji: "🎀", name: "Nơ hồng", en: "Pink bow", need: 5 },
+      { id: "glasses", emoji: "🕶️", name: "Kính mát", en: "Sunglasses", need: 15 },
+      { id: "hat", emoji: "👒", name: "Mũ rơm", en: "Straw hat", need: 30 },
+      { id: "scarf", emoji: "🧣", name: "Khăn quàng", en: "Scarf", need: 50 },
+      { id: "cape", emoji: "🦸", name: "Áo choàng", en: "Cape", need: 75 },
+      { id: "crown", emoji: "👑", name: "Vương miện", en: "Crown", need: 100 }
     ];
 
     function roomState() {
@@ -6633,7 +7005,7 @@
       const stars = totalStars();
       const rs = roomState();
       const starsEl = document.getElementById("room-stars");
-      if (starsEl) starsEl.textContent = "⭐ " + stars + " sao";
+      if (starsEl) starsEl.textContent = uiF("starsCount", stars);
       renderRewardShelf("room-rewards");
       const worn = document.getElementById("room-worn");
       const eq = ROOM_ITEMS.find(function (x) { return x.id === rs.equipped; });
@@ -6647,9 +7019,9 @@
         return '<button type="button" data-item="' + it.id + '" class="rounded-2xl border-2 p-2 flex flex-col items-center gap-1 transition ' +
           (equipped ? "border-amber-400 bg-amber-50" : unlocked ? "border-slate-200 bg-white hover:border-amber-300" : "border-slate-200 bg-slate-100 opacity-60") + '">' +
           '<span class="text-3xl">' + it.emoji + '</span>' +
-          '<span class="text-[11px] font-extrabold text-slate-700">' + it.name + '</span>' +
+          '<span class="text-[11px] font-extrabold text-slate-700">' + pickLang(it.name, it.en) + '</span>' +
           '<span class="text-[10px] font-bold ' + (unlocked ? "text-emerald-600" : "text-slate-400") + '">' +
-            (unlocked ? (equipped ? "Đang đeo" : "Mở khoá") : ("Cần " + it.need + " ⭐")) + '</span>' +
+            (unlocked ? (equipped ? uiT("wearing") : uiT("unlocked")) : uiF("lockedNeed", it.need)) + '</span>' +
           '</button>';
       }).join("");
       items.querySelectorAll("button[data-item]").forEach(function (btn) {
@@ -6657,7 +7029,7 @@
           const it = ROOM_ITEMS.find(function (x) { return x.id === btn.dataset.item; });
           if (!it) return;
           if (totalStars() < it.need) {
-            if (typeof showToast === "function") showToast("Cần " + it.need + " sao để mở khoá nhé!");
+            if (typeof showToast === "function") showToast(uiF("unlockNeed", it.need));
             return;
           }
           const s = roomState();
@@ -6688,7 +7060,7 @@
         const box = document.getElementById("parent-topic-preview");
         const show = box.classList.contains("hidden");
         box.classList.toggle("hidden", !show);
-        tp.textContent = show ? "Ẩn" : "Xem";
+        tp.textContent = show ? uiT("previewHide") : uiT("previewShow");
       });
       const ob = document.getElementById("btn-open-room");
       if (ob) ob.addEventListener("click", openFinneyRoom);
