@@ -84,6 +84,10 @@
     }
     .wiggle-anim { animation: wiggle 0.35s ease-in-out 2; }
     .rec-pulse { animation: pulseRec 1.1s infinite; }
+    .shadow-replay-playing {
+      box-shadow: 0 0 0 3px #fde68a, 0 0 0 5px #f59e0b;
+      animation: pulseRec 1.1s infinite;
+    }
 
     /* Khan Academy Kids Tactile Round Icon Buttons */
     .khan-circle-btn {
@@ -194,7 +198,7 @@
     /* Respect users who prefer reduced motion: disable decorative animation */
     @media (prefers-reduced-motion: reduce) {
       .finney-float, .bubble-float, .ken-burns, .pop-in,
-      .wiggle-anim, .rec-pulse {
+      .wiggle-anim, .rec-pulse, .shadow-replay-playing {
         animation: none !important;
       }
       .flip-card { transition: none !important; }
@@ -482,9 +486,10 @@
 
             <!-- Shadowing ("Đọc theo"): listen → repeat → on-device pitch compare -->
             <div id="board-shadowing" class="hidden space-y-3.5">
-              <div class="text-center space-y-1">
-                <p id="shadow-sentence-en" class="font-display text-xl sm:text-2xl font-bold text-slate-800"></p>
-                <p id="shadow-sentence-vi" class="text-sm font-bold text-purple-600"></p>
+              <div class="text-center space-y-1 px-1 min-w-0">
+                <!-- English is always the main line (what the kid reads); Vietnamese is a smaller subtitle. -->
+                <p id="shadow-sentence-en" class="font-display text-2xl sm:text-3xl font-extrabold text-slate-800 leading-snug break-words"></p>
+                <p id="shadow-sentence-vi" class="hidden text-sm sm:text-base font-semibold text-slate-500 leading-snug break-words"></p>
                 <p id="shadow-best" class="hidden text-xs font-extrabold text-amber-600"></p>
               </div>
 
@@ -493,6 +498,12 @@
                 <button id="btn-shadow-record" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700">🎤 Bé đọc</button>
                 <button id="btn-shadow-mom" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-700 font-display font-bold text-sm">👩 Mẹ thử</button>
                 <button id="btn-shadow-next" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-700 font-display font-bold text-sm">➡️ Câu khác</button>
+              </div>
+
+              <!-- Replay saved takes (one per person per sentence); hidden until a take exists. -->
+              <div id="shadow-replay-row" class="hidden flex-wrap justify-center gap-2">
+                <button id="btn-shadow-replay-kid" type="button" class="toy-btn hidden px-4 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold text-xs border-b-[3px] border-sky-400">🔁 Nghe lại bé</button>
+                <button id="btn-shadow-replay-mom" type="button" class="toy-btn hidden px-4 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-display font-bold text-xs border-b-[3px] border-rose-400">🔁 Nghe lại mẹ</button>
               </div>
 
               <p id="shadow-status" class="min-h-[1.1rem] text-center text-xs font-bold text-slate-500"></p>
@@ -1085,6 +1096,8 @@
       shadowUnclear:   { vi: (w) => `Chưa nghe rõ giọng ${w} — bấm lại thử nha!`, en: (w) => `Couldn't hear the ${w} clearly — try again!` },
       shadowNoModel:   { vi: "Không phân tích được câu mẫu — thử câu khác nhé!", en: "Couldn't analyze the model — try another sentence!" },
       shadowMomSaved:  { vi: "Đã lưu giọng của mẹ cho câu này! 👩", en: "Saved Mom's take for this sentence! 👩" },
+      replayKid:       { vi: "🔁 Nghe lại bé", en: "🔁 Replay kid" },
+      replayMom:       { vi: "🔁 Nghe lại mẹ", en: "🔁 Replay mom" },
       shadowErr:       { vi: "Có lỗi nhỏ khi phân tích — thử lại nha!", en: "Small analysis hiccup — let's try again!" },
       shadowCancelled: { vi: "Đã huỷ — bấm 🎤 khi sẵn sàng nhé!", en: "Cancelled — tap 🎤 when you're ready!" },
       shadowNoMic:     { vi: "🎤 Micro chưa mở được. Bố mẹ kiểm tra quyền micro nhé!", en: "🎤 Microphone unavailable. Parents, please check mic permission!" },
@@ -1250,6 +1263,8 @@
       "Listen & Pick!": ["🔊 Nghe & chọn!", "🔊 Listen & Pick!"],
       "🔊 Nghe mẫu": ["🔊 Nghe mẫu", "🔊 Hear the model"],
       "🎤 Bé đọc": ["🎤 Bé đọc", "🎤 Kid reads"],
+      "🔁 Nghe lại bé": ["🔁 Nghe lại bé", "🔁 Replay kid"],
+      "🔁 Nghe lại mẹ": ["🔁 Nghe lại mẹ", "🔁 Replay mom"],
       "👩 Mẹ thử": ["👩 Mẹ thử", "👩 Mom tries"],
       "➡️ Câu khác": ["➡️ Câu khác", "➡️ Another sentence"],
       "— Câu mẫu": ["— Câu mẫu", "— Model"],
@@ -4442,8 +4457,9 @@
     // Tuning thresholds (edit here to recalibrate star ratings):
     const SHADOW = {
       DB_NAME: "finney_voice_v1",       // IndexedDB for kid/mom shadow clips
+      DB_VERSION: 2,                    // v2: one clip per (who, wordId, sentenceIndex), keyPath "key"
       STORE: "clips",
-      MAX_CLIPS_PER_KID: 50,            // beyond this, oldest clip of the same sentence is dropped
+      MAX_CLIPS_PER_KID: 50,            // max (who, sentence) pairs kept; beyond this the oldest pair is dropped
       REC_MAX_MS: 6000,                 // recording cap
       COUNTDOWN_S: 3,                   // pre-record countdown
       CONSENT_KEY: "finney_shadow_consent_v1",
@@ -4460,17 +4476,54 @@
     }
 
     // -- IndexedDB clips store -------------------------------------------------
+    // One file per (who, wordId, sentenceIndex). The record's primary key is
+    // shadowClipKey(who, wordId, sentenceIndex), so a new take overwrites the
+    // previous one for that pair atomically in a single transaction.
     let shadowDBPromise = null;
+    function shadowClipKey(who, wordId, sentenceIndex) {
+      return `${who}::${wordId}::${sentenceIndex}`;
+    }
     function openShadowDB() {
       if (shadowDBPromise) return shadowDBPromise;
       shadowDBPromise = new Promise((resolve, reject) => {
         if (!("indexedDB" in window)) { reject(new Error("no-idb")); return; }
-        const req = indexedDB.open(SHADOW.DB_NAME, 1);
+        const req = indexedDB.open(SHADOW.DB_NAME, SHADOW.DB_VERSION);
         req.onupgradeneeded = () => {
           const db = req.result;
-          if (!db.objectStoreNames.contains(SHADOW.STORE)) {
-            const st = db.createObjectStore(SHADOW.STORE, { keyPath: "id" });
-            st.createIndex("who", "who");
+          const tx = req.transaction;
+          // Migrate the v1 store (random ids, multiple versions per sentence):
+          // keep only the newest clip per (who, wordId, sentenceIndex) that has
+          // an audio blob, then recreate the store keyed by that pair.
+          let legacy = null;
+          if (db.objectStoreNames.contains(SHADOW.STORE)) {
+            legacy = tx.objectStore(SHADOW.STORE);
+            db.deleteObjectStore(SHADOW.STORE);
+          }
+          const st = db.createObjectStore(SHADOW.STORE, { keyPath: "key" });
+          st.createIndex("who", "who");
+          if (legacy) {
+            const curReq = legacy.openCursor();
+            curReq.onsuccess = () => {
+              const cur = curReq.result;
+              if (!cur) return;
+              const c = cur.value;
+              if (c && c.blob && c.who && c.wordId != null && c.sentenceIndex != null) {
+                const key = shadowClipKey(c.who, c.wordId, c.sentenceIndex);
+                const getReq = st.get(key);
+                getReq.onsuccess = () => {
+                  const prev = getReq.result;
+                  if (!prev || (c.createdAt || 0) > (prev.createdAt || 0)) {
+                    st.put({
+                      key, who: c.who, wordId: c.wordId, sentenceIndex: c.sentenceIndex,
+                      createdAt: c.createdAt || 0, durationMs: c.durationMs || 0,
+                      pitchContour: c.pitchContour || null, stars: c.stars == null ? null : c.stars,
+                      blob: c.blob, mime: c.mime || c.blob.type || "audio/webm"
+                    });
+                  }
+                };
+              }
+              cur.continue();
+            };
           }
         };
         req.onsuccess = () => resolve(req.result);
@@ -4479,22 +4532,41 @@
       return shadowDBPromise;
     }
 
+    // Save a take. Any existing record for the same (who, wordId, sentenceIndex)
+    // is replaced inside the same readwrite transaction — never two versions.
     async function shadowClipPut(clip) {
       try {
         const db = await openShadowDB();
+        const key = shadowClipKey(clip.who, clip.wordId, clip.sentenceIndex);
+        const rec = {
+          key,
+          who: clip.who,
+          wordId: clip.wordId,
+          sentenceIndex: clip.sentenceIndex,
+          createdAt: clip.createdAt || Date.now(),
+          durationMs: Math.round(clip.durationMs || 0),
+          pitchContour: clip.pitchContour || null,
+          stars: clip.stars == null ? null : clip.stars,
+          blob: clip.blob || null,
+          mime: clip.mime || (clip.blob && clip.blob.type) || "audio/webm"
+        };
         await new Promise((resolve, reject) => {
           const tx = db.transaction(SHADOW.STORE, "readwrite");
           const st = tx.objectStore(SHADOW.STORE);
-          st.put(clip);
-          // Cap per person: keep newest 50; evict oldest of the same sentence first.
-          const r = st.index("who").getAll(IDBKeyRange.only(clip.who));
+          st.put(rec); // same key → overwrites the old take for this pair
+          const r = st.getAll();
           r.onsuccess = () => {
-            const all = (r.result || []).sort((a, b) => a.createdAt - b.createdAt);
-            let excess = all.length - SHADOW.MAX_CLIPS_PER_KID;
+            const all = r.result || [];
+            // Drop any leftover duplicate for this pair (legacy random-id rows).
+            all.forEach(c => {
+              if (c.key !== key && c.who === rec.who && c.wordId === rec.wordId && c.sentenceIndex === rec.sentenceIndex) st.delete(c.key);
+            });
+            // Cap: keep the newest MAX_CLIPS_PER_KID pairs; evict oldest, never the current one.
+            const rest = all.filter(c => !(c.key !== key && c.who === rec.who && c.wordId === rec.wordId && c.sentenceIndex === rec.sentenceIndex));
+            let excess = rest.length - SHADOW.MAX_CLIPS_PER_KID;
             if (excess > 0) {
-              const same = all.filter(c => c.id !== clip.id && c.wordId === clip.wordId && c.sentenceIndex === clip.sentenceIndex);
-              for (const c of same) { if (excess <= 0) break; st.delete(c.id); excess--; }
-              for (const c of all) { if (excess <= 0) break; if (c.id !== clip.id && !same.includes(c)) { st.delete(c.id); excess--; } }
+              const oldest = rest.filter(c => c.key !== key).sort((a, b) => (a.createdAt || 0) - (b.createdAt || 0));
+              for (const c of oldest) { if (excess <= 0) break; st.delete(c.key); excess--; }
             }
           };
           tx.oncomplete = resolve;
@@ -4502,6 +4574,19 @@
         });
         return true;
       } catch (e) { return false; }
+    }
+
+    // Single saved take for a pair, or null.
+    async function shadowClipGet(wordId, sentenceIndex, who) {
+      try {
+        const db = await openShadowDB();
+        return await new Promise((resolve, reject) => {
+          const tx = db.transaction(SHADOW.STORE, "readonly");
+          const r = tx.objectStore(SHADOW.STORE).get(shadowClipKey(who, wordId, sentenceIndex));
+          r.onsuccess = () => resolve(r.result || null);
+          r.onerror = () => reject(r.error);
+        });
+      } catch (e) { return null; }
     }
 
     async function shadowClipsFor(wordId, sentenceIndex, who) {
@@ -4720,9 +4805,11 @@
       return stream;
     }
 
+    let shadowRecStartedAt = 0;
     function shadowBeginRecorder() {
       shadowRecorder = new MediaRecorder(shadowStream);
       shadowRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) shadowChunks.push(e.data); };
+      shadowRecStartedAt = Date.now();
       shadowRecorder.start();
       return shadowRecorder;
     }
@@ -4737,8 +4824,10 @@
         if (!shadowRecorder || shadowRecorder.state !== "recording") { shadowDropStream(); resolve(null); return; }
         const rec = shadowRecorder;
         rec.onstop = () => {
+          const durationMs = shadowRecStartedAt ? Math.max(0, Date.now() - shadowRecStartedAt) : 0;
+          shadowRecStartedAt = 0;
           shadowDropStream();
-          resolve({ blob: new Blob(shadowChunks, { type: rec.mimeType || "audio/webm" }), type: rec.mimeType || "audio/webm" });
+          resolve({ blob: new Blob(shadowChunks, { type: rec.mimeType || "audio/webm" }), type: rec.mimeType || "audio/webm", durationMs });
         };
         rec.stop();
       });
@@ -4790,23 +4879,125 @@
       renderShadowing();
     }
 
+    // -- Replay saved takes (kid / mom), one per person per sentence -----------
+    let shadowReplayCache = { kid: null, mom: null }; // who -> { clip, url }
+    let shadowReplayAudio = null;
+    let shadowReplayWho = null; // person currently being played back
+
+    function shadowIsRecordingNow() {
+      return shadowPending || Boolean(shadowRecordingWho) || Boolean(shadowRecorder && shadowRecorder.state === "recording");
+    }
+
+    function shadowStopReplay() {
+      if (shadowReplayAudio) {
+        try { shadowReplayAudio.onended = null; shadowReplayAudio.onerror = null; shadowReplayAudio.pause(); } catch (e) {}
+        shadowReplayAudio = null;
+      }
+      shadowReplayWho = null;
+      updateShadowReplayButtons();
+    }
+
+    function shadowClearReplayCache() {
+      shadowStopReplay();
+      ["kid", "mom"].forEach(who => {
+        const e = shadowReplayCache[who];
+        if (e && e.url) { try { URL.revokeObjectURL(e.url); } catch (err) {} }
+      });
+      shadowReplayCache = { kid: null, mom: null };
+      updateShadowReplayButtons(); // after the cache is empty, so the row hides
+    }
+
+    // Show/hide the two replay pills: only when a saved take with audio exists,
+    // never while recording/countdown, and never without consent.
+    function updateShadowReplayButtons() {
+      const row = document.getElementById("shadow-replay-row");
+      const btnKid = document.getElementById("btn-shadow-replay-kid");
+      const btnMom = document.getElementById("btn-shadow-replay-mom");
+      if (!row || !btnKid || !btnMom) return;
+      const allowed = shadowConsent() && !shadowIsRecordingNow();
+      const kidOk = allowed && Boolean(shadowReplayCache.kid);
+      const momOk = allowed && Boolean(shadowReplayCache.mom);
+      btnKid.classList.toggle("hidden", !kidOk);
+      btnMom.classList.toggle("hidden", !momOk);
+      row.classList.toggle("hidden", !(kidOk || momOk));
+      row.classList.toggle("flex", kidOk || momOk);
+      btnKid.classList.toggle("shadow-replay-playing", kidOk && shadowReplayWho === "kid");
+      btnMom.classList.toggle("shadow-replay-playing", momOk && shadowReplayWho === "mom");
+    }
+
+    // Load the saved takes for the current sentence and prepare playable URLs
+    // up front, so a tap can call audio.play() synchronously (iOS Safari).
+    async function shadowLoadReplay(item) {
+      shadowClearReplayCache();
+      if (!item) { updateShadowReplayButtons(); return; }
+      const [kid, mom] = await Promise.all([
+        shadowClipGet(item.word.id, item.sentenceIndex, "kid"),
+        shadowClipGet(item.word.id, item.sentenceIndex, "mom")
+      ]);
+      if (!shadowQueue.length || shadowQueue[shadowIdx] !== item) return; // sentence changed meanwhile
+      if (kid && kid.blob) shadowReplayCache.kid = { clip: kid, url: URL.createObjectURL(kid.blob) };
+      if (mom && mom.blob) shadowReplayCache.mom = { clip: mom, url: URL.createObjectURL(mom.blob) };
+      updateShadowReplayButtons();
+    }
+
+    function shadowReplayTap(who) {
+      if (!shadowConsent() || shadowIsRecordingNow()) return;
+      // Tap the same pill again = stop.
+      if (shadowReplayWho === who) { shadowStopReplay(); return; }
+      const entry = shadowReplayCache[who];
+      if (!entry || !entry.url) return;
+      shadowStopReplay();
+      stopActiveAudio();
+      try { if (window.activeAudioEl) { window.activeAudioEl.pause(); window.activeAudioEl = null; } } catch (e) {}
+      const a = new Audio(entry.url);
+      shadowReplayAudio = a;
+      shadowReplayWho = who;
+      a.onended = () => { if (shadowReplayAudio === a) shadowStopReplay(); };
+      a.onerror = () => { if (shadowReplayAudio === a) shadowStopReplay(); };
+      updateShadowReplayButtons();
+      try {
+        const p = a.play();
+        if (p && p.catch) p.catch(() => { if (shadowReplayAudio === a) shadowStopReplay(); });
+      } catch (e) { if (shadowReplayAudio === a) shadowStopReplay(); }
+    }
+
+    // English is always the main line on the shadowing board (it's what the kid
+    // reads). Vietnamese is a smaller subtitle, shown in VI and EN+VI only.
+    function paintShadowSentence(item) {
+      const enEl = document.getElementById("shadow-sentence-en");
+      const viEl = document.getElementById("shadow-sentence-vi");
+      const lang = state.finneyVoiceLang || "both";
+      enEl.textContent = item.sentence.en;
+      enEl.classList.remove("hidden");
+      if (lang === "en" || !item.sentence.vi) {
+        viEl.textContent = "";
+        viEl.className = "hidden";
+        return;
+      }
+      viEl.textContent = item.sentence.vi;
+      viEl.className = lang === "vi"
+        ? "text-sm sm:text-base font-semibold text-slate-500 leading-snug break-words"
+        : "text-sm sm:text-base font-bold text-purple-600 leading-snug break-words";
+    }
+
     function renderShadowing() {
       const enEl = document.getElementById("shadow-sentence-en");
       const viEl = document.getElementById("shadow-sentence-vi");
       const bestEl = document.getElementById("shadow-best");
       if (!shadowQueue.length) {
+        shadowClearReplayCache();
         enEl.textContent = uiT("shadowEmpty");
         viEl.textContent = "";
+        viEl.className = "hidden";
         bestEl.classList.add("hidden");
         document.getElementById("shadow-actions").classList.add("hidden");
+        updateShadowReplayButtons();
         return;
       }
       document.getElementById("shadow-actions").classList.remove("hidden");
       if (shadowIdx >= shadowQueue.length) shadowIdx = 0;
       const item = shadowQueue[shadowIdx];
-      const lang = state.finneyVoiceLang;
-      if (lang === "vi") { enEl.textContent = item.sentence.vi; viEl.textContent = ""; }
-      else { enEl.textContent = item.sentence.en; viEl.textContent = lang === "en" ? "" : item.sentence.vi; }
+      paintShadowSentence(item);
       document.getElementById("shadow-status").textContent = uiT("shadowPrompt");
       document.getElementById("shadow-stars").classList.add("hidden");
       document.getElementById("shadow-chart-wrap").classList.add("hidden");
@@ -4815,16 +5006,18 @@
       bestEl.classList.add("hidden");
       shadowClipsFor(item.word.id, item.sentenceIndex, "kid").then(clips => {
         const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
-        if (best) {
+        if (best && shadowQueue[shadowIdx] === item) {
           bestEl.textContent = uiF("shadowBest", best.stars);
           bestEl.classList.remove("hidden");
         }
       });
+      shadowLoadReplay(item);
     }
 
     function shadowPlayModel() {
       const item = shadowQueue[shadowIdx];
       if (!item) return;
+      shadowStopReplay();
       playSentenceAudio(item.sentence.audio);
     }
 
@@ -4833,7 +5026,7 @@
       const who = shadowRecordingWho || "kid";
       shadowRecordingWho = null;
       const rec = await shadowRecordStop();
-      if (!rec || !rec.blob.size) { statusEl.textContent = uiT("shadowNoRec"); return; }
+      if (!rec || !rec.blob.size) { statusEl.textContent = uiT("shadowNoRec"); updateShadowReplayButtons(); return; }
       statusEl.textContent = uiT("shadowAnalyzing");
       try {
         const item = shadowQueue[shadowIdx];
@@ -4869,15 +5062,17 @@
             document.getElementById("shadow-mom-bar").style.width = Math.round(cmp.similarity * 100) + "%";
           }
           await shadowClipPut({
-            id: `${item.word.id}_${item.sentenceIndex}_mom_${Date.now()}`,
-            wordId: item.word.id, sentenceIndex: item.sentenceIndex, who: "mom",
-            createdAt: Date.now(), pitchContour: kid, stars: null, blob: rec.blob, mime: rec.type
+            who: "mom", wordId: item.word.id, sentenceIndex: item.sentenceIndex,
+            createdAt: Date.now(), durationMs: rec.durationMs, pitchContour: kid, stars: null,
+            blob: rec.blob, mime: rec.type
           });
           statusEl.textContent = uiT("shadowMomSaved");
+          if (shadowQueue[shadowIdx] === item) shadowLoadReplay(item);
           return;
         }
 
-        // Kid flow: score → stars → cheer → save (no raw audio kept).
+        // Kid flow: score → stars → cheer → save. The audio blob is kept so the
+        // kid can listen back; a new take replaces the previous one for this sentence.
         const cmp = shadowCompare(model, kid);
         const stars = cmp ? shadowStars(cmp.similarity) : 1;
         const starsEl = document.getElementById("shadow-stars");
@@ -4890,22 +5085,24 @@
         if (pEl) pEl.textContent = cheer.text;
         playChime(cheer.chime);
         await shadowClipPut({
-          id: `${item.word.id}_${item.sentenceIndex}_kid_${Date.now()}`,
-          wordId: item.word.id, sentenceIndex: item.sentenceIndex, who: "kid",
-          createdAt: Date.now(), pitchContour: kid, stars, blob: null, mime: rec.type
+          who: "kid", wordId: item.word.id, sentenceIndex: item.sentenceIndex,
+          createdAt: Date.now(), durationMs: rec.durationMs, pitchContour: kid, stars,
+          blob: rec.blob, mime: rec.type
         });
         paintShadowBest(item);
+        if (shadowQueue[shadowIdx] === item) shadowLoadReplay(item);
       } catch (e) {
         statusEl.textContent = uiT("shadowErr");
+      } finally {
+        updateShadowReplayButtons();
       }
     }
 
     function paintShadowBest(item) {
-      shadowClipsFor(item.word.id, item.sentenceIndex, "kid").then(clips => {
-        const best = clips.filter(c => typeof c.stars === "number").sort((a, b) => b.stars - a.stars)[0];
+      shadowClipGet(item.word.id, item.sentenceIndex, "kid").then(clip => {
         const bestEl = document.getElementById("shadow-best");
-        if (best) {
-          bestEl.textContent = uiF("shadowBest", best.stars);
+        if (clip && typeof clip.stars === "number" && shadowQueue[shadowIdx] === item) {
+          bestEl.textContent = uiF("shadowBest", clip.stars);
           bestEl.classList.remove("hidden");
         }
       });
@@ -4926,11 +5123,15 @@
         clearInterval(shadowPendingTimer);
         shadowPendingTimer = null;
         shadowPending = false;
+        shadowRecordingWho = null;
         shadowDropStream();
         statusEl.textContent = uiT("shadowCancelled");
+        updateShadowReplayButtons();
         return;
       }
       const item = shadowQueue[shadowIdx];
+      // Never let the model or a replay overlap the new take.
+      shadowStopReplay();
       // Open the mic right on the tap (iOS Safari only allows this from a gesture).
       try {
         await shadowAcquireStream();
@@ -4943,6 +5144,7 @@
       }
       shadowRecordingWho = who;
       shadowPending = true;
+      updateShadowReplayButtons(); // hide "Nghe lại" while the mic is live
       let left = SHADOW.COUNTDOWN_S;
       statusEl.textContent = uiF("shadowReady", left);
       shadowPendingTimer = setInterval(() => {
@@ -4951,7 +5153,7 @@
         clearInterval(shadowPendingTimer);
         shadowPendingTimer = null;
         shadowPending = false;
-        if (!item || shadowQueue[shadowIdx] !== item) { shadowRecordingWho = null; shadowDropStream(); return; }
+        if (!item || shadowQueue[shadowIdx] !== item) { shadowRecordingWho = null; shadowDropStream(); updateShadowReplayButtons(); return; }
         shadowBeginRecorder();
         statusEl.textContent = uiF("shadowSpeak", SHADOW.REC_MAX_MS / 1000);
         shadowStopTimer = setTimeout(() => shadowFinishRecording(statusEl), SHADOW.REC_MAX_MS);
@@ -4964,6 +5166,7 @@
       const modeBtn = document.getElementById("game-mode-shadow");
       const supported = !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
       const consent = shadowConsent();
+      updateShadowReplayButtons();
       if (consent && supported && !shadowMicDenied) {
         modeBtn.classList.remove("hidden");
         btnToggle.textContent = uiT("shadowDisable");
@@ -5011,6 +5214,8 @@
         shadowIdx += 1;
         renderShadowing();
       });
+      document.getElementById("btn-shadow-replay-kid").addEventListener("click", () => shadowReplayTap("kid"));
+      document.getElementById("btn-shadow-replay-mom").addEventListener("click", () => shadowReplayTap("mom"));
     }
 
     let state = loadState();
@@ -6331,7 +6536,7 @@
           });
           shadowMeta = all.map(c => ({
             who: c.who, wordId: c.wordId, sentenceIndex: c.sentenceIndex,
-            createdAt: c.createdAt, stars: c.stars
+            createdAt: c.createdAt, durationMs: c.durationMs || 0, stars: c.stars
           }));
         } catch (e) {}
         const payload = { ...state, shadowClips: shadowMeta };
@@ -6350,6 +6555,8 @@
         try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
         voiceClear(); // also erase Mom's voice recordings from IndexedDB
         shadowClipsClear(); // and all shadowing clips (finney_voice_v1/clips)
+        shadowClearReplayCache(); // stop playback + drop cached replay URLs
+        updateShadowReplayButtons();
         try { localStorage.removeItem(SHADOW.CONSENT_KEY); } catch (e) {}
         modal.classList.add("hidden"); modal.classList.remove("flex");
         updateHeader(); renderParent();
