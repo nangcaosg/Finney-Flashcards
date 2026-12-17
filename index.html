@@ -1386,6 +1386,19 @@
     function refreshUILanguage() {
       applyStaticUI();
       if (typeof updateLangButtons === "function") updateLangButtons();
+      // "▶ Learn next" lives in the shared left column (created by renderHome),
+      // so it must be refreshed on every tab.
+      const nextBtn = document.getElementById("btn-learn-next");
+      if (nextBtn) nextBtn.textContent = uiT("learnNext");
+      // Quick "Mom" record pill in the learn view.
+      const recLabel = document.getElementById("rec-label-quick");
+      if (recLabel && !(typeof mediaRecorder !== "undefined" && mediaRecorder && mediaRecorder.state === "recording")) {
+        const w = sessionQueue[sessionIdx];
+        const hasMom = Boolean(w && state.momVoices[w.id]);
+        recLabel.textContent = hasMom ? pickLang("Mẹ ✓", "Mom ✓") : pickLang("Mẹ", "Mom");
+      }
+      const recBtn = document.getElementById("btn-record-mom-quick");
+      if (recBtn) recBtn.title = pickLang("Ghi giọng mẹ (3 giây)", "Record Mom's Voice (3s)");
       if (typeof renderHome === "function" && currentTab === "home") renderHome();
       if (typeof renderParent === "function" && currentTab === "parent") { renderParent(); if (typeof refreshShadowUI === "function") refreshShadowUI(); }
       if (typeof renderShadowing === "function" && currentTab === "games" && currentGameMode === "shadow") renderShadowing();
