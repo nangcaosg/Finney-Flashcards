@@ -12,7 +12,6 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="vendor/confetti.browser.min.js"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
 
@@ -182,11 +181,161 @@
     html, body { max-width: 100%; overflow-x: hidden; }
     body { min-height: 100vh; min-height: 100dvh; padding-left: env(safe-area-inset-left, 0px); padding-right: env(safe-area-inset-right, 0px); }
     img, svg, canvas, video { max-width: 100%; height: auto; }
-    #topic-grid { max-width: 100%; }
-    #topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    @media (min-width: 640px) {
-      #topic-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    /* ===== Topics screen: compact tiles + scrollable group chips ===== */
+    #view-home { --tile-h: 104px; --tile-icon: 48px; }
+    @media (min-width: 768px) {
+      /* Fallback values for browsers without container query units; the grid
+         rows below stretch to fill the right column and icons use cqh. */
+      #view-home { flex: 1 1 auto; min-height: 0; --tile-h: 160px; --tile-icon: 80px; }
     }
+    #topic-grid {
+      max-width: 100%;
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-auto-rows: var(--tile-h);
+      gap: 8px;
+      min-width: 0;
+    }
+    @media (min-width: 768px) {
+      #topic-grid { flex: 1 1 auto; min-height: 0; grid-auto-rows: minmax(0, 1fr); max-height: 470px; }
+    }
+    .topic-tile {
+      height: 100%;
+      min-height: 0;
+      padding: 6px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      border-radius: 1rem;
+      overflow: hidden;
+      transition: transform 0.12s ease;
+      cursor: pointer;
+    }
+    @media (min-width: 768px) {
+      .topic-tile { container-type: size; }
+    }
+    .topic-tile:active { transform: scale(0.95); }
+    @media (hover: hover) {
+      .topic-tile:hover { transform: scale(1.03); }
+    }
+    .topic-tile-icon {
+      width: var(--tile-icon);
+      height: var(--tile-icon);
+      flex: 0 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: calc(var(--tile-icon) * 0.86);
+      line-height: 1;
+    }
+    @media (min-width: 768px) {
+      .topic-tile-icon { width: 50cqh; height: 50cqh; font-size: 43cqh; }
+    }
+    .topic-tile-icon img { width: 100%; height: 100%; object-fit: contain; }
+    .topic-tile-name {
+      display: block;
+      max-width: 100%;
+      font-family: 'Baloo 2', 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 13px;
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+    }
+    @media (min-width: 768px) { .topic-tile-name { font-size: 15px; } }
+    .topic-tile-sub {
+      display: block;
+      max-width: 100%;
+      font-weight: 700;
+      font-size: 10.5px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      opacity: 0.75;
+    }
+    .topic-tile-count {
+      display: block;
+      max-width: 100%;
+      font-weight: 800;
+      font-size: 10px;
+      line-height: 1.1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      text-align: center;
+      opacity: 0.8;
+    }
+    /* Group chips: one row, horizontal scroll only when needed, right fade hint */
+    #topic-group-tabs {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 1px 28px 6px 1px;
+      scrollbar-width: thin;
+      scrollbar-color: #7dd3fc transparent;
+      -webkit-overflow-scrolling: touch;
+    }
+    #topic-group-tabs::-webkit-scrollbar { height: 6px; }
+    #topic-group-tabs::-webkit-scrollbar-track { background: transparent; }
+    #topic-group-tabs::-webkit-scrollbar-thumb { background: #7dd3fc; border-radius: 999px; }
+    .topic-chip {
+      flex: 0 0 auto;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-family: 'Baloo 2', 'Nunito', sans-serif;
+      font-weight: 700;
+      font-size: 12px;
+      line-height: 1.1;
+      white-space: nowrap;
+      transition: background-color 0.12s ease, border-color 0.12s ease;
+      cursor: pointer;
+    }
+    .topic-chip-lines { display: flex; flex-direction: column; align-items: flex-start; line-height: 1.1; }
+    .topic-chip-en { font-weight: 700; font-size: 12px; }
+    .topic-chip-vi { font-weight: 600; font-size: 10px; opacity: 0.85; }
+    #topic-group-tabs-fade {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 8px;
+      width: 32px;
+      pointer-events: none;
+      border-radius: 0 999px 999px 0;
+      background: linear-gradient(to right, rgba(255, 251, 242, 0), #fffbf2 88%);
+    }
+    .home-title-en { font-size: 16px; line-height: 1.15; }
+    @media (min-width: 640px) { .home-title-en { font-size: 18px; } }
+    .home-title-vi { font-size: 11px; font-weight: 700; color: #64748b; line-height: 1.15; }
+    #btn-open-room { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.1; }
+    .room-btn-vi { font-size: 9.5px; font-weight: 700; opacity: 0.8; }
+
+    /* ===== Match Picture / Match EN–VI: one shared grid so both columns line up ===== */
+    #board-match-pairs { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+    #match-col-left, #match-col-right { display: contents; }
+    #match-col-left > button { grid-column: 1; }
+    #match-col-right > button { grid-column: 2; }
+    #board-match-pairs > div > button { height: 100%; min-height: 64px; }
+
+    /* ===== Play screen: one icon per button + language-aware labels ===== */
+    #view-games .play-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.4em; line-height: 1.1; }
+    #view-games .play-ic { font-size: 0.88em; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex: 0 0 auto; }
+    #view-games .play-ic-text { font-size: 0.72em; font-weight: 800; letter-spacing: 0.02em; padding: 0 0.2em; border-radius: 0.35em; border: 1.5px solid currentColor; }
+    #view-games .play-lbl { display: inline-flex; flex-direction: column; align-items: center; line-height: 1.1; }
+    #view-games .play-lbl-en { font-size: 1em; line-height: 1.1; }
+    #view-games .play-lbl-vi { font-size: 0.78em; line-height: 1.1; font-weight: 700; opacity: 0.85; }
     .toy-btn, button { max-width: 100%; }
     .flex > * { min-width: 0; }
     .w-72, .w-64, .w-52, .w-48, .w-44, .w-36, .w-28 { max-width: 100%; }
@@ -236,13 +385,13 @@
   </div>
 
   <!-- MAIN STORYBOOK IPAD STAGE (Khan Academy Kids Clean Frame) -->
-  <div class="relative z-10 max-w-6xl w-full mx-auto storybook-canvas rounded-[2.5rem] p-3.5 sm:p-5 lg:p-6 overflow-hidden">
+  <div class="relative z-10 max-w-6xl w-full mx-auto storybook-canvas rounded-[2.5rem] p-3.5 sm:p-5 lg:p-6 overflow-hidden flex flex-col min-h-[calc(100dvh-1.25rem)] sm:min-h-[calc(100dvh-2rem)] lg:min-h-[calc(100dvh-2.5rem)]">
     <!-- Decorative Soft Corner Hills inside the Cream Canvas -->
     <div class="pointer-events-none absolute -bottom-16 -left-16 w-72 h-72 rounded-full bg-cyan-100/60 blur-xl" aria-hidden="true"></div>
     <div class="pointer-events-none absolute -top-16 -right-16 w-64 h-64 rounded-full bg-amber-100/50 blur-xl" aria-hidden="true"></div>
 
     <!-- TOP FLOATING KHAN-STYLE CONTROLS (NO BOXY WEB NAVBAR!) -->
-    <header class="relative z-20 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 mb-4">
+    <header class="relative z-20 shrink-0 flex flex-wrap md:flex-nowrap items-center justify-between gap-2.5 mb-4">
       <!-- Top-Left: Home Button + Mini Wordmark + Star Jar + Live Timer Pill -->
       <div class="flex items-center gap-2 flex-wrap">
         <button id="btn-home-hub" type="button" title="Topics Home" class="khan-circle-btn flex items-center justify-center text-xl text-slate-600" aria-label="Home">
@@ -289,11 +438,11 @@
     </header>
 
     <!-- 2-COLUMN LANDSCAPE STORYBOOK PLAY AREA -->
-    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-end">
+    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 lg:gap-6 items-start flex-1 min-h-0">
       <!-- =================================================================== -->
       <!-- BOTTOM-LEFT: FREE-FLOATING TEACHER FINNEY (Khan Academy Kids Style) -->
       <!-- =================================================================== -->
-      <aside class="md:col-span-4 lg:col-span-4 flex flex-row md:flex-col items-center md:items-start justify-center md:justify-end gap-3 pt-1 md:pb-2">
+      <aside class="md:col-span-4 lg:col-span-4 md:self-end flex flex-row md:flex-col items-center md:items-start justify-center md:justify-end gap-3 pt-1 md:pb-2">
         <!-- Playful Floating Comic Speech Bubble (Above Finney on Landscape) -->
         <div class="order-2 md:order-1 relative flex-1 md:w-full bg-white rounded-3xl border-[3px] border-sky-200 px-4 py-3 shadow-md md:speech-tail">
           <p id="finney-bubble-primary" class="font-display font-semibold text-sm sm:text-base text-slate-800 leading-snug">
@@ -323,15 +472,18 @@
       <!-- =================================================================== -->
       <!-- RIGHT STAGE: CLEAN OPEN PLAY CANVAS (CARDS / PLAY / QUIZ / PARENTS) -->
       <!-- =================================================================== -->
-      <div class="md:col-span-8 lg:col-span-8 space-y-3.5">
+      <div class="md:col-span-8 lg:col-span-8 min-w-0 w-full self-stretch flex flex-col space-y-3.5">
         <!-- VIEW 0: KIDS HOME — BIG TOPIC TILES -->
-        <section id="view-home" class="lg:h-[calc(100dvh-230px)] flex flex-col">
-          <div class="flex items-center justify-between gap-2 mb-1">
-            <h2 class="font-display text-base sm:text-lg font-bold text-slate-800">Chọn chủ đề</h2>
-            <button id="btn-open-room" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 border-b-[3px] border-amber-500 font-display font-bold text-[11px] text-amber-950">🏠 Phòng cô Finney</button>
+        <section id="view-home" class="flex flex-col min-h-0">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <h2 id="home-title" class="font-display font-bold text-slate-800 flex flex-col leading-tight min-w-0"><span class="home-title-en">Chọn chủ đề</span></h2>
+            <button id="btn-open-room" type="button" class="shrink-0 px-3 py-1.5 rounded-full bg-amber-300 hover:bg-amber-200 border-b-[3px] border-amber-500 font-display font-bold text-[11px] text-amber-950"><span>🏠 Phòng cô Finney</span></button>
           </div>
-          <div id="topic-group-tabs" class="flex gap-1.5 overflow-x-auto pb-1 mb-2 pr-2 shrink-0"></div>
-          <div id="topic-grid" class="grid grid-cols-3 grid-rows-2 gap-2 flex-1 min-h-0 overflow-hidden"></div>
+          <div class="relative shrink-0 mb-2">
+            <div id="topic-group-tabs"></div>
+            <div id="topic-group-tabs-fade" class="hidden" aria-hidden="true"></div>
+          </div>
+          <div id="topic-grid"></div>
         </section>
 
         <!-- VIEW 1: FLASHCARDS -->
@@ -447,22 +599,14 @@
         <section id="view-games" class="hidden space-y-3.5">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" data-game="listen_pick" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
-                🔊 Listen &amp; Pick
-              </button>
-              <button type="button" data-game="match_image" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
-                🖼️ Match Picture
-              </button>
-              <button type="button" data-game="match_vi_en" class="game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
-                🇻🇳 Match EN–VI
-              </button>
-              <button type="button" data-game="shadow" id="game-mode-shadow" class="game-mode-btn hidden px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition">
-                🎤 Đọc theo
-              </button>
+              <button type="button" data-game="listen_pick" class="game-mode-btn play-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition"></button>
+              <button type="button" data-game="match_image" class="game-mode-btn play-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition"></button>
+              <button type="button" data-game="match_vi_en" class="game-mode-btn play-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition"></button>
+              <button type="button" data-game="shadow" id="game-mode-shadow" class="game-mode-btn play-btn hidden px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition"></button>
             </div>
             <div class="flex items-center gap-2">
               <span id="game-score-pill" class="px-3.5 py-1 rounded-full bg-emerald-100 text-emerald-700 font-display font-bold text-xs">0 / 4</span>
-              <button id="btn-new-game-round" type="button" class="px-3.5 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-display font-bold text-xs">↻ New</button>
+              <button id="btn-new-game-round" type="button" class="play-btn px-3.5 py-1.5 rounded-full bg-purple-100 hover:bg-purple-200 text-purple-800 font-display font-bold text-xs"></button>
             </div>
           </div>
 
@@ -473,15 +617,13 @@
             </div>
 
             <div id="board-listen-pick" class="space-y-4 text-center">
-              <button id="btn-listen-pick-replay" type="button" class="toy-btn mx-auto px-8 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xl border-b-[6px] border-sky-700 shadow-md flex items-center gap-2.5">
-                <span class="text-2xl">🔊</span><span>Listen &amp; Pick!</span>
-              </button>
+              <button id="btn-listen-pick-replay" type="button" class="toy-btn play-btn mx-auto px-8 py-3 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-xl border-b-[6px] border-sky-700 shadow-md"></button>
               <div id="listen-pick-grid" class="grid grid-cols-2 lg:grid-cols-4 gap-3.5"></div>
             </div>
 
-            <div id="board-match-pairs" class="hidden grid grid-cols-2 gap-3.5 sm:gap-5">
-              <div id="match-col-left" class="space-y-2.5"></div>
-              <div id="match-col-right" class="space-y-2.5"></div>
+            <div id="board-match-pairs" class="hidden grid grid-cols-2 gap-x-5 gap-y-3">
+              <div id="match-col-left"></div>
+              <div id="match-col-right"></div>
             </div>
 
             <!-- Shadowing ("Đọc theo"): listen → repeat → on-device pitch compare -->
@@ -494,16 +636,16 @@
               </div>
 
               <div id="shadow-actions" class="flex flex-wrap justify-center gap-2">
-                <button id="btn-shadow-listen" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-sm border-b-4 border-sky-700">🔊 Nghe mẫu</button>
-                <button id="btn-shadow-record" type="button" class="toy-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700">🎤 Bé đọc</button>
-                <button id="btn-shadow-mom" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-700 font-display font-bold text-sm">👩 Mẹ thử</button>
-                <button id="btn-shadow-next" type="button" class="px-5 py-2.5 rounded-full bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-700 font-display font-bold text-sm">➡️ Câu khác</button>
+                <button id="btn-shadow-listen" type="button" class="toy-btn play-btn px-5 py-2.5 rounded-full bg-sky-500 hover:bg-sky-400 text-white font-display font-bold text-sm border-b-4 border-sky-700"></button>
+                <button id="btn-shadow-record" type="button" class="toy-btn play-btn px-5 py-2.5 rounded-full bg-rose-500 hover:bg-rose-400 text-white font-display font-bold text-sm border-b-4 border-rose-700"></button>
+                <button id="btn-shadow-mom" type="button" class="play-btn px-5 py-2.5 rounded-full bg-white border-2 border-rose-200 hover:border-rose-400 text-rose-700 font-display font-bold text-sm"></button>
+                <button id="btn-shadow-next" type="button" class="play-btn px-5 py-2.5 rounded-full bg-white border-2 border-slate-200 hover:border-slate-400 text-slate-700 font-display font-bold text-sm"></button>
               </div>
 
               <!-- Replay saved takes (one per person per sentence); hidden until a take exists. -->
               <div id="shadow-replay-row" class="hidden flex-wrap justify-center gap-2">
-                <button id="btn-shadow-replay-kid" type="button" class="toy-btn hidden px-4 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold text-xs border-b-[3px] border-sky-400">🔁 Nghe lại bé</button>
-                <button id="btn-shadow-replay-mom" type="button" class="toy-btn hidden px-4 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-display font-bold text-xs border-b-[3px] border-rose-400">🔁 Nghe lại mẹ</button>
+                <button id="btn-shadow-replay-kid" type="button" class="toy-btn play-btn hidden px-4 py-1.5 rounded-full bg-sky-100 hover:bg-sky-200 text-sky-800 font-display font-bold text-xs border-b-[3px] border-sky-400"></button>
+                <button id="btn-shadow-replay-mom" type="button" class="toy-btn play-btn hidden px-4 py-1.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-display font-bold text-xs border-b-[3px] border-rose-400"></button>
               </div>
 
               <p id="shadow-status" class="min-h-[1.1rem] text-center text-xs font-bold text-slate-500"></p>
@@ -1048,7 +1190,7 @@
       play:            { vi: "Chơi",            en: "Play" },
       topics:          { vi: "Chủ đề",          en: "Topics" },
       quiz:            { vi: "Trắc nghiệm",     en: "Quiz" },
-      learnNext:       { vi: "▶ Học tiếp",      en: "▶ Learn next" },
+      learnNext:       { vi: "Học tiếp",        en: "Learn next" },
       listenAgain:     { vi: "Nghe lại",        en: "Listen again" },
       listen:          { vi: "Nghe",            en: "Listen" },
       tapToFlip:       { vi: "🔄 Chạm để lật",  en: "🔄 Tap to flip" },
@@ -1064,12 +1206,12 @@
       matchPicture:    { vi: "Nối hình",        en: "Match Picture" },
       matchEnVi:       { vi: "Nối EN–VI",       en: "Match EN–VI" },
       readAloud:       { vi: "Đọc theo",        en: "Shadowing" },
-      newRound:        { vi: "↻ Mới",           en: "↻ New" },
-      listenPickBtn:   { vi: "🔊 Nghe & chọn!", en: "🔊 Listen & Pick!" },
-      hearModel:       { vi: "🔊 Nghe mẫu",     en: "🔊 Hear the model" },
-      kidRead:         { vi: "🎤 Bé đọc",       en: "🎤 Kid reads" },
-      momTry:          { vi: "👩 Mẹ thử",       en: "👩 Mom tries" },
-      nextSentence:    { vi: "➡️ Câu khác",     en: "➡️ Another sentence" },
+      newRound:        { vi: "Mới",            en: "New" },
+      listenPickBtn:   { vi: "Nghe & chọn!",    en: "Listen & Pick!" },
+      hearModel:       { vi: "Nghe mẫu",       en: "Hear the model" },
+      kidRead:         { vi: "Bé đọc",         en: "Kid reads" },
+      momTry:          { vi: "Mẹ thử",         en: "Mom tries" },
+      nextSentence:    { vi: "Câu khác",       en: "Another sentence" },
       chartModel:      { vi: "— Câu mẫu",       en: "— Model" },
       chartKid:        { vi: "— Bé",            en: "— Kid" },
       chartMom:        { vi: "— Mẹ",            en: "— Mom" },
@@ -1096,8 +1238,8 @@
       shadowUnclear:   { vi: (w) => `Chưa nghe rõ giọng ${w} — bấm lại thử nha!`, en: (w) => `Couldn't hear the ${w} clearly — try again!` },
       shadowNoModel:   { vi: "Không phân tích được câu mẫu — thử câu khác nhé!", en: "Couldn't analyze the model — try another sentence!" },
       shadowMomSaved:  { vi: "Đã lưu giọng của mẹ cho câu này! 👩", en: "Saved Mom's take for this sentence! 👩" },
-      replayKid:       { vi: "🔁 Nghe lại bé", en: "🔁 Replay kid" },
-      replayMom:       { vi: "🔁 Nghe lại mẹ", en: "🔁 Replay mom" },
+      replayKid:       { vi: "Nghe lại bé",   en: "Replay kid" },
+      replayMom:       { vi: "Nghe lại mẹ",   en: "Replay mom" },
       shadowErr:       { vi: "Có lỗi nhỏ khi phân tích — thử lại nha!", en: "Small analysis hiccup — let's try again!" },
       shadowCancelled: { vi: "Đã huỷ — bấm 🎤 khi sẵn sàng nhé!", en: "Cancelled — tap 🎤 when you're ready!" },
       shadowNoMic:     { vi: "🎤 Micro chưa mở được. Bố mẹ kiểm tra quyền micro nhé!", en: "🎤 Microphone unavailable. Parents, please check mic permission!" },
@@ -1255,18 +1397,6 @@
       "Hooray! Awesome Job! 🎉": ["Hoan hô! Làm được rồi! 🎉", "Hooray! Awesome Job! 🎉"],
       "Practice Again": ["Học lại", "Practice Again"],
       "🎮 Play Games": ["🎮 Chơi trò chơi", "🎮 Play Games"],
-      "🔊 Listen & Pick": ["🔊 Nghe & chọn", "🔊 Listen & Pick"],
-      "🖼️ Match Picture": ["🖼️ Nối hình", "🖼️ Match Picture"],
-      "🇻🇳 Match EN–VI": ["🇻🇳 Nối EN–VI", "🇻🇳 Match EN–VI"],
-      "🎤 Đọc theo": ["🎤 Đọc theo", "🎤 Shadowing"],
-      "↻ New": ["↻ Mới", "↻ New"],
-      "Listen & Pick!": ["🔊 Nghe & chọn!", "🔊 Listen & Pick!"],
-      "🔊 Nghe mẫu": ["🔊 Nghe mẫu", "🔊 Hear the model"],
-      "🎤 Bé đọc": ["🎤 Bé đọc", "🎤 Kid reads"],
-      "🔁 Nghe lại bé": ["🔁 Nghe lại bé", "🔁 Replay kid"],
-      "🔁 Nghe lại mẹ": ["🔁 Nghe lại mẹ", "🔁 Replay mom"],
-      "👩 Mẹ thử": ["👩 Mẹ thử", "👩 Mom tries"],
-      "➡️ Câu khác": ["➡️ Câu khác", "➡️ Another sentence"],
       "— Câu mẫu": ["— Câu mẫu", "— Model"],
       "— Bé": ["— Bé", "— Kid"],
       "Độ giống với câu mẫu": ["Độ giống với câu mẫu", "Similarity to the model"],
@@ -1397,14 +1527,51 @@
       }
     }
 
+    // ---- Play screen labels: ONE icon per button + EN / VI / EN+VI text -----
+    // Icon sits in its own span (never inside the bilingual text). In EN+VI the
+    // label is two plain-text lines: English main, Vietnamese smaller below.
+    function playLabelHtml(icon, vi, en) {
+      const l = state.finneyVoiceLang || "both";
+      const ic = icon
+        ? '<span class="play-ic' + (icon === "VN" ? " play-ic-text" : "") + '" aria-hidden="true">' + escHtml(icon) + "</span>"
+        : "";
+      if (l === "en") return ic + '<span class="play-lbl"><span class="play-lbl-en">' + escHtml(en) + "</span></span>";
+      if (l === "vi") return ic + '<span class="play-lbl"><span class="play-lbl-en">' + escHtml(vi) + "</span></span>";
+      return ic + '<span class="play-lbl"><span class="play-lbl-en">' + escHtml(en) + '</span><span class="play-lbl-vi">' + escHtml(vi) + "</span></span>";
+    }
+    function renderPlayLabels() {
+      const set = (sel, icon, vi, en) => {
+        const el = document.querySelector(sel);
+        if (el) el.innerHTML = playLabelHtml(icon, vi, en);
+      };
+      // Mode tabs. One icon each; the Listen & Pick tab owns the only speaker
+      // on this screen, so the big button below uses the ▶ play glyph instead
+      // (icon rule: a tab and the big button never repeat the same icon).
+      set('.game-mode-btn[data-game="listen_pick"]', "🔊", "Nghe & chọn", "Listen & Pick");
+      set('.game-mode-btn[data-game="match_image"]', "🖼️", "Nối hình", "Match Picture");
+      set('.game-mode-btn[data-game="match_vi_en"]', "VN", "Nối EN–VI", "Match EN–VI");
+      set('.game-mode-btn[data-game="shadow"]', "🎤", "Đọc theo", "Shadowing");
+      // Big button + round status button.
+      set("#btn-listen-pick-replay", "▶", "Nghe & chọn!", "Listen & Pick!");
+      set("#btn-new-game-round", "", "Mới", "New");
+      // Shadowing board buttons.
+      set("#btn-shadow-listen", "🔊", "Nghe mẫu", "Hear the model");
+      set("#btn-shadow-record", "🎤", "Bé đọc", "Kid reads");
+      set("#btn-shadow-mom", "👩", "Mẹ thử", "Mom tries");
+      set("#btn-shadow-next", "➡️", "Câu khác", "Another sentence");
+      set("#btn-shadow-replay-kid", "🔁", "Nghe lại bé", "Replay kid");
+      set("#btn-shadow-replay-mom", "🔁", "Nghe lại mẹ", "Replay mom");
+    }
+
     // Re-render language-dependent chrome after the language toggle changes.
     function refreshUILanguage() {
       applyStaticUI();
+      if (typeof renderPlayLabels === "function") renderPlayLabels();
       if (typeof updateLangButtons === "function") updateLangButtons();
       // "▶ Learn next" lives in the shared left column (created by renderHome),
       // so it must be refreshed on every tab.
       const nextBtn = document.getElementById("btn-learn-next");
-      if (nextBtn) nextBtn.textContent = uiT("learnNext");
+      if (nextBtn) nextBtn.textContent = "▶ " + uiT("learnNext");
       // Quick "Mom" record pill in the learn view.
       const recLabel = document.getElementById("rec-label-quick");
       if (recLabel && !(typeof mediaRecorder !== "undefined" && mediaRecorder && mediaRecorder.state === "recording")) {
@@ -1445,39 +1612,39 @@
     };
 
     const TOPICS_ALL = [
-      { id: "food", nameEn: "Food", icon: "🍎", group: "daily", activeCls: "bg-rose-500 border-rose-700 text-white" },
-      { id: "fruit", nameEn: "Fruit", icon: "🍓", group: "daily", activeCls: "bg-red-500 border-red-700 text-white" },
-      { id: "vegetables", nameEn: "Vegetables", icon: "🥕", group: "daily", activeCls: "bg-lime-500 border-lime-700 text-white" },
-      { id: "drinks", nameEn: "Drinks", icon: "🥤", group: "daily", activeCls: "bg-cyan-500 border-cyan-700 text-white" },
-      { id: "clothes", nameEn: "Clothes", icon: "👕", group: "daily", activeCls: "bg-indigo-500 border-indigo-700 text-white" },
-      { id: "home", nameEn: "Home", icon: "🏠", group: "homelife", activeCls: "bg-emerald-500 border-emerald-700 text-white" },
-      { id: "family", nameEn: "Family", icon: "👨‍👩‍👧", group: "homelife", activeCls: "bg-purple-500 border-purple-700 text-white" },
-      { id: "toys", nameEn: "Toys", icon: "🧸", group: "homelife", activeCls: "bg-pink-500 border-pink-700 text-white" },
-      { id: "animals", nameEn: "Animals", icon: "🐾", group: "world", activeCls: "bg-amber-500 border-amber-700 text-white" },
-      { id: "nature", nameEn: "Nature", icon: "🌤️", group: "world", activeCls: "bg-teal-500 border-teal-700 text-white" },
-      { id: "vehicles", nameEn: "Vehicles", icon: "🚗", group: "world", activeCls: "bg-fuchsia-500 border-fuchsia-700 text-white" },
-      { id: "colors", nameEn: "Colors", icon: "🎨", group: "world", activeCls: "bg-sky-500 border-sky-700 text-white" },
-      { id: "shapes", nameEn: "Shapes", icon: "🔷", group: "world", activeCls: "bg-blue-500 border-blue-700 text-white" },
-      { id: "numbers", nameEn: "Numbers", icon: "🔢", group: "world", activeCls: "bg-violet-500 border-violet-700 text-white" },
-      { id: "body", nameEn: "My Body", icon: "🖐️", group: "homelife", activeCls: "bg-orange-500 border-orange-700 text-white" },
-      { id: "feelings", nameEn: "Feelings", icon: "😊", group: "homelife", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
-      { id: "school", nameEn: "School", icon: "🎒", group: "school", activeCls: "bg-slate-500 border-slate-700 text-white" },
-      { id: "sea_animals", nameEn: "Sea animals", icon: "🐠", group: "new", activeCls: "bg-cyan-600 border-cyan-800 text-white" },
-      { id: "music", nameEn: "Music", icon: "🎵", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
-      { id: "actions", nameEn: "Actions", icon: "🏃", group: "new", activeCls: "bg-orange-600 border-orange-800 text-white" },
-      { id: "daily_routine", nameEn: "Daily routine", icon: "⏰", group: "daily", activeCls: "bg-blue-600 border-blue-800 text-white" },
-      { id: "wild_animals", nameEn: "Wild animals", icon: "🦁", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" },
-      { id: "weather", nameEn: "Weather", icon: "🌦️", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "jobs", nameEn: "Jobs", icon: "👷", group: "extra", activeCls: "bg-rose-600 border-rose-800 text-white" },
-      { id: "bugs", nameEn: "Bugs", icon: "🐞", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "greetings", nameEn: "Greetings", icon: "👋", group: "school", activeCls: "bg-amber-600 border-amber-800 text-white" },
-      { id: "classroom_commands", nameEn: "Classroom commands", icon: "📢", group: "school", activeCls: "bg-sky-600 border-sky-800 text-white" },
-      { id: "sports", nameEn: "Sports", icon: "⚽", group: "school", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
-      { id: "hobbies", nameEn: "Hobbies", icon: "🎨", group: "extra", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
-      { id: "places", nameEn: "Places", icon: "📍", group: "school", activeCls: "bg-teal-600 border-teal-800 text-white" },
-      { id: "time_of_day", nameEn: "Time of day", icon: "🕒", group: "school", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
-      { id: "describing_words", nameEn: "Describing words", icon: "✨", group: "homelife", activeCls: "bg-rose-600 border-rose-800 text-white" },
-      { id: "where_things_are", nameEn: "Where things are", icon: "⬅️", group: "extra", activeCls: "bg-lime-600 border-lime-800 text-white" }
+      { id: "food", nameEn: "Food", nameVi: "Đồ ăn", icon: "🍎", group: "daily", activeCls: "bg-rose-500 border-rose-700 text-white" },
+      { id: "fruit", nameEn: "Fruit", nameVi: "Trái cây", icon: "🍓", group: "daily", activeCls: "bg-red-500 border-red-700 text-white" },
+      { id: "vegetables", nameEn: "Vegetables", nameVi: "Rau củ", icon: "🥕", group: "daily", activeCls: "bg-lime-500 border-lime-700 text-white" },
+      { id: "drinks", nameEn: "Drinks", nameVi: "Đồ uống", icon: "🥤", group: "daily", activeCls: "bg-cyan-500 border-cyan-700 text-white" },
+      { id: "clothes", nameEn: "Clothes", nameVi: "Quần áo", icon: "👕", group: "daily", activeCls: "bg-indigo-500 border-indigo-700 text-white" },
+      { id: "home", nameEn: "Home", nameVi: "Ngôi nhà", icon: "🏠", group: "homelife", activeCls: "bg-emerald-500 border-emerald-700 text-white" },
+      { id: "family", nameEn: "Family", nameVi: "Gia đình", icon: "👨‍👩‍👧", group: "homelife", activeCls: "bg-purple-500 border-purple-700 text-white" },
+      { id: "toys", nameEn: "Toys", nameVi: "Đồ chơi", icon: "🧸", group: "homelife", activeCls: "bg-pink-500 border-pink-700 text-white" },
+      { id: "animals", nameEn: "Animals", nameVi: "Động vật", icon: "🐾", group: "world", activeCls: "bg-amber-500 border-amber-700 text-white" },
+      { id: "nature", nameEn: "Nature", nameVi: "Thiên nhiên", icon: "🌤️", group: "world", activeCls: "bg-teal-500 border-teal-700 text-white" },
+      { id: "vehicles", nameEn: "Vehicles", nameVi: "Xe cộ", icon: "🚗", group: "world", activeCls: "bg-fuchsia-500 border-fuchsia-700 text-white" },
+      { id: "colors", nameEn: "Colors", nameVi: "Màu sắc", icon: "🎨", group: "world", activeCls: "bg-sky-500 border-sky-700 text-white" },
+      { id: "shapes", nameEn: "Shapes", nameVi: "Hình dạng", icon: "🔷", group: "world", activeCls: "bg-blue-500 border-blue-700 text-white" },
+      { id: "numbers", nameEn: "Numbers", nameVi: "Số đếm", icon: "🔢", group: "world", activeCls: "bg-violet-500 border-violet-700 text-white" },
+      { id: "body", nameEn: "My Body", nameVi: "Cơ thể bé", icon: "🖐️", group: "homelife", activeCls: "bg-orange-500 border-orange-700 text-white" },
+      { id: "feelings", nameEn: "Feelings", nameVi: "Cảm xúc", icon: "😊", group: "homelife", activeCls: "bg-yellow-500 border-yellow-700 text-white" },
+      { id: "school", nameEn: "School", nameVi: "Trường học", icon: "🎒", group: "school", activeCls: "bg-slate-500 border-slate-700 text-white" },
+      { id: "sea_animals", nameEn: "Sea animals", nameVi: "Động vật biển", icon: "🐠", group: "new", activeCls: "bg-cyan-600 border-cyan-800 text-white" },
+      { id: "music", nameEn: "Music", nameVi: "Âm nhạc", icon: "🎵", group: "new", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
+      { id: "actions", nameEn: "Actions", nameVi: "Hành động", icon: "🏃", group: "new", activeCls: "bg-orange-600 border-orange-800 text-white" },
+      { id: "daily_routine", nameEn: "Daily routine", nameVi: "Sinh hoạt hằng ngày", icon: "⏰", group: "daily", activeCls: "bg-blue-600 border-blue-800 text-white" },
+      { id: "wild_animals", nameEn: "Wild animals", nameVi: "Động vật hoang dã", icon: "🦁", group: "new", activeCls: "bg-lime-600 border-lime-800 text-white" },
+      { id: "weather", nameEn: "Weather", nameVi: "Thời tiết", icon: "🌦️", group: "new", activeCls: "bg-teal-600 border-teal-800 text-white" },
+      { id: "jobs", nameEn: "Jobs", nameVi: "Nghề nghiệp", icon: "👷", group: "extra", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "bugs", nameEn: "Bugs", nameVi: "Côn trùng", icon: "🐞", group: "new", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
+      { id: "greetings", nameEn: "Greetings", nameVi: "Lời chào", icon: "👋", group: "school", activeCls: "bg-amber-600 border-amber-800 text-white" },
+      { id: "classroom_commands", nameEn: "Classroom commands", nameVi: "Lệnh lớp học", icon: "📢", group: "school", activeCls: "bg-sky-600 border-sky-800 text-white" },
+      { id: "sports", nameEn: "Sports", nameVi: "Thể thao", icon: "⚽", group: "school", activeCls: "bg-emerald-600 border-emerald-800 text-white" },
+      { id: "hobbies", nameEn: "Hobbies", nameVi: "Sở thích", icon: "🎨", group: "extra", activeCls: "bg-fuchsia-600 border-fuchsia-800 text-white" },
+      { id: "places", nameEn: "Places", nameVi: "Địa điểm", icon: "📍", group: "school", activeCls: "bg-teal-600 border-teal-800 text-white" },
+      { id: "time_of_day", nameEn: "Time of day", nameVi: "Buổi trong ngày", icon: "🕒", group: "school", activeCls: "bg-indigo-600 border-indigo-800 text-white" },
+      { id: "describing_words", nameEn: "Describing words", nameVi: "Từ miêu tả", icon: "✨", group: "homelife", activeCls: "bg-rose-600 border-rose-800 text-white" },
+      { id: "where_things_are", nameEn: "Where things are", nameVi: "Vị trí đồ vật", icon: "⬅️", group: "extra", activeCls: "bg-lime-600 border-lime-800 text-white" }
     ];
 
     // Sentence examples with per-sentence audio (127 words x 3 = 321 clips)
@@ -4860,7 +5027,7 @@
     function shadowStyling() {
       document.querySelectorAll(".game-mode-btn").forEach(btn => {
         const active = btn.dataset.game === "shadow" && currentGameMode === "shadow";
-        btn.className = "game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
+        btn.className = "game-mode-btn play-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
           active ? "bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm" : "bg-white border-2 border-purple-200 text-slate-700 hover:border-purple-400"
         ) + (btn.dataset.game === "shadow" && !shadowConsent() ? " hidden" : "");
       });
@@ -5517,29 +5684,119 @@
       clearTimeout(el._t);
       el._t = setTimeout(() => el.classList.add("hidden"), 2300);
     }
-    function celebrateConfetti() {
-      if (typeof confetti === "function") {
-        confetti({ particleCount: 75, spread: 75, origin: { y: 0.6 }, colors: ["#38bdf8", "#fb7185", "#a855f7", "#fbbf24", "#34d399"] });
+    // ===== Lightweight confetti overlay =====================================
+    // One fixed, pointer-events:none canvas reused for every burst. Each piece
+    // lives ~1.5s (falls with gravity, fades out); when the last piece dies the
+    // RAF loop stops, the canvas is removed from the DOM and the singleton is
+    // reset. Calling it again while running just adds pieces to the same
+    // canvas — never a second overlapping canvas.
+    const confettiFX = (function () {
+      const LIFE_MS = 1500;
+      const MAX_PARTS = 180;
+      let canvas = null, ctx = null, rafId = 0, parts = [], running = false;
+      function reduceMotion() {
+        try { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) { return false; }
       }
+      function ensureCanvas() {
+        if (canvas && canvas.isConnected) return;
+        canvas = document.createElement("canvas");
+        canvas.id = "confetti-fx-canvas";
+        canvas.setAttribute("aria-hidden", "true");
+        canvas.style.cssText = "position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:60;";
+        document.body.appendChild(canvas);
+        ctx = canvas.getContext("2d");
+      }
+      function resize() {
+        if (!canvas || !ctx) return;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.max(1, Math.round(window.innerWidth * dpr));
+        canvas.height = Math.max(1, Math.round(window.innerHeight * dpr));
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      function stop() {
+        if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+        running = false;
+        parts = [];
+        window.removeEventListener("resize", resize);
+        if (canvas) { if (canvas.parentNode) canvas.parentNode.removeChild(canvas); canvas = null; ctx = null; }
+      }
+      function tick(ts) {
+        if (!ctx || !canvas) { stop(); return; }
+        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          const age = ts - p.born;
+          if (age >= LIFE_MS) { parts.splice(i, 1); continue; }
+          p.vy += 0.26;
+          p.vx *= 0.992;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rot += p.vr;
+          const k = age / LIFE_MS;
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - k * k);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h * (0.55 + 0.45 * Math.abs(Math.cos(p.rot * 1.6))));
+          ctx.restore();
+        }
+        if (!parts.length) { stop(); return; }
+        rafId = requestAnimationFrame(tick);
+      }
+      function fire(opts) {
+        opts = opts || {};
+        if (reduceMotion()) return;
+        ensureCanvas();
+        resize();
+        window.addEventListener("resize", resize);
+        const colors = opts.colors || ["#38bdf8", "#fb7185", "#a855f7", "#fbbf24", "#34d399"];
+        const count = Math.min(opts.count || 36, MAX_PARTS);
+        const ox = (opts.x != null ? opts.x : 0.5) * window.innerWidth;
+        const oy = (opts.y != null ? opts.y : 0.5) * window.innerHeight;
+        const power = opts.power || 4.2;      // initial upward speed (px/frame)
+        const spread = opts.spread || 1;      // 0..1 horizontal spread
+        const now = performance.now();
+        for (let i = 0; i < count; i++) {
+          const angle = (-Math.PI / 2) + (Math.random() - 0.5) * Math.PI * spread;
+          const speed = power * (0.45 + Math.random() * 0.75);
+          parts.push({
+            x: ox + (Math.random() - 0.5) * 18,
+            y: oy + (Math.random() - 0.5) * 10,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed,
+            w: 5 + Math.random() * 5,
+            h: 7 + Math.random() * 6,
+            rot: Math.random() * Math.PI,
+            vr: (Math.random() - 0.5) * 0.38,
+            color: colors[i % colors.length],
+            born: now
+          });
+        }
+        if (parts.length > MAX_PARTS) parts = parts.slice(parts.length - MAX_PARTS);
+        if (!running) {
+          running = true;
+          rafId = requestAnimationFrame(tick);
+        }
+      }
+      return { fire, stop };
+    })();
+
+    function celebrateConfetti() {
+      confettiFX.fire({ x: 0.5, y: 0.6, count: 42, power: 4.6, spread: 0.9 });
     }
 
     // Mini firework burst right at a correct-choice tile (kid-friendly reward).
     // Kept subtle on purpose: few particles, low velocity, short life.
     function celebrateAtEl(el) {
-      if (typeof confetti !== "function" || !el) return;
+      if (!el) return;
       const r = el.getBoundingClientRect();
-      confetti({
-        particleCount: 14,
-        spread: 34,
-        startVelocity: 13,
-        scalar: 0.55,
-        gravity: 0.8,
-        ticks: 55,
-        disableForReducedMotion: true,
-        origin: {
-          x: (r.left + r.width / 2) / window.innerWidth,
-          y: (r.top + r.height / 2) / window.innerHeight
-        },
+      confettiFX.fire({
+        x: (r.left + r.width / 2) / window.innerWidth,
+        y: (r.top + r.height / 2) / window.innerHeight,
+        count: 14,
+        power: 2.8,
+        spread: 0.55,
         colors: ["#34d399", "#fbbf24", "#38bdf8"]
       });
     }
@@ -5617,6 +5874,29 @@
 
     let selectedGroup = null;
 
+    // ---- Topics screen helpers: language rules + scroll-fade hint ----------
+    // Topics screen follows the EN / VI / EN+VI toggle strictly:
+    //   en   -> English only
+    //   vi   -> Vietnamese only
+    //   both -> English main line + smaller Vietnamese line underneath
+    function homeLang() { return state.finneyVoiceLang || "both"; }
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    }
+    function homeWordCount(n) {
+      const l = homeLang();
+      if (l === "en") return n + " words";
+      if (l === "vi") return n + " từ";
+      return n + " words · " + n + " từ";
+    }
+    function updateGroupTabsFade() {
+      const tabs = document.getElementById("topic-group-tabs");
+      const fade = document.getElementById("topic-group-tabs-fade");
+      if (!tabs || !fade) return;
+      const more = tabs.scrollWidth - tabs.clientWidth - tabs.scrollLeft > 2;
+      fade.classList.toggle("hidden", !more);
+    }
+
     function renderHome() {
       // "▶ Học tiếp" is created by JS and sits under Finney in the shared left column.
       const slot = document.getElementById("learn-next-slot");
@@ -5627,7 +5907,7 @@
         nextBtn.type = "button";
         nextBtn.id = "btn-learn-next";
         nextBtn.className = "toy-btn w-full py-3 rounded-2xl bg-[#FFE074] border-b-4 border-amber-500 font-display text-base lg:text-lg font-bold text-slate-800 shadow-sm";
-        nextBtn.textContent = uiT("learnNext");
+        nextBtn.textContent = "▶ " + uiT("learnNext");
         nextBtn.addEventListener("click", () => {
           switchTab("learn");
           selectedTopic = pickNextTopicId();
@@ -5636,6 +5916,22 @@
           setFinney("idle", true);
         });
         slot.appendChild(nextBtn);
+      }
+
+      const lang = homeLang();
+
+      // Title (one language per mode; EN+VI = short English line + small VI line).
+      const titleEl = document.getElementById("home-title");
+      if (titleEl) {
+        if (lang === "en") titleEl.innerHTML = '<span class="home-title-en">Choose a topic</span>';
+        else if (lang === "vi") titleEl.innerHTML = '<span class="home-title-en">Chọn chủ đề</span>';
+        else titleEl.innerHTML = '<span class="home-title-en">Choose a topic</span><span class="home-title-vi">Chọn chủ đề</span>';
+      }
+      const roomBtn = document.getElementById("btn-open-room");
+      if (roomBtn) {
+        if (lang === "en") roomBtn.innerHTML = '<span>🏠 Finney\'s room</span>';
+        else if (lang === "vi") roomBtn.innerHTML = '<span>🏠 Phòng cô Finney</span>';
+        else roomBtn.innerHTML = '<span>🏠 Finney\'s room</span><span class="room-btn-vi">Phòng cô Finney</span>';
       }
 
       // Groups that still contain at least one topic after the age filter.
@@ -5648,24 +5944,43 @@
       if (tabs) {
         tabs.innerHTML = groups.map(g => {
           const on = g.id === selectedGroup;
-          return '<button type="button" data-group="' + g.id + '" class="shrink-0 whitespace-nowrap px-3 py-1.5 rounded-full font-display font-bold text-xs transition ' +
-            (on ? 'bg-sky-500 text-white border-b-[3px] border-sky-700' : 'bg-white text-slate-600 border-2 border-slate-200 hover:border-sky-300') + '">' +
-            g.icon + ' ' + pickLang(g.nameEn, g.en) + '</button>';
+          const label = lang === "en"
+            ? '<span class="topic-chip-en">' + escHtml(g.en) + '</span>'
+            : lang === "vi"
+              ? '<span class="topic-chip-en">' + escHtml(g.nameEn) + '</span>'
+              : '<span class="topic-chip-lines"><span class="topic-chip-en">' + escHtml(g.en) + '</span><span class="topic-chip-vi">' + escHtml(g.nameEn) + '</span></span>';
+          return '<button type="button" data-group="' + g.id + '" class="topic-chip border-2 ' +
+            (on ? 'bg-sky-500 text-white border-sky-700' : 'bg-white text-slate-600 border-slate-200 hover:border-sky-300') + '">' +
+            '<span aria-hidden="true">' + g.icon + '</span>' + label + '</button>';
         }).join("");
         tabs.querySelectorAll("button[data-group]").forEach(b => {
           b.addEventListener("click", () => { selectedGroup = b.dataset.group; renderHome(); });
         });
+        if (!tabs.dataset.fadeBound) {
+          tabs.dataset.fadeBound = "1";
+          tabs.addEventListener("scroll", updateGroupTabsFade, { passive: true });
+          window.addEventListener("resize", updateGroupTabsFade);
+        }
+        updateGroupTabsFade();
       }
 
       const grid = document.getElementById("topic-grid");
       if (grid) {
         const topics = TOPICS.filter(t => t.group === selectedGroup);
+        const gs = HOME_GROUP_STYLES[selectedGroup] || HOME_GROUP_STYLES.world;
         grid.innerHTML = topics.slice(0, 6).map(t => {
           const n = WORDS.filter(w => w.topicId === t.id).length;
-          return '<button type="button" data-topic="' + t.id + '" class="toy-btn h-full rounded-2xl bg-white border-[3px] border-b-[6px] border-slate-200 p-1.5 flex flex-col items-center justify-center gap-0.5 hover:scale-[1.03] active:scale-95 transition overflow-hidden">' +
-            '<span class="text-3xl sm:text-4xl leading-none">' + t.icon + '</span>' +
-            '<span class="font-display font-bold text-[11px] sm:text-xs text-slate-700 text-center leading-tight">' + t.nameEn + '</span>' +
-            '<span class="text-[10px] font-extrabold text-slate-400">' + uiF("wordsUnit", n) + '</span></button>';
+          const viName = t.nameVi || t.nameEn;
+          let nameHtml;
+          if (lang === "en") nameHtml = '<span class="topic-tile-name">' + escHtml(t.nameEn) + '</span>';
+          else if (lang === "vi") nameHtml = '<span class="topic-tile-name">' + escHtml(viName) + '</span>';
+          else nameHtml = '<span class="topic-tile-name">' + escHtml(t.nameEn) + '</span><span class="topic-tile-sub">' + escHtml(viName) + '</span>';
+          const iconHtml = t.img
+            ? '<span class="topic-tile-icon"><img src="' + escHtml(t.img) + '" alt="" /></span>'
+            : '<span class="topic-tile-icon" aria-hidden="true">' + t.icon + '</span>';
+          return '<button type="button" data-topic="' + t.id + '" class="topic-tile border-2 ' + gs.tile + '">' +
+            iconHtml + nameHtml +
+            '<span class="topic-tile-count ' + gs.label + '">' + escHtml(homeWordCount(n)) + '</span></button>';
         }).join("");
         grid.querySelectorAll("button[data-topic]").forEach(btn => {
           btn.addEventListener("click", () => {
@@ -5886,7 +6201,7 @@
 
       document.querySelectorAll(".game-mode-btn").forEach(btn => {
         const active = btn.dataset.game === mode;
-        btn.className = "game-mode-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
+        btn.className = "game-mode-btn play-btn px-4 py-2 rounded-full font-display font-bold text-xs sm:text-sm transition " + (
           active ? "bg-purple-500 text-white border-b-4 border-purple-700 shadow-sm" : "bg-white border-2 border-purple-200 text-slate-700 hover:border-purple-400"
         ) + (btn.dataset.game === "shadow" && !shadowConsent() ? " hidden" : "");
       });
@@ -5976,22 +6291,22 @@
       const leftEl = document.getElementById("match-col-left");
       const rightEl = document.getElementById("match-col-right");
 
-      leftEl.innerHTML = matchLeft.map(w => {
+      leftEl.innerHTML = matchLeft.map((w, i) => {
         const done = matchedIds.has(w.id);
         const sel = selectedLeftId === w.id;
         const inner = currentGameMode === "match_image"
           ? `${renderCardVisual(w, "w-14 h-14 sm:w-16 sm:h-16")}`
           : `<span class="font-display text-lg font-bold">${w.vi}</span>`;
-        return `<button type="button" data-lid="${w.id}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] p-2 flex items-center justify-center ${
+        return `<button type="button" data-lid="${w.id}" style="grid-row:${i + 1}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] p-2 flex items-center justify-center ${
           done ? "bg-emerald-50 border-emerald-300 opacity-50" :
           sel ? "bg-sky-500 border-sky-700 text-white scale-[1.02]" :
           "bg-amber-50/40 border-sky-200 hover:border-sky-400 text-slate-800"
         }">${inner}</button>`;
       }).join("");
 
-      rightEl.innerHTML = matchRight.map(w => {
+      rightEl.innerHTML = matchRight.map((w, i) => {
         const done = matchedIds.has(w.id);
-        return `<button type="button" data-rid="${w.id}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] px-3 py-2 flex items-center justify-center font-display text-xl font-bold ${
+        return `<button type="button" data-rid="${w.id}" style="grid-row:${i + 1}" ${done ? "disabled" : ""} class="toy-btn w-full min-h-[72px] rounded-2xl border-[3px] border-b-[5px] px-3 py-2 flex items-center justify-center font-display text-xl font-bold ${
           done ? "bg-emerald-50 border-emerald-300 text-emerald-700 opacity-50" :
           "bg-white border-purple-200 hover:border-purple-400 text-slate-800"
         }">${w.en}${done ? " ✓" : ""}</button>`;
@@ -6414,6 +6729,7 @@
       updateHeader();
       updateLangButtons();
       applyStaticUI();
+      renderPlayLabels();
       renderFinneyBubble("welcome");
 
       document.getElementById("btn-home-hub").addEventListener("click", () => {
@@ -6762,9 +7078,7 @@
       }
 
       playStoryAudio(STORY_AUDIO.cocaGreet);
-      if (typeof confetti === "function") {
-        confetti({ particleCount: 45, spread: 70, origin: { y: 0.65 } });
-      }
+      confettiFX.fire({ x: 0.5, y: 0.65, count: 40, power: 4.4, spread: 0.9 });
 
       cocaIntroTimeoutId = setTimeout(finishCocaIntroAndEnter, 5500);
     }
