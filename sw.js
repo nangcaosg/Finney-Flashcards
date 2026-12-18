@@ -1,5 +1,5 @@
 // Finney Flashcards service worker — offline-first app shell + assets.
-const VERSION = "finney-v25";
+const VERSION = "finney-v28";
 const SHELL_CACHE = `${VERSION}-shell`;
 const RUNTIME_CACHE = `${VERSION}-runtime`;
 
@@ -7,10 +7,26 @@ const RUNTIME_CACHE = `${VERSION}-runtime`;
 const SHELL_ASSETS = [
   "./",
   "./index.html",
+  "./privacy.html",
   "./manifest.webmanifest",
   "./vendor/confetti.browser.min.js",
-  "https://cdn.tailwindcss.com/3.4.17",
-  "https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap"
+  "./assets/css/fonts.css",
+  "./assets/css/tailwind.min.css",
+  "./assets/css/phone.css",
+  "./assets/fonts/baloo-2-latin-600-normal.woff2",
+  "./assets/fonts/baloo-2-latin-700-normal.woff2",
+  "./assets/fonts/baloo-2-latin-800-normal.woff2",
+  "./assets/fonts/baloo-2-vietnamese-600-normal.woff2",
+  "./assets/fonts/baloo-2-vietnamese-700-normal.woff2",
+  "./assets/fonts/baloo-2-vietnamese-800-normal.woff2",
+  "./assets/fonts/nunito-latin-600-normal.woff2",
+  "./assets/fonts/nunito-latin-700-normal.woff2",
+  "./assets/fonts/nunito-latin-800-normal.woff2",
+  "./assets/fonts/nunito-latin-900-normal.woff2",
+  "./assets/fonts/nunito-vietnamese-600-normal.woff2",
+  "./assets/fonts/nunito-vietnamese-700-normal.woff2",
+  "./assets/fonts/nunito-vietnamese-800-normal.woff2",
+  "./assets/fonts/nunito-vietnamese-900-normal.woff2"
 ];
 
 self.addEventListener("install", (event) => {

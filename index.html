@@ -11,9 +11,10 @@
   <link rel="apple-touch-icon" href="assets/finney/finney_idle.webp" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/tailwind.min.css">
+  <link rel="stylesheet" href="assets/css/phone.css">
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap');
 
     body {
       font-family: 'Nunito', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -910,6 +911,7 @@
             <p class="text-xs text-slate-600 leading-relaxed">
               Curriculum themes aligned with Circular 50/2020/TT-BGDĐT; original example sentences (Tatoeba CC BY 2.0 FR attribution applied for future expansion); Teacher Finney character synced with Finney Piano; zero ads, child-safe privacy aligned with Decree 13/2023/NĐ-CP.
             </p>
+            <a href="privacy.html" target="_blank" rel="noopener" class="inline-block mt-1 text-xs font-bold text-sky-700 underline">📄 Chính sách quyền riêng tư · Privacy policy</a>
           </div>
         </section>
       </div>
@@ -4684,7 +4686,7 @@
                       key, who: c.who, wordId: c.wordId, sentenceIndex: c.sentenceIndex,
                       createdAt: c.createdAt || 0, durationMs: c.durationMs || 0,
                       pitchContour: c.pitchContour || null, stars: c.stars == null ? null : c.stars,
-                      blob: c.blob, mime: c.mime || c.blob.type || "audio/webm"
+                      blob: c.blob, mime: c.mime || (c.blob && c.blob.type) || ""
                     });
                   }
                 };
@@ -4715,7 +4717,7 @@
           pitchContour: clip.pitchContour || null,
           stars: clip.stars == null ? null : clip.stars,
           blob: clip.blob || null,
-          mime: clip.mime || (clip.blob && clip.blob.type) || "audio/webm"
+          mime: clip.mime || (clip.blob && clip.blob.type) || ""
         };
         await new Promise((resolve, reject) => {
           const tx = db.transaction(SHADOW.STORE, "readwrite");
@@ -4958,6 +4960,24 @@
       return { mood: "welcome", chime: "correct", text: pickLang("Cố lên nha con! Mình nghe lại rồi đọc tiếp nhé!", "Keep going! Let's listen and try again!") };
     }
 
+    // -- MIME ghi âm tương thích iOS Safari -----------------------------------
+    // Thử lần lượt; chỉ truyền mimeType khi trình duyệt hỗ trợ. Không ép cứng audio/webm.
+    function pickRecorderMime() {
+      if (!window.MediaRecorder || !MediaRecorder.isTypeSupported) return "";
+      const candidates = ["audio/mp4", "audio/webm;codecs=opus", "audio/webm"];
+      return candidates.find(m => MediaRecorder.isTypeSupported(m)) || "";
+    }
+    // Chỉ gán type cho Blob khi recorder thật sự báo mimeType.
+    function makeAudioBlob(chunks, recorder) {
+      const t = recorder && recorder.mimeType ? recorder.mimeType : "";
+      return t ? new Blob(chunks, { type: t }) : new Blob(chunks);
+    }
+
+    // -- Đồng ý micro qua cổng phụ huynh (ghi âm nhanh của mẹ) -----------------
+    const MIC_CONSENT_KEY = "finney_mic_consent_v1";
+    function micConsentGiven() { try { return localStorage.getItem(MIC_CONSENT_KEY) === "1"; } catch (e) { return false; } }
+    function grantMicConsent() { try { localStorage.setItem(MIC_CONSENT_KEY, "1"); } catch (e) {} }
+
     // -- Recording (mic opened on the tap itself; iOS Safari safe) -------------
     let shadowStream = null, shadowRecorder = null, shadowChunks = [];
 
@@ -4974,7 +4994,8 @@
 
     let shadowRecStartedAt = 0;
     function shadowBeginRecorder() {
-      shadowRecorder = new MediaRecorder(shadowStream);
+      const shadowMime = pickRecorderMime();
+      shadowRecorder = shadowMime ? new MediaRecorder(shadowStream, { mimeType: shadowMime }) : new MediaRecorder(shadowStream);
       shadowRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) shadowChunks.push(e.data); };
       shadowRecStartedAt = Date.now();
       shadowRecorder.start();
@@ -4994,8 +5015,7 @@
           const durationMs = shadowRecStartedAt ? Math.max(0, Date.now() - shadowRecStartedAt) : 0;
           shadowRecStartedAt = 0;
           shadowDropStream();
-          const mime = rec.mimeType || (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported("audio/mp4") ? "audio/mp4" : "");
-          resolve({ blob: mime ? new Blob(shadowChunks, { type: mime }) : new Blob(shadowChunks), type: mime, durationMs });
+          resolve({ blob: makeAudioBlob(shadowChunks, rec), type: rec.mimeType || "", durationMs });
         };
         rec.stop();
       });
@@ -5082,13 +5102,19 @@
       const btnKid = document.getElementById("btn-shadow-replay-kid");
       const btnMom = document.getElementById("btn-shadow-replay-mom");
       if (!row || !btnKid || !btnMom) return;
-      const allowed = shadowConsent() && !shadowIsRecordingNow();
+      // Hiện cả hai nút khi đã đồng ý; nút chưa có bản ghi thì mờ và không bấm được.
+      const consent = shadowConsent();
+      const allowed = consent && !shadowIsRecordingNow();
       const kidOk = allowed && Boolean(shadowReplayCache.kid);
       const momOk = allowed && Boolean(shadowReplayCache.mom);
-      btnKid.classList.toggle("hidden", !kidOk);
-      btnMom.classList.toggle("hidden", !momOk);
-      row.classList.toggle("hidden", !(kidOk || momOk));
-      row.classList.toggle("flex", kidOk || momOk);
+      row.classList.toggle("hidden", !consent);
+      row.classList.toggle("flex", consent);
+      btnKid.classList.remove("hidden");
+      btnMom.classList.remove("hidden");
+      btnKid.disabled = !kidOk;
+      btnMom.disabled = !momOk;
+      btnKid.classList.toggle("opacity-40", !kidOk);
+      btnMom.classList.toggle("opacity-40", !momOk);
       btnKid.classList.toggle("shadow-replay-playing", kidOk && shadowReplayWho === "kid");
       btnMom.classList.toggle("shadow-replay-playing", momOk && shadowReplayWho === "mom");
     }
@@ -6149,10 +6175,15 @@
         showToast(uiT("micUnavailable"));
         return;
       }
+      if (!micConsentGiven()) {
+        openParentalGate(() => { grantMicConsent(); toggleMomRecord(); });
+        return;
+      }
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         recChunks = [];
-        mediaRecorder = new MediaRecorder(stream);
+        const momMime = pickRecorderMime();
+        mediaRecorder = momMime ? new MediaRecorder(stream, { mimeType: momMime }) : new MediaRecorder(stream);
         let left = 3;
         btn.classList.add("rec-pulse", "bg-rose-600", "text-white");
         icon.textContent = "⏹️";
@@ -6164,7 +6195,7 @@
           stream.getTracks().forEach(t => t.stop());
           btn.classList.remove("rec-pulse", "bg-rose-600", "text-white");
           icon.textContent = "🎙️";
-          const blob = new Blob(recChunks, { type: mediaRecorder.mimeType || "audio/webm" });
+          const blob = makeAudioBlob(recChunks, mediaRecorder);
           const reader = new FileReader();
           reader.onloadend = () => {
             const dataUrl = reader.result;
@@ -6875,6 +6906,7 @@
         shadowClearReplayCache(); // stop playback + drop cached replay URLs
         updateShadowReplayButtons();
         try { localStorage.removeItem(SHADOW.CONSENT_KEY); } catch (e) {}
+        try { localStorage.removeItem(MIC_CONSENT_KEY); } catch (e) {}
         modal.classList.add("hidden"); modal.classList.remove("flex");
         updateHeader(); renderParent();
         initShadowing();
