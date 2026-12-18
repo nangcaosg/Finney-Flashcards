@@ -1,0 +1,88 @@
+/* ===== Chỉnh riêng cho ĐIỆN THOẠI (không ảnh hưởng iPad / máy tính bảng) =====
+   Chỉ áp dụng khi chiều rộng ≤ 599px (dọc) hoặc màn hình thấp ≤ 500px (ngang).
+   iPad dọc rộng 768px và iPad ngang cao 768px nên không khớp các điều kiện này. */
+
+/* --- Điện thoại dọc --- */
+@media (max-width: 599px) and (orientation: portrait) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  /* Chữ tiếng Anh trên thẻ co theo chiều ngang, không tràn ra ngoài */
+  #card-word-en-front,
+  #card-word-en-back {
+    font-size: clamp(2.25rem, 12vw, 3.25rem) !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  /* Nút nghe nằm trong luồng thẻ, không đè lên nút Ôn lại / Biết rồi */
+  #btn-front-speak {
+    position: static !important;
+    margin: 0.5rem auto 0 !important;
+    max-width: 100%;
+  }
+  #flashcard-stage { padding-bottom: 0.75rem; }
+  /* Hai nút đánh giá luôn nằm cạnh nhau, đủ cao để bấm */
+  #btn-mark-review,
+  #btn-mark-known { min-height: 3.5rem; }
+  body { padding-bottom: env(safe-area-inset-bottom, 0px); }
+}
+
+/* --- Điện thoại ngang (màn hình thấp) --- */
+@media (max-height: 500px) and (orientation: landscape) and (max-width: 932px) {
+  html, body { max-width: 100%; overflow-x: hidden; }
+  #card-word-en-front,
+  #card-word-en-back {
+    font-size: clamp(2rem, 9vh, 3rem) !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  #btn-front-speak {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    font-size: 1rem !important;
+  }
+  #flashcard-stage { gap: 0.5rem; }
+  /* Giảm khoảng cách trên cùng để thẻ có đủ chỗ */
+  #flashcard-stage > *:first-child { margin-top: 0 !important; }
+}
+
+/* --- Điện thoại dọc: hộp chọn giờ chơi (Mommy) không bị cắt; nội dung cuộn trong hộp --- */
+@media (max-width: 599px) and (orientation: portrait) {
+  #overlay-mommy-timer { align-items: flex-start !important; overflow-y: auto; padding-top: 1rem !important; padding-bottom: 1rem !important; }
+  #overlay-mommy-timer > div {
+    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #video-mommy-intro { height: 24vh !important; width: 100% !important; object-fit: cover; }
+}
+
+/* --- Điện thoại dọc: thẻ lật có chiều cao theo nội dung (hai mặt xếp chồng trong cùng một ô lưới),
+       nên mặt sau 3 câu mẫu không đè lên nút Nghe / Ôn lại / Biết rồi --- */
+@media (max-width: 599px) and (orientation: portrait) {
+  #flip-card { height: auto !important; }
+  #flip-card .flip-scene { display: grid !important; height: auto !important; }
+  #flip-card .flip-face {
+    position: relative !important;
+    inset: auto !important;
+    grid-area: 1 / 1;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+}
+
+/* --- Điện thoại dọc: thanh chế độ (Topics / Play / Quiz) nằm một hàng, chữ không bị ngắt --- */
+@media (max-width: 599px) and (orientation: portrait) {
+  nav[aria-label="Main Modes"] { flex-wrap: nowrap !important; gap: 0.4rem !important; }
+  nav[aria-label="Main Modes"] .nav-tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 0.5rem 0.25rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.1 !important;
+    white-space: normal !important;
+    text-align: center;
+    overflow: hidden;
+  }
+}
