@@ -5395,6 +5395,7 @@
         }
         openParentalGate(() => {
           try { localStorage.setItem(SHADOW.CONSENT_KEY, "1"); } catch (e) {}
+          shadowMicDenied = false; // give the mic a fresh chance each time consent is granted
           refreshShadowUI();
           showToast(uiT("shadowOnToast"));
         });
