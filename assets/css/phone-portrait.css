@@ -1,0 +1,125 @@
+/* =====================================================================
+   FINNEY FLASHCARDS — CSS RIÊNG CHO ĐIỆN THOẠI DỌC
+   Chỉ áp dụng khi màn hình hẹp (≤ 599px) và đứng dọc.
+   iPad, máy tính bảng và máy tính không bị ảnh hưởng.
+   Đặt file này SAU tailwind.min.css trong index.html.
+   ===================================================================== */
+
+@media (max-width: 599px) and (orientation: portrait) {
+
+  /* ---------- 1. Nền, tràn ngang ---------- */
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+  }
+  body {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  /* ---------- 2. Thanh trên cùng: Coca + đồng hồ + loa + cài đặt ---------- */
+  /* Cho phép các chip xuống dòng gọn, không đè lên nhau */
+  header, .app-header {
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  /* ---------- 3. Thanh chế độ: Chủ đề · Chơi · Trắc nghiệm ---------- */
+  nav[aria-label="Main Modes"] {
+    flex-wrap: nowrap !important;
+    gap: 0.4rem !important;
+    width: 100%;
+  }
+  nav[aria-label="Main Modes"] .nav-tab {
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    padding: 0.5rem 0.25rem !important;
+    font-size: 0.8rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    text-align: center;
+    overflow: hidden;
+  }
+
+  /* ---------- 4. Nút "Học tiếp" ---------- */
+  #btn-learn-next {
+    font-size: 0.95rem !important;
+    line-height: 1.2 !important;
+    white-space: normal !important;
+    padding-left: 0.75rem !important;
+    padding-right: 0.75rem !important;
+  }
+
+  /* ---------- 5. Thẻ học: chiều cao cố định vừa màn hình, mặt sau cuộn trong thẻ ---------- */
+  /* Thẻ không còn cao theo nội dung (tránh khoảng trống và đè nút). */
+  #flip-card {
+    height: min(60dvh, 520px) !important;
+    min-height: 0 !important;
+  }
+  /* .flip-scene là thẻ CHA của #flip-card trong index.html — không phải con. */
+  .flip-scene {
+    height: auto !important;
+    display: block !important;
+  }
+  #flip-card .flip-face {
+    position: absolute !important;
+    inset: 0 !important;
+    height: 100% !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    padding: 0.75rem !important;
+  }
+
+  /* Chữ tiếng Anh trên thẻ: co theo chiều ngang, không tràn */
+  #card-word-en-front,
+  #card-word-en-back {
+    font-size: clamp(2.1rem, 11vw, 3rem) !important;
+    line-height: 1.05 !important;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* Nút Nghe trong thẻ: nằm trong luồng, không đè lên nút đánh giá */
+  #btn-front-speak {
+    position: static !important;
+    margin: 0.5rem auto 0 !important;
+    max-width: 100%;
+  }
+
+  /* ---------- 6. Hai nút đánh giá: Ôn lại / Biết rồi ---------- */
+  #btn-mark-review,
+  #btn-mark-known {
+    min-height: 3.25rem !important;
+    font-size: 1rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+    padding: 0.5rem 0.6rem !important;
+    text-align: center;
+  }
+  /* Biểu tượng nằm gọn trong nút, không dính mép */
+  #btn-mark-review svg,
+  #btn-mark-known svg,
+  #btn-mark-review span:first-child,
+  #btn-mark-known span:first-child {
+    flex-shrink: 0;
+  }
+
+  /* ---------- 7. Hộp chọn giờ chơi (Mommy): hiện đủ, cuộn nếu cần ---------- */
+  #overlay-mommy-timer {
+    align-items: flex-start !important;
+    overflow-y: auto;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+  }
+  #overlay-mommy-timer > div {
+    aspect-ratio: auto !important;
+    height: auto !important;
+    max-height: none !important;
+    overflow: visible !important;
+  }
+  #video-mommy-intro {
+    height: 24vh !important;
+    width: 100% !important;
+    object-fit: cover;
+  }
+}
