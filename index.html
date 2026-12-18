@@ -6513,7 +6513,10 @@
           active ? "bg-amber-500 text-white border-b-4 border-amber-700 shadow-sm" : "bg-white border-2 border-amber-200 text-slate-700 hover:border-amber-400"
         );
       });
-      startQuiz();
+      // At app init this is called only to style the mode chips — starting a
+      // round there would auto-play a random quiz word (e.g. "painting") on
+      // launch. switchTab("quiz") already starts a fresh round when needed.
+      if (currentTab === "quiz") startQuiz();
     }
 
     function startQuiz() {
